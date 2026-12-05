@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ToolNest – Free Online Tools & Calculators</title>
-<meta name="description" content="ToolNest offers 59 free online tools and calculators — age, BMI, loan, tip, date, unit converter, password generator, QR codes and fun tools. Fast, private, no sign-up.">
+<meta name="description" content="ToolNest offers 60 free online tools and calculators — age, BMI, loan, tip, date, unit converter, password generator, QR codes and fun tools. Fast, private, no sign-up.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"ToolNest","alternateName":"ToolNest — Free Online Tools","url":"https://toolnest.cc.cd/"}
 </script>
@@ -177,6 +177,7 @@ a.share-btn:hover{text-decoration:none}
     <symbol id="icon-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g></symbol>
     <symbol id="icon-hash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="15" y2="20"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></g></symbol>
     <symbol id="icon-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></g></symbol>
+    <symbol id="icon-morse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.5" fill="currentColor" stroke="none"/><line x1="12" y1="12" x2="20" y2="12"/></g></symbol>
     <symbol id="icon-award" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/><path d="M10 9l1.5 1.5L14.5 7"/></g></symbol>
     <symbol id="icon-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></g></symbol>
     <symbol id="icon-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="1"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></g></symbol>
@@ -199,7 +200,7 @@ a.share-btn:hover{text-decoration:none}
 <div id="home-view">
   <section class="hero">
     <h1>Free online tools — fast, private, no sign-up</h1>
-    <p>59 handy tools and calculators that run entirely in your browser. Nothing is uploaded, nothing is stored.</p>
+    <p>60 handy tools and calculators that run entirely in your browser. Nothing is uploaded, nothing is stored.</p>
     <div class="search"><input type="text" id="tool-search" placeholder="Search tools..." oninput="filterTools()"></div>
     <div class="share share-home" id="home-share"></div>
   </section>
@@ -245,6 +246,7 @@ a.share-btn:hover{text-decoration:none}
     <article class="card" tabindex="0" role="button" onclick="openTool('rps')" onkeydown="if(event.key==='Enter')openTool('rps')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hand"/></svg></div><h3>Rock Paper Scissors</h3><p>Play against the computer and keep score.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('joke')" onkeydown="if(event.key==='Enter')openTool('joke')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-smile"/></svg></div><h3>Random Joke Generator</h3><p>Clean jokes to brighten your day.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('facts')" onkeydown="if(event.key==='Enter')openTool('facts')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-bulb"/></svg></div><h3>Fun Fact Generator</h3><p>Discover surprising true facts about the world.</p></article>
+    <article class="card" tabindex="0" role="button" onclick="openTool('morse')" onkeydown="if(event.key==='Enter')openTool('morse')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-morse"/></svg></div><h3>Morse Code Translator</h3><p>Turn text into Morse code dots and dashes — or decode it back.</p></article>
   </div>
   <h2 class="section-title">More tools</h2>
   <div class="grid" id="grid-more">
@@ -1121,6 +1123,29 @@ a.share-btn:hover{text-decoration:none}
     <div class="result" id="b64-result" hidden></div>
     <button class="btn btn-secondary" onclick="copyBase64()">Copy result</button>
   </section>
+
+  <section class="tool-panel" id="tool-morse" hidden>
+    <h2>Morse Code Translator</h2>
+    <p class="panel-desc">Turn any message into Morse code dots and dashes — or decode Morse code back into readable text. Great for secret messages! SOS is ... --- ...</p>
+    <label for="morse-input">Your text or Morse code</label>
+    <textarea id="morse-input" rows="4" placeholder="Type your message here... e.g. SOS"></textarea>
+    <div class="rps-buttons">
+      <button class="btn" onclick="encodeMorse()">Encode to Morse</button>
+      <button class="btn btn-secondary" onclick="decodeMorse()">Decode from Morse</button>
+    </div>
+    <label for="morse-output">Result</label>
+    <textarea id="morse-output" rows="4" readonly placeholder="Your result will appear here..."></textarea>
+    <div class="result" id="morse-result" hidden></div>
+    <div class="rps-buttons">
+      <button class="btn btn-secondary" onclick="playMorse()">&#9654; Play Morse sound</button>
+      <button class="btn btn-secondary" onclick="copyMorse()">Copy result</button>
+    </div>
+    <p class="panel-desc">Decoding tip: put a space between letters and a / between words. Letters A-Z, numbers 0-9 and common punctuation are supported.</p>
+    <details>
+      <summary>Morse code cheat sheet (A-Z, 0-9)</summary>
+      <p class="panel-desc">A .- &nbsp; B -... &nbsp; C -.-. &nbsp; D -.. &nbsp; E . &nbsp; F ..-. &nbsp; G --. &nbsp; H .... &nbsp; I .. &nbsp; J .--- &nbsp; K -.- &nbsp; L .-.. &nbsp; M -- &nbsp; N -. &nbsp; O --- &nbsp; P .--. &nbsp; Q --.- &nbsp; R .-. &nbsp; S ... &nbsp; T - &nbsp; U ..- &nbsp; V ...- &nbsp; W .-- &nbsp; X -..- &nbsp; Y -.-- &nbsp; Z --.. &nbsp; 0 ----- &nbsp; 1 .---- &nbsp; 2 ..--- &nbsp; 3 ...-- &nbsp; 4 ....- &nbsp; 5 ..... &nbsp; 6 -.... &nbsp; 7 --... &nbsp; 8 ---.. &nbsp; 9 ----.</p>
+    </details>
+  </section>
 </div>
 </main>
 
@@ -1747,9 +1772,10 @@ var TOOL_INFO = {
   grade: { name: 'Grade Calculator', desc: 'Weighted grades from assignments.' },
   cgpa: { name: 'CGPA to Percentage Converter', desc: 'Convert CGPA to a percentage.' },
   area: { name: 'Area Calculator', desc: 'Area of rectangles, circles and triangles.' },
-  base64: { name: 'Base64 Encoder & Decoder', desc: 'Turn text into Base64 code — or decode it back.' }
+  base64: { name: 'Base64 Encoder & Decoder', desc: 'Turn text into Base64 code — or decode it back.' },
+  morse: { name: 'Morse Code Translator', desc: 'Turn text into Morse code dots and dashes — or decode it back.' }
 };
-var TOOL_LIST = ['age', 'date', 'bmi', 'percent', 'loan', 'tip', 'unit', 'word', 'password', 'qr', 'stopwatch', 'love', 'coin', 'dice', 'name', 'rps', 'joke', 'facts', 'currency', 'countdown', 'random', 'case', 'palette', 'pomodoro', 'speed', 'salary', 'lorem', 'sleep', 'roman', 'bodyfat', 'negnum', 'negmark', 'compound', 'discount', 'gpa', 'timezone', 'fuel', 'water', 'mortgage', 'simpleinterest', 'invest', 'retire', 'savingsgoal', 'inflation', 'vat', 'splitbill', 'calorie', 'idealweight', 'duedate', 'ovulation', 'heartrate', 'fraction', 'scicalc', 'timecalc', 'numwords', 'grade', 'cgpa', 'area', 'base64'];
+var TOOL_LIST = ['age', 'date', 'bmi', 'percent', 'loan', 'tip', 'unit', 'word', 'password', 'qr', 'stopwatch', 'love', 'coin', 'dice', 'name', 'rps', 'joke', 'facts', 'currency', 'countdown', 'random', 'case', 'palette', 'pomodoro', 'speed', 'salary', 'lorem', 'sleep', 'roman', 'bodyfat', 'negnum', 'negmark', 'compound', 'discount', 'gpa', 'timezone', 'fuel', 'water', 'mortgage', 'simpleinterest', 'invest', 'retire', 'savingsgoal', 'inflation', 'vat', 'splitbill', 'calorie', 'idealweight', 'duedate', 'ovulation', 'heartrate', 'fraction', 'scicalc', 'timecalc', 'numwords', 'grade', 'cgpa', 'area', 'base64', 'morse'];
 var SUGGESTIONS = {
   age: ['date', 'sleep', 'bmi'],
   date: ['timecalc', 'age', 'timezone'],
@@ -1809,7 +1835,8 @@ var SUGGESTIONS = {
   grade: ['gpa', 'cgpa', 'negmark'],
   cgpa: ['gpa', 'grade', 'percent'],
   area: ['unit', 'fraction', 'speed'],
-  base64: ['word', 'case', 'password']
+  base64: ['word', 'case', 'password'],
+  morse: ['base64', 'case', 'roman']
 };
 /* ---- Share buttons (plain share links, no SDKs) ---- */
 function pageUrlFor(id){
@@ -3233,6 +3260,100 @@ function copyBase64(){
   } else {
     copyTextFallback(out);
     showResult('b64-result', 'Result copied to clipboard!');
+  }
+}
+
+/* ---- 60. Morse Code Translator ---- */
+var MORSE_CODE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'};
+var MORSE_REVERSE = {};
+Object.keys(MORSE_CODE).forEach(function(k){ MORSE_REVERSE[MORSE_CODE[k]] = k; });
+function morseEncode(text){
+  var words = text.toUpperCase().trim().split(/\s+/);
+  var out = [];
+  for(var w = 0; w < words.length; w++){
+    var letters = [];
+    for(var i = 0; i < words[w].length; i++){
+      var code = MORSE_CODE[words[w][i]];
+      if(code){ letters.push(code); }
+    }
+    if(letters.length){ out.push(letters.join(' ')); }
+  }
+  return out.join(' / ');
+}
+function morseDecode(code){
+  var words = code.trim().split(/\s*\/\s*/);
+  var out = [];
+  var bad = 0;
+  for(var w = 0; w < words.length; w++){
+    var letters = words[w].trim().split(/\s+/);
+    var word = '';
+    for(var i = 0; i < letters.length; i++){
+      if(!letters[i]){ continue; }
+      var ch = MORSE_REVERSE[letters[i]];
+      if(ch){ word += ch; } else { word += '?'; bad++; }
+    }
+    out.push(word);
+  }
+  return { text: out.join(' '), bad: bad };
+}
+function encodeMorse(){
+  var input = $('morse-input').value;
+  if(!input.trim()){ showResult('morse-result', 'Please type a message to turn into Morse code.'); return; }
+  var out = morseEncode(input);
+  if(!out){ showResult('morse-result', 'Nothing to encode — use letters A-Z, numbers 0-9 or common punctuation.'); return; }
+  $('morse-output').value = out;
+  showResult('morse-result', '<strong>Encoded:</strong> your message is now dots and dashes. Press Play to hear it, or Copy to share it.');
+}
+function decodeMorse(){
+  var input = $('morse-input').value;
+  if(!input.trim()){ showResult('morse-result', 'Please paste some Morse code to decode.'); return; }
+  if(!/^[.\- \/\t\n\r]+$/.test(input)){ showResult('morse-result', 'That does not look like Morse code. Morse code uses only dots (.), dashes (-), spaces between letters and / between words.'); return; }
+  var res = morseDecode(input);
+  $('morse-output').value = res.text;
+  if(res.bad > 0){ showResult('morse-result', '<strong>Decoded</strong> with ' + res.bad + ' unknown code' + (res.bad > 1 ? 's' : '') + ' shown as ?.'); }
+  else { showResult('morse-result', '<strong>Decoded:</strong> ' + res.text.length + ' characters. Use the Copy button to copy the result.'); }
+}
+var morseAudio = null;
+function playMorse(){
+  var out = $('morse-output').value;
+  if(!out || !/^[.\- \/]+$/.test(out)){ showResult('morse-result', 'Encode or decode something first, then press Play to hear it.'); return; }
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!morseAudio){ morseAudio = new AC(); }
+    if(morseAudio.state === 'suspended'){ morseAudio.resume(); }
+    var unit = 0.09, t = morseAudio.currentTime + 0.05;
+    for(var i = 0; i < out.length; i++){
+      var c = out[i];
+      if(c === '.' || c === '-'){
+        var dur = c === '.' ? unit : unit * 3;
+        var osc = morseAudio.createOscillator();
+        var gain = morseAudio.createGain();
+        osc.type = 'sine'; osc.frequency.value = 600;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+        gain.gain.setValueAtTime(0.5, t + dur - 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain); gain.connect(morseAudio.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+        t += dur + unit;
+      } else if(c === ' '){ t += unit * 2; }
+      else if(c === '/'){ t += unit * 6; }
+    }
+    showResult('morse-result', 'Playing your Morse code — listen for the dots and dashes!');
+  }catch(e){
+    showResult('morse-result', 'Your browser could not play sound. The Morse code above is still ready to copy.');
+  }
+}
+function copyMorse(){
+  var out = $('morse-output').value;
+  if(!out){ showResult('morse-result', 'Nothing to copy yet — encode or decode some text first.'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(out).then(function(){
+      showResult('morse-result', 'Result copied to clipboard!');
+    }, function(){ copyTextFallback(out); showResult('morse-result', 'Result copied to clipboard!'); });
+  } else {
+    copyTextFallback(out);
+    showResult('morse-result', 'Result copied to clipboard!');
   }
 }
 </script>
