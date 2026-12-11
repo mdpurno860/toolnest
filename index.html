@@ -91,6 +91,9 @@ header.site{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-
 .inv-line input[type=number]{flex:1;min-width:70px}
 .inv-line .inv-del{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:10px;cursor:pointer;padding:0 12px;font-size:16px}
 .inv-note{width:100%;margin-top:6px;box-sizing:border-box}
+.inv-disc-wrap{display:flex;gap:6px}
+.inv-disc-wrap input{flex:1;min-width:0}
+.inv-disc-wrap select{flex:0 0 auto}
 .inv-table .inv-item-note{display:block;font-size:12px;color:#666;margin-top:2px}
 .invoice-preview{margin-top:22px;border:1px solid var(--border);border-radius:12px;padding:22px;background:#fff}
 .inv-doc h3{margin:0;font-size:24px;letter-spacing:1px}
@@ -1325,7 +1328,7 @@ a.share-btn:hover{text-decoration:none}
     <button class="btn btn-secondary" onclick="invAddRow()">Add item</button>
     <div class="row">
       <div><label for="inv-vat">VAT / Tax (%)</label><input type="number" id="inv-vat" value="0" min="0" max="100" step="0.01"></div>
-      <div><label for="inv-discount">Discount ($)</label><input type="number" id="inv-discount" value="0" min="0" step="0.01"></div>
+      <div><label for="inv-discount">Discount</label><div class="inv-disc-wrap"><input type="number" id="inv-discount" value="0" min="0" step="0.01"><select id="inv-discount-type" aria-label="Discount type" onchange="var pv=$('inv-preview'); if(pv && !pv.hidden){ invGenerate(); }"><option value="pct" selected>%</option><option value="amt">Amount</option></select></div></div>
     </div>
     <div class="rps-buttons">
       <button class="btn" onclick="invGenerate()">Generate Invoice</button>
@@ -4300,7 +4303,19 @@ function invReadAll(){
   items.forEach(function(it){ sub += it.total; });
   var vatPct = parseFloat($('inv-vat').value) || 0;
   var vatAmt = sub * vatPct / 100;
-  var disc = parseFloat($('inv-discount').value) || 0;
+  /* Discount: % of the subtotal (default) or a flat amount — the visitor
+     picks with the selector next to the field. */
+  var discTypeEl = $('inv-discount-type');
+  var discType = (discTypeEl && discTypeEl.value === 'amt') ? 'amt' : 'pct';
+  var discInput = parseFloat($('inv-discount').value) || 0;
+  if(discInput < 0){ discInput = 0; }
+  var disc;
+  if(discType === 'pct'){
+    if(discInput > 100){ discInput = 100; }
+    disc = sub * discInput / 100;
+  } else {
+    disc = discInput;
+  }
   if(disc > sub + vatAmt){ disc = sub + vatAmt; }
   var total = sub + vatAmt - disc;
   return {
@@ -4310,7 +4325,7 @@ function invReadAll(){
     number: $('inv-number').value.trim() || 'INV',
     date: $('inv-date').value || invToday(),
     items: items, subtotal: sub, vatPct: vatPct, vatAmt: vatAmt,
-    discount: disc, total: total, currency: toolCurr(), logo: invLogoData
+    discount: disc, discType: discType, discValue: discInput, total: total, currency: toolCurr(), logo: invLogoData
   };
 }
 function invGenerate(){
@@ -4345,7 +4360,7 @@ function invPreviewHTML(d){
     '<div class="inv-totals">' +
     '<div><span>Subtotal</span><span>' + m2(d.subtotal) + '</span></div>' +
     '<div><span>VAT / Tax (' + fmtNum(d.vatPct) + '%)</span><span>' + m2(d.vatAmt) + '</span></div>' +
-    '<div><span>Discount</span><span>− ' + m2(d.discount) + '</span></div>' +
+    '<div><span>Discount' + (d.discType === 'pct' ? ' (' + fmtNum(d.discValue) + '%)' : '') + '</span><span>− ' + m2(d.discount) + '</span></div>' +
     '<div class="inv-grand"><span>Total</span><span>' + m2(d.total) + '</span></div>' +
     '</div>' +
     '<p class="inv-thanks">Thank you for your business!</p>' +
@@ -4797,7 +4812,7 @@ function invBuildPDFDoc(d){
     y += 9;
     doc.text('Subtotal: ' + m(d.subtotal), 120, y); y += 8;
     doc.text('VAT / Tax (' + fmtNum(d.vatPct) + '%): ' + m(d.vatAmt), 120, y); y += 8;
-    doc.text('Discount: - ' + m(d.discount), 120, y); y += 8;
+    doc.text('Discount' + (d.discType === 'pct' ? ' (' + fmtNum(d.discValue) + '%)' : '') + ': - ' + m(d.discount), 120, y); y += 8;
     doc.setFont(undefined, 'bold');
     doc.text('Total: ' + m(d.total), 120, y);
     doc.setFont(undefined, 'normal');
@@ -4915,7 +4930,16 @@ function invLoadFile(input){
       $('inv-number').value = d.number || '';
       $('inv-date').value = d.date || '';
       $('inv-vat').value = d.vatPct == null ? 0 : d.vatPct;
-      $('inv-discount').value = d.discount == null ? 0 : d.discount;
+      /* Discount: new files carry discType + discValue; old files only have
+         the computed amount, which loads back as a flat amount. */
+      var dt = $('inv-discount-type');
+      if(d.discType === 'pct' || d.discType === 'amt'){
+        if(dt){ dt.value = d.discType; }
+        $('inv-discount').value = d.discValue == null ? 0 : d.discValue;
+      } else {
+        if(dt){ dt.value = 'amt'; }
+        $('inv-discount').value = d.discount == null ? 0 : d.discount;
+      }
       var wrap = $('inv-items');
       wrap.innerHTML = '';
       (d.items || []).forEach(function(it){ invAddRow(it.desc, it.qty, it.price, it.note); });
