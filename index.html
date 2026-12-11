@@ -29,6 +29,12 @@ a:hover{text-decoration:underline}
 .container{max-width:1080px;margin:0 auto;padding:0 20px}
 header.site{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .header-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.country-picker{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.country-picker label{font-size:13px;font-weight:600;white-space:nowrap}
+.country-picker select{width:auto;max-width:180px;padding:8px 10px;font-size:14px;border:1px solid var(--border);border-radius:999px;background:#fff}
+.money-currency{margin-top:10px}
+.money-currency select{max-width:240px}
+@media(max-width:640px){.country-picker label{display:none}.country-picker select{max-width:140px}}
 .logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:var(--text)}
 .logo:hover{text-decoration:none}
 .logo-mark{width:36px;height:36px;border-radius:10px;flex:none}
@@ -193,6 +199,11 @@ a.share-btn:hover{text-decoration:none}
       <a href="terms.html">Terms</a>
       <a href="contact.html">Contact</a>
     </nav>
+    <div class="country-picker">
+      <svg width="18" height="18" aria-hidden="true"><use href="#icon-globe"/></svg>
+      <label for="country-select" id="country-label">Select Your Country</label>
+      <select id="country-select" aria-label="Select Your Country"></select>
+    </div>
   </div>
 </header>
 
@@ -397,6 +408,7 @@ a.share-btn:hover{text-decoration:none}
     <input type="number" id="tip-pct" min="0" value="15">
     <label for="tip-people">Number of people</label>
     <input type="number" id="tip-people" min="1" value="2">
+    <p class="muted" id="tip-rule-note"></p>
     <button class="btn" onclick="calcTip()">Calculate</button>
     <div class="result" id="tip-result" hidden></div>
   </section>
@@ -923,6 +935,7 @@ a.share-btn:hover{text-decoration:none}
       <div><label for="vat-price">Price ($)</label><input type="number" id="vat-price" min="0" placeholder="e.g. 100"></div>
       <div><label for="vat-rate">Tax rate (%)</label><input type="number" id="vat-rate" min="0" placeholder="e.g. 20"></div>
     </div>
+    <p class="muted" id="vat-rule-note"></p>
     <button class="btn" onclick="calcVAT()">Calculate tax</button>
     <div class="result" id="vat-result" hidden></div>
   </section>
@@ -1166,10 +1179,307 @@ a.share-btn:hover{text-decoration:none}
 <script>
 function $(id){ return document.getElementById(id); }
 function showResult(id, html){ var el = $(id); el.hidden = false; el.innerHTML = html; }
-function fmtMoney(n){ return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function fmtMoney(n, code){ var c = code || toolCurr(); return currSymbol(c) + fmtNum(n, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+
+/* ---- Country / language switcher (2026-12-11) ----
+   One dictionary object per language in I18N (see i18n_data.py for the
+   source of truth). To add a language: add its block to i18n_data.py,
+   add a COUNTRIES entry below, and re-run apply_i18n.py.
+   No storage is used anywhere: the choice lives in the ?lang= URL
+   parameter and in memory only. All digits stay Latin (0-9). */
+var I18N = {"en":{"ui":{"navAbout":"About","navPrivacy":"Privacy Policy","navTerms":"Terms","navContact":"Contact","heroTitle":"Free online tools — fast, private, no sign-up","heroSub":"60 handy tools and calculators that run entirely in your browser. Nothing is uploaded, nothing is stored.","searchPh":"Search tools...","pickLabel":"Today's Pick","pickCta":"Try it now →","secUseful":"Useful tools","secFun":"Fun tools","secMore":"More tools","backLink":"Back to all tools","suggestTitle":"You might also like","shareLabel":"Share:","copyLink":"Copy Link","copied":"Copied!","footerCopy":"All tools run in your browser. No data is collected or stored. © 2026 ToolNest.","countryLabel":"Select Your Country","currencyLabel":"Select Your Currency","stdRate":"Standard rate:","usNoFederalTax":"No federal sales tax — rates vary by state","localTipNorm":"Local tipping norm:","scaleWord":"Scale:","gradingScale":"Grading scale:","conversionRule":"Conversion rule:","germanScaleNote":"German scale: 1.0 is best, 4.0 is the lowest pass","typicalRateVaries":"Typical rate — varies by state","dateBetween":"Days Between Dates","dateAddSub":"Add / Subtract Days"},"tools":{"age":["Age Calculator","Find your exact age in years, months and days."],"date":["Date Calculator","Find days between dates or add days to a date."],"bmi":["BMI Calculator","Check your body mass index and category."],"percent":["Percentage Calculator","Percent of a number, percent change and more."],"loan":["Loan Calculator","Monthly payments, total interest and total cost."],"tip":["Tip Calculator","Split the bill and tip fairly between friends."],"unit":["Unit Converter","Convert length, weight and temperature units."],"word":["Word Counter","Count words, characters, sentences and reading time."],"password":["Password Generator","Create strong, random passwords instantly."],"qr":["QR Code Generator","QR codes with the website's logo in the middle."],"stopwatch":["Stopwatch","Time anything with laps and pause."],"love":["Love Calculator","Check the fun match score between two names."],"coin":["Coin Flip","Flip a virtual coin — heads or tails?"],"dice":["Dice Roller","Roll one, two or three dice at once."],"name":["Random Name Generator","Fun usernames and baby-style names."],"rps":["Rock Paper Scissors","Play against the computer and keep score."],"joke":["Random Joke Generator","Clean jokes to brighten your day."],"facts":["Fun Fact Generator","Discover surprising true facts about the world."],"currency":["Currency Converter","Convert money with live exchange rates."],"countdown":["Countdown Timer","Count down from any time you set."],"random":["Random Number Generator","Random numbers in any range you choose."],"case":["Text Case Converter","UPPER CASE, lower case, Title Case and more."],"palette":["Color Palette Generator","Five harmonious colors for your next design."],"pomodoro":["Pomodoro Timer","25-minute focus sessions with short breaks."],"speed":["Speed / Distance / Time Calculator","Find speed, distance or time from the other two."],"salary":["Salary & Hourly Converter","Annual salary, hourly, weekly and monthly pay."],"lorem":["Lorem Ipsum Generator","Placeholder text for designs and layouts."],"sleep":["Sleep Calculator","Best bedtimes and wake times by sleep cycle."],"roman":["Roman Numeral Converter","Numbers to Roman numerals and back."],"bodyfat":["Body Fat Calculator","Estimate body fat with the US Navy method."],"negnum":["Negative Number Calculator","Maths with negative numbers, rules explained."],"negmark":["Negative Marking Calculator","Exam scores with negative marking applied — see pass or fail."],"compound":["Compound Interest Calculator","Watch savings grow with compound interest."],"discount":["Discount Calculator","Sale prices and how much you save."],"gpa":["GPA Calculator","Your GPA on a 4.0 scale from course grades."],"timezone":["Time Zone Converter","See the time in another city, DST included."],"fuel":["Fuel Cost Calculator","Trip fuel use and cost in litres or gallons."],"water":["Water Intake Calculator","Your daily water target by weight and activity."],"mortgage":["Mortgage Calculator","Monthly mortgage payments and total interest."],"simpleinterest":["Simple Interest Calculator","Interest on savings and loans, simply."],"invest":["Investment Calculator","Grow your money with monthly investing."],"retire":["Retirement Calculator","See what your retirement savings could reach."],"savingsgoal":["Savings Goal Calculator","How much to save each month for your goal."],"inflation":["Inflation Calculator","What will your money be worth in the future?"],"vat":["VAT / Sales Tax Calculator","Add or remove VAT and sales tax."],"splitbill":["Split Bill Calculator","Split any bill fairly, tip included."],"calorie":["Calorie Calculator","Daily calories from BMR and activity."],"idealweight":["Ideal Weight Calculator","Your healthy weight range by height."],"duedate":["Pregnancy Due Date Calculator","Your baby's due date and current week."],"ovulation":["Ovulation Calculator","Fertile window and next period dates."],"heartrate":["Target Heart Rate Calculator","Training heart rate zones that fit you."],"fraction":["Fraction Calculator","Add, subtract, multiply and divide fractions."],"scicalc":["Scientific Calculator","A handy calculator with a keypad."],"timecalc":["Time Calculator","Add and subtract hours and minutes."],"numwords":["Number to Words Converter","Turn numbers into English words."],"grade":["Grade Calculator","Weighted grades from assignments."],"cgpa":["CGPA to Percentage Converter","Convert CGPA to a percentage."],"area":["Area Calculator","Area of rectangles, circles and triangles."],"base64":["Base64 Encoder & Decoder","Turn text into Base64 code — or decode it back."],"morse":["Morse Code Translator","Turn text into Morse code dots and dashes — or decode it back."]},"buttons":{}},"es":{"ui":{"navAbout":"Acerca de","navPrivacy":"Privacidad","navTerms":"Términos","navContact":"Contacto","heroTitle":"Herramientas en línea gratis: rápidas, privadas y sin registro","heroSub":"60 herramientas y calculadoras útiles que se ejecutan por completo en tu navegador. Nada se sube, nada se guarda.","searchPh":"Buscar herramientas...","pickLabel":"La elección de hoy","pickCta":"Pruébala ahora →","secUseful":"Herramientas útiles","secFun":"Herramientas divertidas","secMore":"Más herramientas","backLink":"Volver a todas las herramientas","suggestTitle":"También te puede gustar","shareLabel":"Compartir:","copyLink":"Copiar enlace","copied":"¡Copiado!","footerCopy":"Todas las herramientas se ejecutan en tu navegador. No se recopilan ni se guardan datos. © 2026 ToolNest.","countryLabel":"Selecciona tu país","currencyLabel":"Selecciona tu moneda","stdRate":"Tarifa estándar:","usNoFederalTax":"Sin impuesto federal sobre las ventas: las tasas varían por estado","localTipNorm":"Propina habitual:","scaleWord":"Escala:","gradingScale":"Escala de notas:","conversionRule":"Regla de conversión:","germanScaleNote":"Escala alemana: 1.0 es lo mejor, 4.0 es el aprobado mínimo","typicalRateVaries":"Tarifa típica: varía según el estado","dateBetween":"Días entre fechas","dateAddSub":"Sumar / restar días"},"tools":{"age":["Calculadora de edad","Calcula tu edad exacta en años, meses y días."],"date":["Calculadora de fechas","Encuentra los días entre dos fechas o suma días a una fecha."],"bmi":["Calculadora de IMC","Consulta tu índice de masa corporal y su categoría."],"percent":["Calculadora de porcentaje","Porcentaje de un número, cambio porcentual y más."],"loan":["Calculadora de préstamos","Pagos mensuales, intereses totales y costo total."],"tip":["Calculadora de propinas","Divide la cuenta y la propina entre amigos."],"unit":["Convertidor de unidades","Convierte unidades de longitud, peso y temperatura."],"word":["Contador de palabras","Cuenta palabras, caracteres, oraciones y tiempo de lectura."],"password":["Generador de contraseñas","Crea contraseñas seguras y aleatorias al instante."],"qr":["Generador de códigos QR","Códigos QR con el logo del sitio web en el centro."],"stopwatch":["Cronómetro","Cronometra lo que quieras, con vueltas y pausa."],"love":["Calculadora del amor","Consulta la puntuación de compatibilidad entre dos nombres."],"coin":["Lanzar una moneda","Lanza una moneda virtual: ¿cara o cruz?"],"dice":["Lanzador de dados","Lanza uno, dos o tres dados a la vez."],"name":["Generador de nombres","Nombres de usuario divertidos y nombres estilo bebé."],"rps":["Piedra, papel o tijera","Juega contra la computadora y lleva la puntuación."],"joke":["Generador de chistes","Chistes limpios para alegrar tu día."],"facts":["Generador de datos curiosos","Descubre datos sorprendentes y reales sobre el mundo."],"currency":["Convertidor de moneda","Convierte dinero con tipos de cambio en vivo."],"countdown":["Temporizador de cuenta atrás","Cuenta atrás desde el tiempo que elijas."],"random":["Generador de números aleatorios","Números aleatorios en el rango que elijas."],"case":["Convertidor de mayúsculas","MAYÚSCULAS, minúsculas, Tipo Título y más."],"palette":["Generador de paletas de colores","Cinco colores armoniosos para tu próximo diseño."],"pomodoro":["Temporizador Pomodoro","Sesiones de concentración de 25 minutos con descansos."],"speed":["Calculadora de velocidad","Calcula la velocidad, la distancia o el tiempo."],"salary":["Convertidor de salario","Salario anual, por hora, semanal y mensual."],"lorem":["Generador de Lorem Ipsum","Texto de relleno para diseños y maquetas."],"sleep":["Calculadora del sueño","Las mejores horas para acostarte y despertarte."],"roman":["Convertidor de números romanos","Números a numerales romanos y viceversa."],"bodyfat":["Calculadora de grasa corporal","Estima tu grasa corporal con el método de la Marina de EE. UU."],"negnum":["Calculadora de números negativos","Matemáticas con números negativos, con reglas explicadas."],"negmark":["Calculadora de marcado negativo","Puntuaciones de examen con marcado negativo: aprueba o suspende."],"compound":["Calculadora de interés compuesto","Mira cómo crecen tus ahorros con el interés compuesto."],"discount":["Calculadora de descuentos","Precios de oferta y cuánto ahorras."],"gpa":["Calculadora de GPA","Tu GPA en escala 4.0 a partir de las notas."],"timezone":["Convertidor de zona horaria","Mira la hora en otra ciudad, con horario de verano incluido."],"fuel":["Calculadora de combustible","Consumo y costo de combustible en litros o galones."],"water":["Calculadora de agua diaria","Tu objetivo diario de agua según tu peso y actividad."],"mortgage":["Calculadora de hipoteca","Pagos mensuales de hipoteca e intereses totales."],"simpleinterest":["Calculadora de interés simple","Intereses de ahorros y préstamos, de forma simple."],"invest":["Calculadora de inversión","Haz crecer tu dinero con inversiones mensuales."],"retire":["Calculadora de jubilación","Mira hasta dónde podrían llegar tus ahorros para la jubilación."],"savingsgoal":["Calculadora de metas de ahorro","Cuánto ahorrar cada mes para lograr tu meta."],"inflation":["Calculadora de inflación","¿Cuánto valdrá tu dinero en el futuro?"],"vat":["Calculadora de IVA e impuestos","Añade o quita el IVA y los impuestos de venta."],"splitbill":["Calculadora para dividir la cuenta","Divide cualquier cuenta de forma justa, propina incluida."],"calorie":["Calculadora de calorías","Calorías diarias según tu metabolismo y actividad."],"idealweight":["Calculadora de peso ideal","Tu rango de peso saludable según tu altura."],"duedate":["Calculadora de fecha de parto","La fecha probable de parto y la semana actual."],"ovulation":["Calculadora de ovulación","Ventana fértil y fechas del próximo período."],"heartrate":["Calculadora de ritmo cardíaco","Zonas de frecuencia cardíaca para entrenar."],"fraction":["Calculadora de fracciones","Suma, resta, multiplica y divide fracciones."],"scicalc":["Calculadora científica","Una calculadora práctica con teclado."],"timecalc":["Calculadora de tiempo","Suma y resta horas y minutos."],"numwords":["Convertidor de números a palabras","Convierte números en palabras en inglés."],"grade":["Calculadora de notas","Notas ponderadas a partir de las tareas."],"cgpa":["Convertidor de CGPA a porcentaje","Convierte tu CGPA a porcentaje."],"area":["Calculadora de área","Área de rectángulos, círculos y triángulos."],"base64":["Codificador y decodificador Base64","Convierte texto a código Base64, o decodifícalo."],"morse":["Traductor de código Morse","Convierte texto a código Morse, o decodifícalo."]},"buttons":{"Calculate":"Calcular","Convert":"Convertir","Start":"Iniciar","Reset":"Restablecer","Pause":"Pausar","Copy result":"Copiar resultado","Copy text":"Copiar texto","Copy password":"Copiar contraseña","Copy name":"Copiar nombre","Copy converted text":"Copiar texto convertido","Copy Link":"Copiar enlace","Tell me a joke":"Cuéntame un chiste","Swap currencies":"Intercambiar monedas","Split the bill":"Dividir la cuenta","Show me a fact":"Muéstrame un dato","Roll dice":"Lanzar dados","Rock":"Piedra","Paper":"Papel","Scissors":"Tijera","Reset score":"Restablecer puntuación","Lap":"Vuelta","Generate text":"Generar texto","Generate password":"Generar contraseña","Generate palette":"Generar paleta","Generate name":"Generar nombre","Generate QR code":"Generar código QR","Generate":"Generar","Flip the coin":"Lanzar la moneda","Find my bedtimes":"Ver mis horas de acostarme","Encode to Morse":"Codificar a Morse","Encode to Base64":"Codificar a Base64","Download QR code":"Descargar código QR","Decode from Morse":"Decodificar de Morse","Decode from Base64":"Decodificar de Base64","Convert to words":"Convertir a palabras","Convert to number":"Convertir a número","Convert to Roman":"Convertir a romano","Convert time":"Convertir hora","Calculate zones":"Calcular zonas","Calculate tax":"Calcular impuesto","Calculate score":"Calcular puntuación","Calculate range":"Calcular rango","Calculate payment":"Calcular pago","Calculate monthly saving":"Calcular ahorro mensual","Calculate match":"Calcular compatibilidad","Calculate interest":"Calcular intereses","Calculate growth":"Calcular crecimiento","Calculate grade":"Calcular nota","Calculate due date":"Calcular fecha probable","Calculate days":"Calcular días","Calculate date":"Calcular fecha","Calculate cost":"Calcular costo","Calculate calories":"Calcular calorías","Calculate body fat":"Calcular grasa corporal","Calculate area":"Calcular área","Calculate age":"Calcular edad","Calculate GPA":"Calcular GPA","Calculate BMI":"Calcular IMC","Add an assignment":"Añadir una tarea","Add a course":"Añadir un curso","I want to sleep now":"Quiero dormir ahora","Sentence case":"Tipo oración","lower case":"minúsculas","UPPER CASE":"MAYÚSCULAS","Title Case":"Tipo Título","▶ Play Morse sound":"▶ Reproducir sonido Morse","← Back to all tools":"← Volver a todas las herramientas"}},"pt":{"ui":{"navAbout":"Sobre","navPrivacy":"Privacidade","navTerms":"Termos","navContact":"Contato","heroTitle":"Ferramentas online grátis: rápidas, privadas e sem cadastro","heroSub":"60 ferramentas e calculadoras úteis que rodam totalmente no seu navegador. Nada é enviado, nada é guardado.","searchPh":"Buscar ferramentas...","pickLabel":"Escolha de hoje","pickCta":"Experimente agora →","secUseful":"Ferramentas úteis","secFun":"Ferramentas divertidas","secMore":"Mais ferramentas","backLink":"Voltar a todas as ferramentas","suggestTitle":"Você também pode gostar","shareLabel":"Compartilhar:","copyLink":"Copiar link","copied":"Copiado!","footerCopy":"Todas as ferramentas rodam no seu navegador. Nenhum dado é coletado ou guardado. © 2026 ToolNest.","countryLabel":"Selecione seu país","currencyLabel":"Selecione sua moeda","stdRate":"Taxa padrão:","usNoFederalTax":"Sem imposto federal sobre vendas: as taxas variam por estado","localTipNorm":"Gorjeta habitual:","scaleWord":"Escala:","gradingScale":"Escala de notas:","conversionRule":"Regra de conversão:","germanScaleNote":"Escala alemã: 1.0 é o melhor, 4.0 é a aprovação mínima","typicalRateVaries":"Taxa típica: varia conforme o estado","dateBetween":"Dias entre datas","dateAddSub":"Somar / subtrair dias"},"tools":{"age":["Calculadora de idade","Descubra sua idade exata em anos, meses e dias."],"date":["Calculadora de datas","Encontre os dias entre duas datas ou some dias a uma data."],"bmi":["Calculadora de IMC","Confira seu índice de massa corporal e a categoria."],"percent":["Calculadora de porcentagem","Porcentagem de um número, variação percentual e mais."],"loan":["Calculadora de empréstimo","Parcelas mensais, juros totais e custo total."],"tip":["Calculadora de gorjeta","Divida a conta e a gorjeta entre amigos."],"unit":["Conversor de unidades","Converta unidades de comprimento, peso e temperatura."],"word":["Contador de palavras","Conte palavras, caracteres, frases e tempo de leitura."],"password":["Gerador de senhas","Crie senhas fortes e aleatórias na hora."],"qr":["Gerador de QR Code","QR Codes com o logo do site no meio."],"stopwatch":["Cronômetro","Cronometre o que quiser, com voltas e pausa."],"love":["Calculadora do amor","Confira a pontuação de compatibilidade entre dois nomes."],"coin":["Cara ou coroa","Jogue uma moeda virtual: cara ou coroa?"],"dice":["Rolador de dados","Role um, dois ou três dados de uma vez."],"name":["Gerador de nomes","Nomes de usuário divertidos e nomes estilo bebê."],"rps":["Pedra, papel e tesoura","Jogue contra o computador e acompanhe o placar."],"joke":["Gerador de piadas","Piadas limpas para alegrar o seu dia."],"facts":["Gerador de curiosidades","Descubra fatos surpreendentes e verdadeiros sobre o mundo."],"currency":["Conversor de moedas","Converta dinheiro com taxas de câmbio ao vivo."],"countdown":["Temporizador de contagem regressiva","Contagem regressiva a partir do tempo que você definir."],"random":["Gerador de números aleatórios","Números aleatórios no intervalo que você escolher."],"case":["Conversor de maiúsculas","MAIÚSCULAS, minúsculas, Título e mais."],"palette":["Gerador de paletas de cores","Cinco cores harmoniosas para o seu próximo design."],"pomodoro":["Temporizador Pomodoro","Sessões de foco de 25 minutos com pausas curtas."],"speed":["Calculadora de velocidade","Encontre a velocidade, a distância ou o tempo."],"salary":["Conversor de salário","Salário anual, por hora, semanal e mensal."],"lorem":["Gerador de Lorem Ipsum","Texto de exemplo para designs e layouts."],"sleep":["Calculadora do sono","Os melhores horários para dormir e acordar."],"roman":["Conversor de algarismos romanos","Números para algarismos romanos e vice-versa."],"bodyfat":["Calculadora de gordura corporal","Estime sua gordura corporal com o método da Marinha dos EUA."],"negnum":["Calculadora de números negativos","Matemática com números negativos, com regras explicadas."],"negmark":["Calculadora de nota com desconto","Notas de prova com desconto por erro: aprovado ou reprovado."],"compound":["Calculadora de juros compostos","Veja suas economias crescerem com juros compostos."],"discount":["Calculadora de desconto","Preços em promoção e quanto você economiza."],"gpa":["Calculadora de GPA","Seu GPA em escala 4.0 a partir das notas."],"timezone":["Conversor de fuso horário","Veja a hora em outra cidade, com horário de verão incluído."],"fuel":["Calculadora de combustível","Consumo e custo de combustível em litros ou galões."],"water":["Calculadora de água diária","Sua meta diária de água por peso e atividade."],"mortgage":["Calculadora de financiamento","Parcelas mensais do financiamento e juros totais."],"simpleinterest":["Calculadora de juros simples","Juros de poupança e empréstimos, de forma simples."],"invest":["Calculadora de investimento","Faça seu dinheiro crescer com aportes mensais."],"retire":["Calculadora de aposentadoria","Veja até onde suas economias podem chegar na aposentadoria."],"savingsgoal":["Calculadora de meta de poupança","Quanto poupar por mês para atingir sua meta."],"inflation":["Calculadora de inflação","Quanto seu dinheiro vai valer no futuro?"],"vat":["Calculadora de IVA e impostos","Adicione ou remova IVA e impostos sobre vendas."],"splitbill":["Calculadora para dividir a conta","Divida qualquer conta de forma justa, gorjeta incluída."],"calorie":["Calculadora de calorias","Calorias diárias com base no metabolismo e na atividade."],"idealweight":["Calculadora de peso ideal","Sua faixa de peso saudável por altura."],"duedate":["Calculadora de data do parto","A data provável do parto e a semana atual."],"ovulation":["Calculadora de ovulação","Janela fértil e datas da próxima menstruação."],"heartrate":["Calculadora de frequência cardíaca","Zonas de frequência cardíaca para treinar."],"fraction":["Calculadora de frações","Some, subtraia, multiplique e divida frações."],"scicalc":["Calculadora científica","Uma calculadora prática com teclado."],"timecalc":["Calculadora de tempo","Some e subtraia horas e minutos."],"numwords":["Conversor de números em palavras","Transforme números em palavras em inglês."],"grade":["Calculadora de notas","Notas ponderadas a partir das tarefas."],"cgpa":["Conversor de CGPA em porcentagem","Converta seu CGPA em porcentagem."],"area":["Calculadora de área","Área de retângulos, círculos e triângulos."],"base64":["Codificador e decodificador Base64","Transforme texto em código Base64, ou decodifique-o."],"morse":["Tradutor de código Morse","Transforme texto em código Morse, ou decodifique-o."]},"buttons":{"Calculate":"Calcular","Convert":"Converter","Start":"Iniciar","Reset":"Redefinir","Pause":"Pausar","Copy result":"Copiar resultado","Copy text":"Copiar texto","Copy password":"Copiar senha","Copy name":"Copiar nome","Copy converted text":"Copiar texto convertido","Copy Link":"Copiar link","Tell me a joke":"Me conte uma piada","Swap currencies":"Trocar moedas","Split the bill":"Dividir a conta","Show me a fact":"Mostre um fato","Roll dice":"Rolar dados","Rock":"Pedra","Paper":"Papel","Scissors":"Tesoura","Reset score":"Zerar placar","Lap":"Volta","Generate text":"Gerar texto","Generate password":"Gerar senha","Generate palette":"Gerar paleta","Generate name":"Gerar nome","Generate QR code":"Gerar QR Code","Generate":"Gerar","Flip the coin":"Jogar a moeda","Find my bedtimes":"Ver meus horários de dormir","Encode to Morse":"Codificar em Morse","Encode to Base64":"Codificar em Base64","Download QR code":"Baixar QR Code","Decode from Morse":"Decodificar de Morse","Decode from Base64":"Decodificar de Base64","Convert to words":"Converter em palavras","Convert to number":"Converter em número","Convert to Roman":"Converter em romano","Convert time":"Converter hora","Calculate zones":"Calcular zonas","Calculate tax":"Calcular imposto","Calculate score":"Calcular pontuação","Calculate range":"Calcular faixa","Calculate payment":"Calcular parcela","Calculate monthly saving":"Calcular poupança mensal","Calculate match":"Calcular compatibilidade","Calculate interest":"Calcular juros","Calculate growth":"Calcular crescimento","Calculate grade":"Calcular nota","Calculate due date":"Calcular data provável","Calculate days":"Calcular dias","Calculate date":"Calcular data","Calculate cost":"Calcular custo","Calculate calories":"Calcular calorias","Calculate body fat":"Calcular gordura corporal","Calculate area":"Calcular área","Calculate age":"Calcular idade","Calculate GPA":"Calcular GPA","Calculate BMI":"Calcular IMC","Add an assignment":"Adicionar uma tarefa","Add a course":"Adicionar um curso","I want to sleep now":"Quero dormir agora","Sentence case":"Frase","lower case":"minúsculas","UPPER CASE":"MAIÚSCULAS","Title Case":"Título","▶ Play Morse sound":"▶ Tocar som Morse","← Back to all tools":"← Voltar a todas as ferramentas"}},"fr":{"ui":{"navAbout":"À propos","navPrivacy":"Confidentialité","navTerms":"Conditions","navContact":"Contact","heroTitle":"Outils en ligne gratuits : rapides, privés, sans inscription","heroSub":"60 outils et calculatrices utiles qui fonctionnent entièrement dans votre navigateur. Rien n’est envoyé, rien n’est stocké.","searchPh":"Rechercher un outil...","pickLabel":"Le choix du jour","pickCta":"Essayer maintenant →","secUseful":"Outils utiles","secFun":"Outils amusants","secMore":"Plus d’outils","backLink":"Retour à tous les outils","suggestTitle":"Vous aimerez aussi","shareLabel":"Partager :","copyLink":"Copier le lien","copied":"Copié !","footerCopy":"Tous les outils fonctionnent dans votre navigateur. Aucune donnée n’est collectée ni stockée. © 2026 ToolNest.","countryLabel":"Sélectionnez votre pays","currencyLabel":"Sélectionnez votre devise","stdRate":"Taux standard :","usNoFederalTax":"Pas de taxe fédérale sur les ventes : les taux varient selon l’État","localTipNorm":"Pourboire habituel :","scaleWord":"Échelle :","gradingScale":"Barème de notation :","conversionRule":"Règle de conversion :","germanScaleNote":"Échelle allemande : 1.0 est le meilleur, 4.0 est la note minimale pour réussir","typicalRateVaries":"Taux habituel : varie selon l’État","dateBetween":"Jours entre deux dates","dateAddSub":"Ajouter / soustraire des jours"},"tools":{"age":["Calculateur d'âge","Trouvez votre âge exact en années, mois et jours."],"date":["Calculateur de dates","Trouvez le nombre de jours entre deux dates ou ajoutez des jours à une date."],"bmi":["Calculateur d'IMC","Vérifiez votre indice de masse corporelle et sa catégorie."],"percent":["Calculateur de pourcentage","Pourcentage d’un nombre, variation en pourcentage et plus."],"loan":["Calculateur de prêt","Mensualités, intérêts totaux et coût total."],"tip":["Calculateur de pourboire","Partagez l’addition et le pourboire entre amis."],"unit":["Convertisseur d’unités","Convertissez les unités de longueur, de poids et de température."],"word":["Compteur de mots","Comptez les mots, les caractères, les phrases et le temps de lecture."],"password":["Générateur de mots de passe","Créez des mots de passe forts et aléatoires en un instant."],"qr":["Générateur de QR Code","Des QR Codes avec le logo du site au centre."],"stopwatch":["Chronomètre","Chronométrez tout ce que vous voulez, avec tours et pause."],"love":["Calculateur d'amour","Vérifiez le score de compatibilité entre deux prénoms."],"coin":["Pile ou face","Lancez une pièce virtuelle : pile ou face ?"],"dice":["Lanceur de dés","Lancez un, deux ou trois dés à la fois."],"name":["Générateur de noms","Des pseudos amusants et des prénoms façon bébé."],"rps":["Pierre, feuille, ciseaux","Jouez contre l’ordinateur et suivez le score."],"joke":["Générateur de blagues","Des blagues propres pour égayer votre journée."],"facts":["Générateur de faits amusants","Découvrez des faits surprenants et vrais sur le monde."],"currency":["Convertisseur de devises","Convertissez de l’argent avec les taux de change en direct."],"countdown":["Minuteur de compte à rebours","Compte à rebours à partir du temps que vous choisissez."],"random":["Générateur de nombres aléatoires","Des nombres aléatoires dans la plage de votre choix."],"case":["Convertisseur de casse","MAJUSCULES, minuscules, Titre et plus."],"palette":["Générateur de palettes de couleurs","Cinq couleurs harmonieuses pour votre prochain design."],"pomodoro":["Minuteur Pomodoro","Sessions de concentration de 25 minutes avec de courtes pauses."],"speed":["Calculateur de vitesse","Trouvez la vitesse, la distance ou le temps."],"salary":["Convertisseur de salaire","Salaire annuel, horaire, hebdomadaire et mensuel."],"lorem":["Générateur de Lorem Ipsum","Texte de remplissage pour vos designs et maquettes."],"sleep":["Calculateur de sommeil","Les meilleures heures pour se coucher et se réveiller."],"roman":["Convertisseur de chiffres romains","Des nombres aux chiffres romains et inversement."],"bodyfat":["Calculateur de masse grasse","Estimez votre masse grasse avec la méthode de la Marine américaine."],"negnum":["Calculateur de nombres négatifs","Les maths avec les nombres négatifs, règles expliquées."],"negmark":["Calculateur de points négatifs","Notes d’examen avec points négatifs : réussi ou échoué."],"compound":["Calculateur d'intérêts composés","Regardez votre épargne grandir avec les intérêts composés."],"discount":["Calculateur de remise","Prix soldés et combien vous économisez."],"gpa":["Calculateur de GPA","Votre GPA sur une échelle de 4.0 à partir de vos notes."],"timezone":["Convertisseur de fuseau horaire","Voyez l’heure dans une autre ville, heure d’été incluse."],"fuel":["Calculateur de carburant","Consommation et coût du carburant en litres ou en gallons."],"water":["Calculateur d'eau quotidienne","Votre objectif d’eau quotidien selon votre poids et votre activité."],"mortgage":["Calculateur de prêt immobilier","Mensualités du prêt immobilier et intérêts totaux."],"simpleinterest":["Calculateur d'intérêts simples","Intérêts sur l’épargne et les prêts, simplement."],"invest":["Calculateur d'investissement","Faites fructifier votre argent avec des versements mensuels."],"retire":["Calculateur de retraite","Voyez ce que votre épargne pourrait atteindre à la retraite."],"savingsgoal":["Calculateur d'objectif d'épargne","Combien épargner chaque mois pour atteindre votre objectif."],"inflation":["Calculateur d'inflation","Combien vaudra votre argent dans le futur ?"],"vat":["Calculateur de TVA / taxes","Ajoutez ou retirez la TVA et les taxes de vente."],"splitbill":["Calculateur de partage de facture","Partagez une facture équitablement, pourboire inclus."],"calorie":["Calculateur de calories","Calories quotidiennes selon votre métabolisme et votre activité."],"idealweight":["Calculateur de poids idéal","Votre fourchette de poids santé selon votre taille."],"duedate":["Calculateur de date d’accouchement","La date probable d’accouchement et la semaine en cours."],"ovulation":["Calculateur d'ovulation","Fenêtre de fertilité et dates des prochaines règles."],"heartrate":["Calculateur de fréquence cardiaque","Zones de fréquence cardiaque pour vous entraîner."],"fraction":["Calculateur de fractions","Additionnez, soustrayez, multipliez et divisez des fractions."],"scicalc":["Calculatrice scientifique","Une calculatrice pratique avec un clavier."],"timecalc":["Calculateur de temps","Additionnez et soustrayez des heures et des minutes."],"numwords":["Convertisseur de nombres en lettres","Transformez des nombres en mots anglais."],"grade":["Calculateur de notes","Notes pondérées à partir des devoirs."],"cgpa":["Convertisseur de CGPA en pourcentage","Convertissez votre CGPA en pourcentage."],"area":["Calculateur de surface","Surface des rectangles, cercles et triangles."],"base64":["Encodeur et décodeur Base64","Transformez du texte en code Base64, ou décodez-le."],"morse":["Traducteur de code Morse","Transformez du texte en code Morse, ou décodez-le."]},"buttons":{"Calculate":"Calculer","Convert":"Convertir","Start":"Démarrer","Reset":"Réinitialiser","Pause":"Pause","Copy result":"Copier le résultat","Copy text":"Copier le texte","Copy password":"Copier le mot de passe","Copy name":"Copier le nom","Copy converted text":"Copier le texte converti","Copy Link":"Copier le lien","Tell me a joke":"Raconte-moi une blague","Swap currencies":"Inverser les devises","Split the bill":"Partager la facture","Show me a fact":"Montre-moi un fait","Roll dice":"Lancer les dés","Rock":"Pierre","Paper":"Feuille","Scissors":"Ciseaux","Reset score":"Réinitialiser le score","Lap":"Tour","Generate text":"Générer du texte","Generate password":"Générer un mot de passe","Generate palette":"Générer une palette","Generate name":"Générer un nom","Generate QR code":"Générer un QR Code","Generate":"Générer","Flip the coin":"Lancer la pièce","Find my bedtimes":"Voir mes heures de coucher","Encode to Morse":"Coder en Morse","Encode to Base64":"Coder en Base64","Download QR code":"Télécharger le QR Code","Decode from Morse":"Décoder du Morse","Decode from Base64":"Décoder du Base64","Convert to words":"Convertir en mots","Convert to number":"Convertir en nombre","Convert to Roman":"Convertir en romain","Convert time":"Convertir l’heure","Calculate zones":"Calculer les zones","Calculate tax":"Calculer la taxe","Calculate score":"Calculer le score","Calculate range":"Calculer la fourchette","Calculate payment":"Calculer le paiement","Calculate monthly saving":"Calculer l’épargne mensuelle","Calculate match":"Calculer la compatibilité","Calculate interest":"Calculer les intérêts","Calculate growth":"Calculer la croissance","Calculate grade":"Calculer la note","Calculate due date":"Calculer la date probable","Calculate days":"Calculer les jours","Calculate date":"Calculer la date","Calculate cost":"Calculer le coût","Calculate calories":"Calculer les calories","Calculate body fat":"Calculer la masse grasse","Calculate area":"Calculer la surface","Calculate age":"Calculer l’âge","Calculate GPA":"Calculer le GPA","Calculate BMI":"Calculer l’IMC","Add an assignment":"Ajouter un devoir","Add a course":"Ajouter un cours","I want to sleep now":"Je veux dormir maintenant","Sentence case":"Phrase","lower case":"minuscules","UPPER CASE":"MAJUSCULES","Title Case":"Titre","▶ Play Morse sound":"▶ Jouer le son Morse","← Back to all tools":"← Retour à tous les outils"}},"de":{"ui":{"navAbout":"Über uns","navPrivacy":"Datenschutz","navTerms":"AGB","navContact":"Kontakt","heroTitle":"Kostenlose Online-Tools – schnell, privat, ohne Anmeldung","heroSub":"60 praktische Tools und Rechner, die komplett in Ihrem Browser laufen. Nichts wird hochgeladen, nichts gespeichert.","searchPh":"Tools suchen...","pickLabel":"Tipp des Tages","pickCta":"Jetzt ausprobieren →","secUseful":"Nützliche Tools","secFun":"Spaß-Tools","secMore":"Weitere Tools","backLink":"Zurück zu allen Tools","suggestTitle":"Das könnte Ihnen auch gefallen","shareLabel":"Teilen:","copyLink":"Link kopieren","copied":"Kopiert!","footerCopy":"Alle Tools laufen in Ihrem Browser. Es werden keine Daten gesammelt oder gespeichert. © 2026 ToolNest.","countryLabel":"Land auswählen","currencyLabel":"Währung auswählen","stdRate":"Standardsatz:","usNoFederalTax":"Keine bundesweite Umsatzsteuer – die Sätze variieren je nach Bundesstaat","localTipNorm":"Übliches Trinkgeld:","scaleWord":"Skala:","gradingScale":"Notenskala:","conversionRule":"Umrechnungsregel:","germanScaleNote":"Deutsche Skala: 1,0 ist die beste Note, 4,0 die niedrigste zum Bestehen","typicalRateVaries":"Üblicher Satz – variiert je nach Bundesstaat","dateBetween":"Tage zwischen Daten","dateAddSub":"Tage addieren / subtrahieren"},"tools":{"age":["Altersrechner","Finden Sie Ihr genaues Alter in Jahren, Monaten und Tagen."],"date":["Datumsrechner","Finden Sie die Tage zwischen zwei Daten oder addieren Sie Tage zu einem Datum."],"bmi":["BMI-Rechner","Prüfen Sie Ihren Body-Mass-Index und die Kategorie."],"percent":["Prozentrechner","Prozent eines Werts, prozentuale Änderung und mehr."],"loan":["Kreditrechner","Monatsraten, Gesamtzinsen und Gesamtkosten."],"tip":["Trinkgeldrechner","Teilen Sie Rechnung und Trinkgeld fair unter Freunden auf."],"unit":["Einheitenumrechner","Längen-, Gewichts- und Temperatureinheiten umrechnen."],"word":["Wörterzähler","Wörter, Zeichen, Sätze und Lesezeit zählen."],"password":["Passwort-Generator","Erstellen Sie sofort starke, zufällige Passwörter."],"qr":["QR-Code-Generator","QR-Codes mit dem Logo der Website in der Mitte."],"stopwatch":["Stoppuhr","Messen Sie alles – mit Runden und Pause."],"love":["Liebesrechner","Prüfen Sie die Übereinstimmung zweier Namen."],"coin":["Münzwurf","Werfen Sie eine virtuelle Münze – Kopf oder Zahl?"],"dice":["Würfel","Würfeln Sie mit einem, zwei oder drei Würfeln."],"name":["Namensgenerator","Lustige Benutzernamen und Babynamen."],"rps":["Schere, Stein, Papier","Spielen Sie gegen den Computer und behalten Sie den Punktestand."],"joke":["Witzegenerator","Saubere Witze für einen schönen Tag."],"facts":["Fakten-Generator","Entdecken Sie überraschende, wahre Fakten über die Welt."],"currency":["Währungsrechner","Geld mit Live-Wechselkursen umrechnen."],"countdown":["Countdown-Timer","Zählen Sie von einer beliebigen Zeit herunter."],"random":["Zufallszahlengenerator","Zufallszahlen in einem beliebigen Bereich."],"case":["Groß-/Kleinschreibung","GROSSBUCHSTABEN, kleinbuchstaben, Titel und mehr."],"palette":["Farbpaletten-Generator","Fünf harmonische Farben für Ihr nächstes Design."],"pomodoro":["Pomodoro-Timer","25-Minuten-Fokusphasen mit kurzen Pausen."],"speed":["Geschwindigkeitsrechner","Geschwindigkeit, Strecke oder Zeit berechnen."],"salary":["Gehaltsrechner","Jahresgehalt, Stunden-, Wochen- und Monatslohn."],"lorem":["Lorem-Ipsum-Generator","Platzhaltertext für Designs und Layouts."],"sleep":["Schlafrechner","Beste Schlafens- und Aufwachzeiten nach Schlafzyklus."],"roman":["Römische Zahlen","Zahlen in römische Ziffern und zurück."],"bodyfat":["Körperfett-Rechner","Körperfett mit der US-Navy-Methode schätzen."],"negnum":["Rechner für negative Zahlen","Mathe mit negativen Zahlen, mit erklärten Regeln."],"negmark":["Rechner für Minuspunkte","Prüfungsergebnisse mit Minuspunkten – bestanden oder nicht."],"compound":["Zinseszinsrechner","Sehen Sie, wie Ihre Ersparnisse mit Zinseszins wachsen."],"discount":["Rabattrechner","Angebotspreise und wie viel Sie sparen."],"gpa":["GPA-Rechner","Ihr GPA auf einer 4,0-Skala aus Kursnoten."],"timezone":["Zeitzonen-Umrechner","Sehen Sie die Uhrzeit in einer anderen Stadt, inkl. Sommerzeit."],"fuel":["Spritkostenrechner","Spritverbrauch und Kosten in Litern oder Gallonen."],"water":["Wasserbedarfsrechner","Ihr tägliches Wasserziel nach Gewicht und Aktivität."],"mortgage":["Hypothekenrechner","Monatliche Hypothekenraten und Gesamtzinsen."],"simpleinterest":["Rechner für einfache Zinsen","Zinsen auf Ersparnisse und Kredite, einfach erklärt."],"invest":["Anlagerechner","Lassen Sie Ihr Geld mit monatlichen Einzahlungen wachsen."],"retire":["Rentenrechner","Sehen Sie, was Ihre Ersparnisse bis zur Rente erreichen könnten."],"savingsgoal":["Sparzielrechner","Wie viel Sie monatlich sparen müssen, um Ihr Ziel zu erreichen."],"inflation":["Inflationsrechner","Was wird Ihr Geld in Zukunft wert sein?"],"vat":["MwSt.-Rechner","Mehrwertsteuer und Verkaufssteuer hinzufügen oder entfernen."],"splitbill":["Rechnungsteiler","Teilen Sie jede Rechnung fair auf, Trinkgeld inklusive."],"calorie":["Kalorienrechner","Tägliche Kalorien aus Grundumsatz und Aktivität."],"idealweight":["Idealgewicht-Rechner","Ihr gesunder Gewichtsbereich nach Körpergröße."],"duedate":["Geburtstermin-Rechner","Ihr voraussichtlicher Geburtstermin und die aktuelle Woche."],"ovulation":["Eisprungrechner","Fruchtbares Fenster und nächste Periode."],"heartrate":["Herzfrequenz-Rechner","Trainings-Herzfrequenzzonen, die zu Ihnen passen."],"fraction":["Bruchrechner","Brüche addieren, subtrahieren, multiplizieren und dividieren."],"scicalc":["Wissenschaftlicher Rechner","Ein praktischer Rechner mit Tastatur."],"timecalc":["Zeitrechner","Stunden und Minuten addieren und subtrahieren."],"numwords":["Zahlen-zu-Wörtern","Zahlen in englische Wörter umwandeln."],"grade":["Notenrechner","Gewichtete Noten aus Aufgaben."],"cgpa":["CGPA-in-Prozent-Umrechner","CGPA in Prozent umrechnen."],"area":["Flächenrechner","Fläche von Rechtecken, Kreisen und Dreiecken."],"base64":["Base64-Kodierer & Dekodierer","Text in Base64-Code umwandeln – oder zurück."],"morse":["Morsecode-Übersetzer","Text in Morsezeichen umwandeln – oder zurück."]},"buttons":{"Calculate":"Berechnen","Convert":"Umrechnen","Start":"Start","Reset":"Zurücksetzen","Pause":"Pause","Copy result":"Ergebnis kopieren","Copy text":"Text kopieren","Copy password":"Passwort kopieren","Copy name":"Name kopieren","Copy converted text":"Umgewandelten Text kopieren","Copy Link":"Link kopieren","Tell me a joke":"Erzähl mir einen Witz","Swap currencies":"Währungen tauschen","Split the bill":"Rechnung teilen","Show me a fact":"Zeig mir einen Fakt","Roll dice":"Würfeln","Rock":"Stein","Paper":"Papier","Scissors":"Schere","Reset score":"Punktestand zurücksetzen","Lap":"Runde","Generate text":"Text generieren","Generate password":"Passwort generieren","Generate palette":"Palette generieren","Generate name":"Namen generieren","Generate QR code":"QR-Code generieren","Generate":"Generieren","Flip the coin":"Münze werfen","Find my bedtimes":"Meine Schlafenszeiten ansehen","Encode to Morse":"In Morse kodieren","Encode to Base64":"In Base64 kodieren","Download QR code":"QR-Code herunterladen","Decode from Morse":"Aus Morse dekodieren","Decode from Base64":"Aus Base64 dekodieren","Convert to words":"In Wörter umwandeln","Convert to number":"In eine Zahl umwandeln","Convert to Roman":"In römische Ziffern umwandeln","Convert time":"Zeit umrechnen","Calculate zones":"Zonen berechnen","Calculate tax":"Steuer berechnen","Calculate score":"Punktestand berechnen","Calculate range":"Bereich berechnen","Calculate payment":"Rate berechnen","Calculate monthly saving":"Monatliche Ersparnis berechnen","Calculate match":"Übereinstimmung berechnen","Calculate interest":"Zinsen berechnen","Calculate growth":"Wachstum berechnen","Calculate grade":"Note berechnen","Calculate due date":"Geburtstermin berechnen","Calculate days":"Tage berechnen","Calculate date":"Datum berechnen","Calculate cost":"Kosten berechnen","Calculate calories":"Kalorien berechnen","Calculate body fat":"Körperfett berechnen","Calculate area":"Fläche berechnen","Calculate age":"Alter berechnen","Calculate GPA":"GPA berechnen","Calculate BMI":"BMI berechnen","Add an assignment":"Aufgabe hinzufügen","Add a course":"Kurs hinzufügen","I want to sleep now":"Ich will jetzt schlafen","Sentence case":"Satzschreibweise","lower case":"kleinbuchstaben","UPPER CASE":"GROSSBUCHSTABEN","Title Case":"Titel","▶ Play Morse sound":"▶ Morse-Ton abspielen","← Back to all tools":"← Zurück zu allen Tools"}},"hi":{"ui":{"navAbout":"हमारे बारे में","navPrivacy":"गोपनीयता नीति","navTerms":"शर्तें","navContact":"संपर्क करें","heroTitle":"मुफ़्त ऑनलाइन टूल — तेज़, निजी, बिना साइन-अप","heroSub":"60 उपयोगी टूल और कैलकुलेटर जो पूरी तरह आपके ब्राउज़र में चलते हैं। कुछ भी अपलोड नहीं होता, कुछ भी सहेजा नहीं जाता।","searchPh":"टूल खोजें...","pickLabel":"आज की पसंद","pickCta":"अभी आज़माएँ →","secUseful":"उपयोगी टूल","secFun":"मज़ेदार टूल","secMore":"और टूल","backLink":"सभी टूल पर वापस जाएँ","suggestTitle":"आपको यह भी पसंद आ सकता है","shareLabel":"शेयर करें:","copyLink":"लिंक कॉपी करें","copied":"कॉपी हो गया!","footerCopy":"सभी टूल आपके ब्राउज़र में चलते हैं। कोई डेटा इकट्ठा या सहेजा नहीं जाता। © 2026 ToolNest.","countryLabel":"अपना देश चुनें","currencyLabel":"अपनी मुद्रा चुनें","stdRate":"मानक दर:","usNoFederalTax":"कोई संघीय बिक्री कर नहीं — दरें राज्य के अनुसार अलग होती हैं","localTipNorm":"स्थानीय टिप:","scaleWord":"पैमाना:","gradingScale":"ग्रेडिंग पैमाना:","conversionRule":"रूपांतरण नियम:","germanScaleNote":"जर्मन पैमाना: 1.0 सबसे अच्छा है, 4.0 पास होने के लिए सबसे कम","typicalRateVaries":"सामान्य दर — राज्य के अनुसार अलग होती है","dateBetween":"दो तारीखों के बीच के दिन","dateAddSub":"दिन जोड़ें / घटाएँ"},"tools":{"age":["आयु कैलकुलेटर","अपनी सटीक आयु वर्ष, महीने और दिनों में जानें।"],"date":["तारीख कैलकुलेटर","दो तारीखों के बीच के दिन जानें या किसी तारीख में दिन जोड़ें।"],"bmi":["बीएमआई कैलकुलेटर","अपना बॉडी मास इंडेक्स और श्रेणी देखें।"],"percent":["प्रतिशत कैलकुलेटर","किसी संख्या का प्रतिशत, प्रतिशत बदलाव और बहुत कुछ।"],"loan":["लोन कैलकुलेटर","मासिक किस्त, कुल ब्याज और कुल लागत।"],"tip":["टिप कैलकुलेटर","बिल और टिप दोस्तों के बीच बराबर बाँटें।"],"unit":["इकाई कनवर्टर","लंबाई, वज़न और तापमान की इकाइयाँ बदलें।"],"word":["शब्द गिनती","शब्द, अक्षर, वाक्य और पढ़ने का समय गिनें।"],"password":["पासवर्ड जनरेटर","तुरंत मज़बूत, यादृच्छिक पासवर्ड बनाएँ।"],"qr":["QR कोड जनरेटर","बीच में वेबसाइट के लोगो वाला QR कोड।"],"stopwatch":["स्टॉपवॉच","लैप और पॉज़ के साथ कुछ भी समय करें।"],"love":["लव कैलकुलेटर","दो नामों के बीच मज़ेदार मैच स्कोर देखें।"],"coin":["सिक्का उछालें","वर्चुअल सिक्का उछालें — हेड या टेल?"],"dice":["पासा रोलर","एक, दो या तीन पासे एक साथ फेंकें।"],"name":["नाम जनरेटर","मज़ेदार यूज़रनेम और बेबी-स्टाइल नाम।"],"rps":["पत्थर, कागज़, कैंची","कंप्यूटर के खिलाफ खेलें और स्कोर रखें।"],"joke":["चुटकुला जनरेटर","दिन खुश करने के लिए साफ़-सुथरे चुटकुले।"],"facts":["रोचक तथ्य जनरेटर","दुनिया के बारे में हैरान करने वाले सच्चे तथ्य जानें।"],"currency":["मुद्रा कनवर्टर","लाइव एक्सचेंज रेट से पैसे बदलें।"],"countdown":["काउंटडाउन टाइमर","अपने तय किए समय से उलटी गिनती करें।"],"random":["यादृच्छिक संख्या जनरेटर","अपनी चुनी रेंज में यादृच्छिक संख्याएँ।"],"case":["टेक्स्ट केस कनवर्टर","UPPER CASE, lower case, Title Case और बहुत कुछ।"],"palette":["रंग पैलेट जनरेटर","अपने अगले डिज़ाइन के लिए पाँच मेल खाते रंग।"],"pomodoro":["पोमोडोरो टाइमर","छोटे ब्रेक के साथ 25 मिनट के फोकस सत्र।"],"speed":["गति / दूरी / समय कैलकुलेटर","दो से तीसरा जानें — गति, दूरी या समय।"],"salary":["वेतन कनवर्टर","वार्षिक वेतन, प्रति घंटा, साप्ताहिक और मासिक वेतन।"],"lorem":["लोरेम इप्सम जनरेटर","डिज़ाइन और लेआउट के लिए डमी टेक्स्ट।"],"sleep":["नींद कैलकुलेटर","नींद के चक्र के अनुसार सोने और जागने का सबसे अच्छा समय।"],"roman":["रोमन अंक कनवर्टर","संख्याएँ रोमन अंकों में और वापस।"],"bodyfat":["बॉडी फैट कैलकुलेटर","अमेरिकी नौसेना विधि से बॉडी फैट का अनुमान लगाएँ।"],"negnum":["ऋणात्मक संख्या कैलकुलेटर","ऋणात्मक संख्याओं का गणित, नियमों के साथ समझाया गया।"],"negmark":["नकारात्मक अंकन कैलकुलेटर","नकारात्मक अंकन वाली परीक्षा के अंक — पास या फेल देखें।"],"compound":["चक्रवृद्धि ब्याज कैलकुलेटर","देखें कि चक्रवृद्धि ब्याज से बचत कैसे बढ़ती है।"],"discount":["छूट कैलकुलेटर","बिक्री की कीमतें और आप कितना बचाते हैं।"],"gpa":["GPA कैलकुलेटर","कोर्स ग्रेड से 4.0 पैमाने पर आपका GPA।"],"timezone":["समय क्षेत्र कनवर्टर","किसी और शहर का समय देखें, DST सहित।"],"fuel":["ईंधन लागत कैलकुलेटर","लीटर या गैलन में यात्रा का ईंधन और लागत।"],"water":["पानी सेवन कैलकुलेटर","वज़न और गतिविधि के अनुसार दैनिक पानी का लक्ष्य।"],"mortgage":["मॉर्गेज कैलकुलेटर","मासिक मॉर्गेज किस्त और कुल ब्याज।"],"simpleinterest":["साधारण ब्याज कैलकुलेटर","बचत और लोन पर ब्याज, सरल तरीके से।"],"invest":["निवेश कैलकुलेटर","मासिक निवेश से अपना पैसा बढ़ाएँ।"],"retire":["रिटायरमेंट कैलकुलेटर","देखें कि रिटायरमेंट तक आपकी बचत कितनी हो सकती है।"],"savingsgoal":["बचत लक्ष्य कैलकुलेटर","अपने लक्ष्य के लिए हर महीने कितना बचाएँ।"],"inflation":["मुद्रास्फीति कैलकुलेटर","भविष्य में आपका पैसा कितना मूल्यवान होगा?"],"vat":["VAT / बिक्री कर कैलकुलेटर","कीमत में कर जोड़ें या घटाएँ।"],"splitbill":["बिल बाँटने वाला कैलकुलेटर","कोई भी बिल बराबर बाँटें, टिप सहित।"],"calorie":["कैलोरी कैलकुलेटर","BMR और गतिविधि से दैनिक कैलोरी।"],"idealweight":["आदर्श वज़न कैलकुलेटर","ऊँचाई के अनुसार आपका स्वस्थ वज़न।"],"duedate":["प्रसव तिथि कैलकुलेटर","बच्चे की संभावित जन्म तिथि और वर्तमान सप्ताह।"],"ovulation":["ओव्यूलेशन कैलकुलेटर","उर्वर अवधि और अगली अवधि की तारीखें।"],"heartrate":["हृदय गति कैलकुलेटर","आपके लिए प्रशिक्षण हृदय गति क्षेत्र।"],"fraction":["भिन्न कैलकुलेटर","भिन्नों को जोड़ें, घटाएँ, गुणा करें और भाग दें।"],"scicalc":["वैज्ञानिक कैलकुलेटर","कीपैड वाला आसान कैलकुलेटर।"],"timecalc":["समय कैलकुलेटर","घंटे और मिनट जोड़ें और घटाएँ।"],"numwords":["संख्या से शब्द कनवर्टर","संख्याओं को अंग्रेज़ी शब्दों में बदलें।"],"grade":["ग्रेड कैलकुलेटर","असाइनमेंट से भारित ग्रेड।"],"cgpa":["CGPA से प्रतिशत कनवर्टर","अपना CGPA प्रतिशत में बदलें।"],"area":["क्षेत्रफल कैलकुलेटर","आयत, वृत्त और त्रिभुज का क्षेत्रफल।"],"base64":["Base64 एनकोडर और डिकोडर","टेक्स्ट को Base64 कोड में बदलें — या वापस डिकोड करें।"],"morse":["मोर्स कोड अनुवादक","टेक्स्ट को मोर्स कोड में बदलें — या वापस डिकोड करें।"]},"buttons":{"Calculate":"गणना करें","Convert":"बदलें","Start":"शुरू करें","Reset":"रीसेट करें","Pause":"रोकें","Copy result":"परिणाम कॉपी करें","Copy text":"टेक्स्ट कॉपी करें","Copy password":"पासवर्ड कॉपी करें","Copy name":"नाम कॉपी करें","Copy converted text":"बदला टेक्स्ट कॉपी करें","Copy Link":"लिंक कॉपी करें","Tell me a joke":"मुझे एक चुटकुला सुनाएँ","Swap currencies":"मुद्राएँ बदलें","Split the bill":"बिल बाँटें","Show me a fact":"मुझे एक तथ्य दिखाएँ","Roll dice":"पासा फेंकें","Rock":"पत्थर","Paper":"कागज़","Scissors":"कैंची","Reset score":"स्कोर रीसेट करें","Lap":"लैप","Generate text":"टेक्स्ट बनाएँ","Generate password":"पासवर्ड बनाएँ","Generate palette":"पैलेट बनाएँ","Generate name":"नाम बनाएँ","Generate QR code":"QR कोड बनाएँ","Generate":"बनाएँ","Flip the coin":"सिक्का उछालें","Find my bedtimes":"मेरे सोने का समय देखें","Encode to Morse":"मोर्स में एनकोड करें","Encode to Base64":"Base64 में एनकोड करें","Download QR code":"QR कोड डाउनलोड करें","Decode from Morse":"मोर्स से डिकोड करें","Decode from Base64":"Base64 से डिकोड करें","Convert to words":"शब्दों में बदलें","Convert to number":"संख्या में बदलें","Convert to Roman":"रोमन में बदलें","Convert time":"समय बदलें","Calculate zones":"क्षेत्र गणना करें","Calculate tax":"कर गणना करें","Calculate score":"स्कोर गणना करें","Calculate range":"सीमा गणना करें","Calculate payment":"किस्त गणना करें","Calculate monthly saving":"मासिक बचत गणना करें","Calculate match":"मैच गणना करें","Calculate interest":"ब्याज गणना करें","Calculate growth":"वृद्धि गणना करें","Calculate grade":"ग्रेड गणना करें","Calculate due date":"प्रसव तिथि गणना करें","Calculate days":"दिन गणना करें","Calculate date":"तारीख गणना करें","Calculate cost":"लागत गणना करें","Calculate calories":"कैलोरी गणना करें","Calculate body fat":"बॉडी फैट गणना करें","Calculate area":"क्षेत्रफल गणना करें","Calculate age":"आयु गणना करें","Calculate GPA":"GPA गणना करें","Calculate BMI":"BMI गणना करें","Add an assignment":"असाइनमेंट जोड़ें","Add a course":"कोर्स जोड़ें","I want to sleep now":"मैं अभी सोना चाहता हूँ","Sentence case":"वाक्य शैली","lower case":"छोटे अक्षर","UPPER CASE":"बड़े अक्षर","Title Case":"शीर्षक शैली","▶ Play Morse sound":"▶ मोर्स ध्वनि बजाएँ","← Back to all tools":"← सभी टूल पर वापस जाएँ"}},"bn":{"ui":{"navAbout":"আমাদের সম্পর্কে","navPrivacy":"গোপনীয়তা নীতি","navTerms":"শর্তাবলী","navContact":"যোগাযোগ","heroTitle":"ফ্রি অনলাইন টুল — দ্রুত, ব্যক্তিগত, সাইন-আপ ছাড়া","heroSub":"60টি দরকারি টুল ও ক্যালকুলেটর যা সম্পূর্ণ আপনার ব্রাউজারে চলে। কিছুই আপলোড হয় না, কিছুই সংরক্ষণ করা হয় না।","searchPh":"টুল খুঁজুন...","pickLabel":"আজকের পছন্দ","pickCta":"এখনই ব্যবহার করুন →","secUseful":"দরকারি টুল","secFun":"মজার টুল","secMore":"আরও টুল","backLink":"সব টুলে ফিরে যান","suggestTitle":"আপনার আরও পছন্দ হতে পারে","shareLabel":"শেয়ার করুন:","copyLink":"লিংক কপি করুন","copied":"কপি হয়েছে!","footerCopy":"সব টুল আপনার ব্রাউজারে চলে। কোনো তথ্য সংগ্রহ বা সংরক্ষণ করা হয় না। © 2026 ToolNest.","countryLabel":"আপনার দেশ বেছে নিন","currencyLabel":"আপনার মুদ্রা বেছে নিন","stdRate":"সাধারণ হার:","usNoFederalTax":"কোনো ফেডারেল বিক্রয় কর নেই — হার রাজ্য অনুযায়ী আলাদা","localTipNorm":"স্থানীয় টিপসের নিয়ম:","scaleWord":"স্কেল:","gradingScale":"গ্রেডিং স্কেল:","conversionRule":"রূপান্তরের নিয়ম:","germanScaleNote":"জার্মান স্কেল: 1.0 সেরা, 4.0 পাসের সর্বনিম্ন","typicalRateVaries":"সাধারণ হার — রাজ্য অনুযায়ী আলাদা","dateBetween":"দুই তারিখের মধ্যবর্তী দিন","dateAddSub":"দিন যোগ / বিয়োগ করুন"},"tools":{"age":["বয়স ক্যালকুলেটর","বছর, মাস ও দিনে আপনার সঠিক বয়স জানুন।"],"date":["তারিখ ক্যালকুলেটর","দুই তারিখের মধ্যবর্তী দিন জানুন বা কোনো তারিখে দিন যোগ করুন।"],"bmi":["BMI ক্যালকুলেটর","আপনার বডি মাস ইনডেক্স ও শ্রেণি দেখুন।"],"percent":["শতাংশ ক্যালকুলেটর","কোনো সংখ্যার শতাংশ, শতাংশ পরিবর্তন আরও অনেক কিছু।"],"loan":["ঋণ ক্যালকুলেটর","মাসিক কিস্তি, মোট সুদ ও মোট খরচ।"],"tip":["টিপ ক্যালকুলেটর","বিল ও টিপ বন্ধুদের মধ্যে সমানভাবে ভাগ করুন।"],"unit":["একক কনভার্টার","দৈর্ঘ্য, ওজন ও তাপমাত্রার একক বদলান।"],"word":["শব্দ গণনাকারী","শব্দ, অক্ষর, বাক্য ও পড়ার সময় গুনুন।"],"password":["পাসওয়ার্ড জেনারেটর","মুহূর্তে শক্তিশালী, এলোমেলো পাসওয়ার্ড তৈরি করুন।"],"qr":["QR কোড জেনারেটর","মাঝখানে ওয়েবসাইটের লোগোসহ QR কোড।"],"stopwatch":["স্টপওয়াচ","ল্যাপ ও বিরতিসহ যেকোনো কিছু সময় করুন।"],"love":["ভালোবাসা ক্যালকুলেটর","দুটি নামের মধ্যে মজার মিলের স্কোর দেখুন।"],"coin":["মুদ্রা টস","ভার্চুয়াল মুদ্রা ছুড়ুন — হেড না টেল?"],"dice":["পাশা রোলার","এক, দুই বা তিনটি পাশা একসাথে ফেলুন।"],"name":["নাম জেনারেটর","মজার ইউজারনেম ও শিশু-ধরনের নাম।"],"rps":["পাথর, কাগজ, কাঁচি","কম্পিউটারের বিরুদ্ধে খেলুন ও স্কোর রাখুন।"],"joke":["কৌতুক জেনারেটর","দিন ভালো করার মতো পরিষ্কার কৌতুক।"],"facts":["মজার তথ্য জেনারেটর","বিশ্ব সম্পর্কে চমকপ্রদ সত্য তথ্য জানুন।"],"currency":["মুদ্রা কনভার্টার","লাইভ বিনিময় হারে টাকা বদলান।"],"countdown":["কাউন্টডাউন টাইমার","আপনার ঠিক করা সময় থেকে উল্টো গণনা করুন।"],"random":["এলোমেলো সংখ্যা জেনারেটর","আপনার পছন্দের সীমায় এলোমেলো সংখ্যা।"],"case":["টেক্সট কেস কনভার্টার","UPPER CASE, lower case, Title Case আরও অনেক কিছু।"],"palette":["রঙের প্যালেট জেনারেটর","আপনার পরের ডিজাইনের জন্য পাঁচটি মিলে যাওয়া রঙ।"],"pomodoro":["পোমোডোরো টাইমার","ছোট বিরতিসহ 25 মিনিটের মনোযোগের সেশন।"],"speed":["গতি / দূরত্ব / সময় ক্যালকুলেটর","অন্য দুটি থেকে গতি, দূরত্ব বা সময় বের করুন।"],"salary":["বেতন কনভার্টার","বার্ষিক বেতন, ঘণ্টা প্রতি, সাপ্তাহিক ও মাসিক বেতন।"],"lorem":["লোরেম ইপসাম জেনারেটর","ডিজাইন ও লেআউটের জন্য নমুনা লেখা।"],"sleep":["ঘুম ক্যালকুলেটর","ঘুমের চক্র অনুযায়ী ঘুমানো ও জাগার সেরা সময়।"],"roman":["রোমান সংখ্যা কনভার্টার","সংখ্যা রোমান সংখ্যায় ও ফিরে।"],"bodyfat":["শরীরের চর্বি ক্যালকুলেটর","মার্কিন নৌবাহিনীর পদ্ধতিতে শরীরের চর্বি অনুমান করুন।"],"negnum":["ঋণাত্মক সংখ্যা ক্যালকুলেটর","ঋণাত্মক সংখ্যার গণিত, নিয়মসহ ব্যাখ্যা করা।"],"negmark":["নেগেটিভ মার্কিং ক্যালকুলেটর","নেগেটিভ মার্কিংসহ পরীক্ষার নম্বর — পাস না ফেল দেখুন।"],"compound":["চক্রবৃদ্ধি সুদ ক্যালকুলেটর","চক্রবৃদ্ধি সুদে আপনার সঞ্চয় কীভাবে বাড়ে দেখুন।"],"discount":["ছাড় ক্যালকুলেটর","বিক্রির দাম ও আপনি কত বাঁচাচ্ছেন।"],"gpa":["GPA ক্যালকুলেটর","কোর্সের গ্রেড থেকে 4.0 স্কেলে আপনার GPA।"],"timezone":["সময় অঞ্চল কনভার্টার","অন্য শহরের সময় দেখুন, ডেলাইট সেভিংসহ।"],"fuel":["জ্বালানি খরচ ক্যালকুলেটর","লিটার বা গ্যালনে ভ্রমণের জ্বালানি ও খরচ।"],"water":["পানি পান ক্যালকুলেটর","ওজন ও কাজের ভিত্তিতে দৈনিক পানির লক্ষ্য।"],"mortgage":["বন্ধক ক্যালকুলেটর","মাসিক বন্ধক কিস্তি ও মোট সুদ।"],"simpleinterest":["সরল সুদ ক্যালকুলেটর","সঞ্চয় ও ঋণের সুদ, সহজভাবে।"],"invest":["বিনিয়োগ ক্যালকুলেটর","মাসিক বিনিয়োগে আপনার টাকা বাড়ান।"],"retire":["অবসর ক্যালকুলেটর","অবসরে আপনার সঞ্চয় কত হতে পারে দেখুন।"],"savingsgoal":["সঞ্চয় লক্ষ্য ক্যালকুলেটর","লক্ষ্যে পৌঁছাতে প্রতি মাসে কত জমাতে হবে।"],"inflation":["মুদ্রাস্ফীতি ক্যালকুলেটর","ভবিষ্যতে আপনার টাকার মূল্য কত হবে?"],"vat":["ভ্যাট / বিক্রয় কর ক্যালকুলেটর","দামে কর যোগ করুন বা বাদ দিন।"],"splitbill":["বিল ভাগ ক্যালকুলেটর","যেকোনো বিল সমানভাবে ভাগ করুন, টিপসহ।"],"calorie":["ক্যালোরি ক্যালকুলেটর","BMR ও কাজের ভিত্তিতে দৈনিক ক্যালোরি।"],"idealweight":["আদর্শ ওজন ক্যালকুলেটর","উচ্চতা অনুযায়ী আপনার স্বাস্থ্যকর ওজন।"],"duedate":["প্রসবের তারিখ ক্যালকুলেটর","শিশুর সম্ভাব্য জন্মতারিখ ও বর্তমান সপ্তাহ।"],"ovulation":["ডিম্বস্ফোটন ক্যালকুলেটর","উর্বর সময় ও পরের মাসিকের তারিখ।"],"heartrate":["হৃদস্পন্দন ক্যালকুলেটর","আপনার জন্য প্রশিক্ষণের হৃদস্পন্দন অঞ্চল।"],"fraction":["ভগ্নাংশ ক্যালকুলেটর","ভগ্নাংশ যোগ, বিয়োগ, গুণ ও ভাগ করুন।"],"scicalc":["বৈজ্ঞানিক ক্যালকুলেটর","কিপ্যাডসহ সহজ ক্যালকুলেটর।"],"timecalc":["সময় ক্যালকুলেটর","ঘণ্টা ও মিনিট যোগ ও বিয়োগ করুন।"],"numwords":["সংখ্যা থেকে শব্দ কনভার্টার","সংখ্যাকে ইংরেজি শব্দে বদলান।"],"grade":["গ্রেড ক্যালকুলেটর","অ্যাসাইনমেন্ট থেকে ওজনযুক্ত গ্রেড।"],"cgpa":["CGPA থেকে শতাংশ কনভার্টার","আপনার CGPA শতাংশে বদলান।"],"area":["ক্ষেত্রফল ক্যালকুলেটর","আয়তক্ষেত্র, বৃত্ত ও ত্রিভুজের ক্ষেত্রফল।"],"base64":["Base64 এনকোডার ও ডিকোডার","লেখাকে Base64 কোডে বদলান — বা ফিরে ডিকোড করুন।"],"morse":["মোর্স কোড অনুবাদক","লেখাকে মোর্স কোডে বদলান — বা ফিরে ডিকোড করুন।"]},"buttons":{"Calculate":"হিসাব করুন","Convert":"বদলান","Start":"শুরু করুন","Reset":"রিসেট করুন","Pause":"বিরতি","Copy result":"ফলাফল কপি করুন","Copy text":"লেখা কপি করুন","Copy password":"পাসওয়ার্ড কপি করুন","Copy name":"নাম কপি করুন","Copy converted text":"বদলানো লেখা কপি করুন","Copy Link":"লিংক কপি করুন","Tell me a joke":"আমাকে একটা কৌতুক শোনান","Swap currencies":"মুদ্রা বদলান","Split the bill":"বিল ভাগ করুন","Show me a fact":"আমাকে একটা তথ্য দেখান","Roll dice":"পাশা ফেলুন","Rock":"পাথর","Paper":"কাগজ","Scissors":"কাঁচি","Reset score":"স্কোর রিসেট করুন","Lap":"ল্যাপ","Generate text":"লেখা তৈরি করুন","Generate password":"পাসওয়ার্ড তৈরি করুন","Generate palette":"প্যালেট তৈরি করুন","Generate name":"নাম তৈরি করুন","Generate QR code":"QR কোড তৈরি করুন","Generate":"তৈরি করুন","Flip the coin":"মুদ্রা ছুড়ুন","Find my bedtimes":"আমার ঘুমের সময় দেখুন","Encode to Morse":"মোর্সে এনকোড করুন","Encode to Base64":"Base64-এ এনকোড করুন","Download QR code":"QR কোড ডাউনলোড করুন","Decode from Morse":"মোর্স থেকে ডিকোড করুন","Decode from Base64":"Base64 থেকে ডিকোড করুন","Convert to words":"শব্দে বদলান","Convert to number":"সংখ্যায় বদলান","Convert to Roman":"রোমানে বদলান","Convert time":"সময় বদলান","Calculate zones":"অঞ্চল হিসাব করুন","Calculate tax":"কর হিসাব করুন","Calculate score":"স্কোর হিসাব করুন","Calculate range":"সীমা হিসাব করুন","Calculate payment":"কিস্তি হিসাব করুন","Calculate monthly saving":"মাসিক সঞ্চয় হিসাব করুন","Calculate match":"মিল হিসাব করুন","Calculate interest":"সুদ হিসাব করুন","Calculate growth":"বৃদ্ধি হিসাব করুন","Calculate grade":"গ্রেড হিসাব করুন","Calculate due date":"প্রসবের তারিখ হিসাব করুন","Calculate days":"দিন হিসাব করুন","Calculate date":"তারিখ হিসাব করুন","Calculate cost":"খরচ হিসাব করুন","Calculate calories":"ক্যালোরি হিসাব করুন","Calculate body fat":"শরীরের চর্বি হিসাব করুন","Calculate area":"ক্ষেত্রফল হিসাব করুন","Calculate age":"বয়স হিসাব করুন","Calculate GPA":"GPA হিসাব করুন","Calculate BMI":"BMI হিসাব করুন","Add an assignment":"অ্যাসাইনমেন্ট যোগ করুন","Add a course":"কোর্স যোগ করুন","I want to sleep now":"আমি এখন ঘুমাতে চাই","Sentence case":"বাক্যের ধরন","lower case":"ছোট হাতের অক্ষর","UPPER CASE":"বড় হাতের অক্ষর","Title Case":"শিরোনামের ধরন","▶ Play Morse sound":"▶ মোর্স শব্দ বাজান","← Back to all tools":"← সব টুলে ফিরে যান"}},"id":{"ui":{"navAbout":"Tentang","navPrivacy":"Privasi","navTerms":"Syarat","navContact":"Kontak","heroTitle":"Alat online gratis — cepat, privat, tanpa daftar","heroSub":"60 alat dan kalkulator bermanfaat yang berjalan sepenuhnya di browser Anda. Tidak ada yang diunggah, tidak ada yang disimpan.","searchPh":"Cari alat...","pickLabel":"Pilihan Hari Ini","pickCta":"Coba sekarang →","secUseful":"Alat bermanfaat","secFun":"Alat seru","secMore":"Alat lainnya","backLink":"Kembali ke semua alat","suggestTitle":"Anda mungkin juga suka","shareLabel":"Bagikan:","copyLink":"Salin tautan","copied":"Disalin!","footerCopy":"Semua alat berjalan di browser Anda. Tidak ada data yang dikumpulkan atau disimpan. © 2026 ToolNest.","countryLabel":"Pilih Negara Anda","currencyLabel":"Pilih Mata Uang Anda","stdRate":"Tarif standar:","usNoFederalTax":"Tidak ada pajak penjualan federal — tarif berbeda di setiap negara bagian","localTipNorm":"Tip kebiasaan setempat:","scaleWord":"Skala:","gradingScale":"Skala penilaian:","conversionRule":"Aturan konversi:","germanScaleNote":"Skala Jerman: 1.0 adalah yang terbaik, 4.0 adalah nilai lulus terendah","typicalRateVaries":"Tarif umum — berbeda di setiap negara bagian","dateBetween":"Hari di antara tanggal","dateAddSub":"Tambah / kurangi hari"},"tools":{"age":["Kalkulator Usia","Cari tahu usia persis Anda dalam tahun, bulan, dan hari."],"date":["Kalkulator Tanggal","Cari jumlah hari di antara dua tanggal atau tambahkan hari ke tanggal."],"bmi":["Kalkulator BMI","Periksa indeks massa tubuh dan kategorinya."],"percent":["Kalkulator Persen","Persen dari suatu angka, perubahan persen, dan lainnya."],"loan":["Kalkulator Pinjaman","Cicilan bulanan, total bunga, dan total biaya."],"tip":["Kalkulator Tip","Bagi tagihan dan tip secara adil dengan teman."],"unit":["Konverter Satuan","Konversi satuan panjang, berat, dan suhu."],"word":["Penghitung Kata","Hitung kata, karakter, kalimat, dan waktu baca."],"password":["Generator Kata Sandi","Buat kata sandi yang kuat dan acak seketika."],"qr":["Generator Kode QR","Kode QR dengan logo situs web di tengah."],"stopwatch":["Stopwatch","Ukur apa pun dengan putaran dan jeda."],"love":["Kalkulator Cinta","Periksa skor kecocokan antara dua nama."],"coin":["Lempar Koin","Lempar koin virtual — kepala atau ekor?"],"dice":["Pelempar Dadu","Lempar satu, dua, atau tiga dadu sekaligus."],"name":["Generator Nama","Nama pengguna yang seru dan nama gaya bayi."],"rps":["Batu, Gunting, Kertas","Main melawan komputer dan simpan skor."],"joke":["Generator Lelucon","Lelucon bersih untuk menceriakan hari Anda."],"facts":["Generator Fakta Seru","Temukan fakta mengejutkan yang benar tentang dunia."],"currency":["Konverter Mata Uang","Konversi uang dengan kurs langsung."],"countdown":["Timer Hitung Mundur","Hitung mundur dari waktu yang Anda atur."],"random":["Generator Angka Acak","Angka acak dalam rentang yang Anda pilih."],"case":["Konverter Huruf","HURUF BESAR, huruf kecil, Judul, dan lainnya."],"palette":["Generator Palet Warna","Lima warna harmonis untuk desain Anda berikutnya."],"pomodoro":["Timer Pomodoro","Sesi fokus 25 menit dengan istirahat singkat."],"speed":["Kalkulator Kecepatan","Cari kecepatan, jarak, atau waktu."],"salary":["Konverter Gaji","Gaji tahunan, per jam, mingguan, dan bulanan."],"lorem":["Generator Lorem Ipsum","Teks contoh untuk desain dan tata letak."],"sleep":["Kalkulator Tidur","Waktu tidur dan bangun terbaik menurut siklus tidur."],"roman":["Konverter Angka Romawi","Angka menjadi angka Romawi dan sebaliknya."],"bodyfat":["Kalkulator Lemak Tubuh","Perkirakan lemak tubuh dengan metode Angkatan Laut AS."],"negnum":["Kalkulator Bilangan Negatif","Matematika dengan bilangan negatif, aturannya dijelaskan."],"negmark":["Kalkulator Nilai Negatif","Nilai ujian dengan pengurangan — lihat lulus atau gagal."],"compound":["Kalkulator Bunga Majemuk","Lihat tabungan Anda tumbuh dengan bunga majemuk."],"discount":["Kalkulator Diskon","Harga obral dan berapa banyak Anda hemat."],"gpa":["Kalkulator IPK","IPK Anda dalam skala 4.0 dari nilai mata kuliah."],"timezone":["Konverter Zona Waktu","Lihat waktu di kota lain, termasuk DST."],"fuel":["Kalkulator Biaya BBM","Pemakaian dan biaya BBM dalam liter atau galon."],"water":["Kalkulator Asupan Air","Target air harian Anda berdasarkan berat dan aktivitas."],"mortgage":["Kalkulator KPR","Cicilan KPR bulanan dan total bunga."],"simpleinterest":["Kalkulator Bunga Sederhana","Bunga tabungan dan pinjaman, dengan cara sederhana."],"invest":["Kalkulator Investasi","Kembangkan uang Anda dengan investasi bulanan."],"retire":["Kalkulator Pensiun","Lihat seberapa besar tabungan Anda saat pensiun."],"savingsgoal":["Kalkulator Target Tabungan","Berapa banyak yang harus ditabung tiap bulan untuk mencapai target."],"inflation":["Kalkulator Inflasi","Berapa nilai uang Anda di masa depan?"],"vat":["Kalkulator PPN / Pajak","Tambah atau kurangi PPN dan pajak penjualan."],"splitbill":["Kalkulator Bagi Tagihan","Bagi tagihan apa pun secara adil, termasuk tip."],"calorie":["Kalkulator Kalori","Kalori harian dari BMR dan aktivitas."],"idealweight":["Kalkulator Berat Ideal","Rentang berat sehat Anda berdasarkan tinggi."],"duedate":["Kalkulator HPL","Perkiraan tanggal lahir bayi dan minggu saat ini."],"ovulation":["Kalkulator Ovulasi","Masa subur dan tanggal haid berikutnya."],"heartrate":["Kalkulator Detak Jantung","Zona detak jantung latihan yang cocok untuk Anda."],"fraction":["Kalkulator Pecahan","Tambah, kurang, kali, dan bagi pecahan."],"scicalc":["Kalkulator Ilmiah","Kalkulator praktis dengan keypad."],"timecalc":["Kalkulator Waktu","Tambah dan kurangi jam dan menit."],"numwords":["Konverter Angka ke Kata","Ubah angka menjadi kata dalam bahasa Inggris."],"grade":["Kalkulator Nilai","Nilai berbobot dari tugas."],"cgpa":["Konverter IPK ke Persen","Konversi IPK Anda ke persen."],"area":["Kalkulator Luas","Luas persegi panjang, lingkaran, dan segitiga."],"base64":["Encoder & Decoder Base64","Ubah teks menjadi kode Base64 — atau decode kembali."],"morse":["Penerjemah Kode Morse","Ubah teks menjadi kode Morse — atau decode kembali."]},"buttons":{"Calculate":"Hitung","Convert":"Konversi","Start":"Mulai","Reset":"Atur Ulang","Pause":"Jeda","Copy result":"Salin hasil","Copy text":"Salin teks","Copy password":"Salin kata sandi","Copy name":"Salin nama","Copy converted text":"Salin teks hasil konversi","Copy Link":"Salin tautan","Tell me a joke":"Ceritakan lelucon","Swap currencies":"Tukar mata uang","Split the bill":"Bagi tagihan","Show me a fact":"Tunjukkan fakta","Roll dice":"Lempar dadu","Rock":"Batu","Paper":"Kertas","Scissors":"Gunting","Reset score":"Atur ulang skor","Lap":"Putaran","Generate text":"Buat teks","Generate password":"Buat kata sandi","Generate palette":"Buat palet","Generate name":"Buat nama","Generate QR code":"Buat kode QR","Generate":"Buat","Flip the coin":"Lempar koin","Find my bedtimes":"Lihat jam tidur saya","Encode to Morse":"Encode ke Morse","Encode to Base64":"Encode ke Base64","Download QR code":"Unduh kode QR","Decode from Morse":"Decode dari Morse","Decode from Base64":"Decode dari Base64","Convert to words":"Konversi ke kata","Convert to number":"Konversi ke angka","Convert to Roman":"Konversi ke Romawi","Convert time":"Konversi waktu","Calculate zones":"Hitung zona","Calculate tax":"Hitung pajak","Calculate score":"Hitung skor","Calculate range":"Hitung rentang","Calculate payment":"Hitung cicilan","Calculate monthly saving":"Hitung tabungan bulanan","Calculate match":"Hitung kecocokan","Calculate interest":"Hitung bunga","Calculate growth":"Hitung pertumbuhan","Calculate grade":"Hitung nilai","Calculate due date":"Hitung HPL","Calculate days":"Hitung hari","Calculate date":"Hitung tanggal","Calculate cost":"Hitung biaya","Calculate calories":"Hitung kalori","Calculate body fat":"Hitung lemak tubuh","Calculate area":"Hitung luas","Calculate age":"Hitung usia","Calculate GPA":"Hitung IPK","Calculate BMI":"Hitung BMI","Add an assignment":"Tambah tugas","Add a course":"Tambah mata kuliah","I want to sleep now":"Saya ingin tidur sekarang","Sentence case":"Gaya kalimat","lower case":"huruf kecil","UPPER CASE":"HURUF BESAR","Title Case":"Gaya Judul","▶ Play Morse sound":"▶ Putar suara Morse","← Back to all tools":"← Kembali ke semua alat"}}};
+var COUNTRIES = {
+  us: { lang:'en', name:'United States', locale:'en-US', currency:'USD', tz:'America/New_York', gpa:'4.0', cgpa:'us', grade:'us', vat:0, vatNote:'us', tip:18, units:'imperial' },
+  es: { lang:'es', name:'España', locale:'es-ES', currency:'EUR', tz:'Europe/Madrid', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  br: { lang:'pt', name:'Brasil', locale:'pt-BR', currency:'BRL', tz:'America/Sao_Paulo', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'br', tip:10, units:'metric' },
+  fr: { lang:'fr', name:'France', locale:'fr-FR', currency:'EUR', tz:'Europe/Paris', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  de: { lang:'de', name:'Deutschland', locale:'de-DE', currency:'EUR', tz:'Europe/Berlin', gpa:'de', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  in: { lang:'hi', name:'भारत', locale:'hi-IN', currency:'INR', tz:'Asia/Kolkata', gpa:'10.0', cgpa:'in', grade:'in', vat:18, vatNote:'std', tip:10, units:'metric' },
+  bd: { lang:'bn', name:'বাংলাদেশ', locale:'bn-BD', currency:'BDT', tz:'Asia/Dhaka', gpa:'5.0', cgpa:'bd', grade:'bd', vat:15, vatNote:'std', tip:10, units:'metric' },
+  id: { lang:'id', name:'Indonesia', locale:'id-ID', currency:'IDR', tz:'Asia/Jakarta', gpa:'4.0', cgpa:'std', grade:'us', vat:11, vatNote:'std', tip:10, units:'metric' }
+};
+var COUNTRY_ORDER = ['us', 'es', 'br', 'fr', 'de', 'in', 'bd', 'id'];
+var CURR_LIST = [['USD','$'],['EUR','€'],['GBP','£'],['BDT','৳'],['INR','₹'],['BRL','R$'],['IDR','Rp'],['JPY','¥'],['CAD','C$'],['AUD','A$']];
+var MONEY_TOOLS = ['loan','tip','vat','salary','mortgage','discount','compound','simpleinterest','invest','retire','savingsgoal','inflation','fuel','splitbill'];
+var currentCountry = 'us';
+var currentLang = 'en';
+var currentCurrency = 'USD';
+var currentLocale = 'en-US';
+var currentTool = null;
+
+function loc(){ return currentLocale + '-u-nu-latn'; }
+function t(key){
+  var L = I18N[currentLang];
+  if(L && L.ui && L.ui[key]){ return L.ui[key]; }
+  return (I18N.en.ui[key] !== undefined) ? I18N.en.ui[key] : key;
+}
+function tBtn(en){
+  var L = I18N[currentLang];
+  if(L && L.buttons && L.buttons[en]){ return L.buttons[en]; }
+  return en;
+}
+function toolName(id){
+  var L = I18N[currentLang];
+  if(L && L.tools && L.tools[id]){ return L.tools[id][0]; }
+  return TOOL_INFO[id].name;
+}
+function toolDesc(id){
+  var L = I18N[currentLang];
+  if(L && L.tools && L.tools[id]){ return L.tools[id][1]; }
+  return TOOL_INFO[id].desc;
+}
+function fmtNum(n, opts){
+  var o = opts || {};
+  o.numberingSystem = 'latn';
+  try{ return n.toLocaleString(loc(), o); }
+  catch(e){ return n.toLocaleString('en-US', o); }
+}
+function currSymbol(code){
+  for(var i = 0; i < CURR_LIST.length; i++){ if(CURR_LIST[i][0] === code){ return CURR_LIST[i][1]; } }
+  return code + ' ';
+}
+function toolCurr(){
+  var s = currentTool && $('curr-' + currentTool);
+  return s ? s.value : currentCurrency;
+}
+function langQuery(){ return currentLang === 'en' ? '' : '?lang=' + currentLang; }
+
+/* ---- Per-country rules ---- */
+var GPA_SCALES = {
+  '4.0': { max:'4.0', points:{'A':4.0,'A-':3.7,'B+':3.3,'B':3.0,'B-':2.7,'C+':2.3,'C':2.0,'C-':1.7,'D+':1.3,'D':1.0,'F':0} },
+  '10.0': { max:'10.0', points:{'A1':10,'A2':9,'B1':8,'B2':7,'C1':6,'C2':5,'D':4,'E':0} },
+  '5.0': { max:'5.0', points:{'A+':5.0,'A':4.0,'A-':3.5,'B':3.0,'C':2.0,'D':1.0,'F':0} },
+  'de': { max:'5.0', inverted:true, points:{'1.0':1.0,'1.3':1.3,'1.7':1.7,'2.0':2.0,'2.3':2.3,'2.7':2.7,'3.0':3.0,'3.3':3.3,'3.7':3.7,'4.0':4.0,'5.0':5.0} }
+};
+function gpaScale(){ return COUNTRIES[currentCountry].gpa; }
+function gpaPoints(){ return GPA_SCALES[gpaScale()].points; }
+var GRADE_SCALES = {
+  us: { bands:[[90,'A'],[80,'B'],[70,'C'],[60,'D'],[0,'F']], label:'A 90+, B 80+, C 70+, D 60+, F below 60' },
+  in: { bands:[[90,'A'],[80,'B'],[70,'C'],[60,'D'],[0,'F']], label:'A 90+, B 80+, C 70+, D 60+, F below 60' },
+  bd: { bands:[[80,'A+'],[70,'A'],[60,'A-'],[50,'B'],[40,'C'],[33,'D'],[0,'F']], label:'A+ 80+, A 70+, A- 60+, B 50+, C 40+, D 33+, F below 33' }
+};
+function gradeScale(){
+  var g = COUNTRIES[currentCountry].grade;
+  return GRADE_SCALES[g] || GRADE_SCALES.us;
+}
+function cgpaConvert(cgpa, scale, country){
+  if(country === 'in' && scale === 10){ return { pct: cgpa * 9.5, rule: 'in' }; }
+  if(country === 'us' && scale === 4){ return { pct: cgpa * 25, rule: 'us' }; }
+  if(country === 'bd' && scale === 5){ return { pct: cgpa * 20, rule: 'bd' }; }
+  return { pct: cgpa / scale * 100, rule: 'std' };
+}
+function cgpaRuleText(rule){
+  if(rule === 'in'){ return 'CGPA × 9.5 (India, CBSE)'; }
+  if(rule === 'us'){ return 'CGPA × 25 (USA, 4.0 scale)'; }
+  if(rule === 'bd'){ return 'CGPA × 20 (Bangladesh, 5.0 scale)'; }
+  return 'CGPA ÷ scale × 100';
+}
+
+/* ---- Currency selectors in money tools ---- */
+function addMoneyCurrencySelectors(){
+  MONEY_TOOLS.forEach(function(tid){
+    var panel = $('tool-' + tid);
+    if(!panel || $('curr-' + tid)){ return; }
+    var wrap = document.createElement('div');
+    wrap.className = 'money-currency';
+    wrap.innerHTML = '<label for="curr-' + tid + '" class="money-currency-label">' + t('currencyLabel') + '</label>' +
+      '<select id="curr-' + tid + '" class="money-currency-select"></select>';
+    var sel = wrap.querySelector('select');
+    CURR_LIST.forEach(function(c){
+      var o = document.createElement('option');
+      o.value = c[0]; o.textContent = c[0] + ' (' + c[1] + ')';
+      sel.appendChild(o);
+    });
+    sel.value = currentCurrency;
+    sel.addEventListener('change', function(){ refreshMoneyLabels(); });
+    var desc = panel.querySelector('.panel-desc');
+    if(desc && desc.parentNode){ desc.parentNode.insertBefore(wrap, desc.nextSibling); }
+    else if(panel.firstChild){ panel.insertBefore(wrap, panel.firstChild); }
+    else { panel.appendChild(wrap); }
+  });
+}
+function refreshMoneyLabels(){
+  MONEY_TOOLS.forEach(function(tid){
+    var panel = $('tool-' + tid);
+    if(!panel){ return; }
+    var sel = $('curr-' + tid);
+    if(!sel){ return; }
+    var sym = currSymbol(sel.value);
+    panel.querySelectorAll('label').forEach(function(l){
+      if(l.className === 'money-currency-label'){ return; }
+      if(l.dataset.orig === undefined){ l.dataset.orig = l.textContent; }
+      var orig = l.dataset.orig;
+      if(orig.slice(-4) === ' ($)'){ l.textContent = orig.slice(0, -4) + ' (' + sym + ')'; }
+    });
+  });
+}
+
+/* ---- Rule notes (VAT / tip) ---- */
+function refreshRuleNotes(){
+  var c = COUNTRIES[currentCountry];
+  var vn = $('vat-rule-note');
+  if(vn){
+    if(c.vatNote === 'us'){ vn.textContent = t('usNoFederalTax'); }
+    else if(c.vatNote === 'br'){ vn.textContent = t('stdRate') + ' 17% (' + c.name + ') · ' + t('typicalRateVaries'); }
+    else { vn.textContent = t('stdRate') + ' ' + c.vat + '% (' + c.name + ')'; }
+  }
+  var tn = $('tip-rule-note');
+  if(tn){ tn.textContent = t('localTipNorm') + ' ' + c.tip + '% (' + c.name + ')'; }
+}
+function rebuildGpaOptions(){
+  var rows = document.querySelectorAll('#gpa-rows .gpa-row');
+  rows.forEach(function(row){
+    var sel = row.querySelector('.gpa-grade');
+    if(!sel){ return; }
+    var prev = sel.value;
+    sel.innerHTML = gpaGradeOptions();
+    if(gpaPoints()[prev] !== undefined){ sel.value = prev; }
+  });
+}
+
+/* ---- Country defaults (currency, timezone, VAT, tip, CGPA scale, units) ---- */
+function countryDefaults(code){
+  var c = COUNTRIES[code] || COUNTRIES.us;
+  var cf = $('curr-from'), ct = $('curr-to');
+  if(cf){ cf.value = c.currency; }
+  if(ct){ ct.value = (c.currency === 'USD') ? 'EUR' : 'USD'; }
+  var tf = $('tz-from'), tt = $('tz-to');
+  if(tf){ tf.value = c.tz; }
+  if(tt){ tt.value = (c.tz === 'America/New_York') ? 'Europe/London' : 'America/New_York'; }
+  var vr = $('vat-rate'); if(vr){ vr.value = c.vat; }
+  var tp = $('tip-pct'); if(tp){ tp.value = c.tip; }
+  var st = $('sb-tip'); if(st){ st.value = c.tip; }
+  var cs = $('cg-scale');
+  if(cs){
+    if(c.cgpa === 'us'){ cs.value = '4'; }
+    else if(c.cgpa === 'in'){ cs.value = '10'; }
+    else if(c.cgpa === 'bd'){ cs.value = '5'; }
+  }
+  MONEY_TOOLS.forEach(function(tid){
+    var s = $('curr-' + tid);
+    if(s){ s.value = c.currency; }
+  });
+  refreshMoneyLabels();
+  refreshRuleNotes();
+  if($('unit-cat')){ buildUnitOptions(); }
+  rebuildGpaOptions();
+}
+
+/* ---- Language application ---- */
+function refreshDynamicUI(){
+  document.querySelectorAll('.tool-panel').forEach(function(panel){
+    panel.querySelectorAll('.suggest, .share').forEach(function(el){ el.remove(); });
+  });
+  addSuggestions();
+  addHomeShare();
+}
+function applyLanguage(){
+  document.documentElement.lang = currentLang;
+  var navKeys = ['navAbout', 'navPrivacy', 'navTerms', 'navContact'];
+  document.querySelectorAll('nav.main a').forEach(function(a, i){
+    if(navKeys[i]){ a.textContent = t(navKeys[i]); }
+  });
+  var h1 = document.querySelector('.hero h1');
+  if(h1){ h1.textContent = t('heroTitle'); }
+  var hp = document.querySelector('.hero p');
+  if(hp){ hp.textContent = t('heroSub'); }
+  var s = $('tool-search');
+  if(s){ s.placeholder = t('searchPh'); }
+  var secKeys = ['secUseful', 'secFun', 'secMore'];
+  document.querySelectorAll('.section-title').forEach(function(h, i){
+    if(secKeys[i]){ h.textContent = t(secKeys[i]); }
+  });
+  var pl = document.querySelector('.pick-label');
+  if(pl){ pl.textContent = t('pickLabel'); }
+  var pc = document.querySelector('.pick-cta');
+  if(pc){ pc.textContent = t('pickCta'); }
+  refreshPick();
+  document.querySelectorAll('.card').forEach(function(card){
+    var m = (card.getAttribute('onclick') || '').match(/openTool\('([^']+)'\)/);
+    if(!m){ return; }
+    var h3 = card.querySelector('h3');
+    if(h3){ h3.textContent = toolName(m[1]); }
+    var p = card.querySelector('p');
+    if(p){ p.textContent = toolDesc(m[1]); }
+  });
+  TOOL_LIST.forEach(function(id){
+    var panel = $('tool-' + id);
+    if(!panel){ return; }
+    var h2 = panel.querySelector('h2');
+    if(h2){ h2.textContent = toolName(id); }
+  });
+  document.querySelectorAll('footer nav a').forEach(function(a, i){
+    if(navKeys[i]){ a.textContent = t(navKeys[i]); }
+  });
+  var cp = document.querySelector('.copy');
+  if(cp){ cp.textContent = t('footerCopy'); }
+  var bl = document.querySelector('.back-link');
+  if(bl){ bl.textContent = '← ' + t('backLink'); }
+  var dh = document.querySelectorAll('#tool-date h3');
+  if(dh[0]){ dh[0].textContent = t('dateBetween'); }
+  if(dh[1]){ dh[1].textContent = t('dateAddSub'); }
+  document.querySelectorAll('button').forEach(function(b){
+    if(!b.dataset){ return; }
+    if(b.dataset.en === undefined){ b.dataset.en = b.textContent; }
+    var tr = tBtn(b.dataset.en);
+    if(tr !== b.dataset.en){ b.textContent = tr; }
+  });
+  var cl = document.querySelector('label[for="country-select"]');
+  if(cl){ cl.textContent = t('countryLabel'); }
+  document.querySelectorAll('.money-currency-label').forEach(function(l){
+    l.textContent = t('currencyLabel');
+  });
+  refreshDynamicUI();
+  refreshRuleNotes();
+  refreshMoneyLabels();
+}
+
+/* ---- Country picker ---- */
+function detectCountry(){
+  var q = null;
+  try{ q = new URLSearchParams(location.search).get('lang'); }catch(e){}
+  var map = { en:'us', es:'es', pt:'br', fr:'fr', de:'de', hi:'in', bn:'bd', id:'id' };
+  if(q && map[q]){ return map[q]; }
+  var nav = '';
+  try{ nav = (navigator.language || '').toLowerCase(); }catch(e){}
+  var base = nav.split('-')[0];
+  if(map[base]){ return map[base]; }
+  return 'us';
+}
+function setLangParam(lang){
+  try{
+    var h = location.hash || '';
+    history.replaceState(null, '', location.pathname + (lang === 'en' ? '' : '?lang=' + lang) + h);
+  }catch(e){}
+}
+function setCountry(code, fromUser){
+  if(!COUNTRIES[code]){ code = 'us'; }
+  currentCountry = code;
+  currentLang = COUNTRIES[code].lang;
+  currentCurrency = COUNTRIES[code].currency;
+  currentLocale = COUNTRIES[code].locale;
+  var sel = $('country-select');
+  if(sel){ sel.value = code; }
+  if(fromUser){ setLangParam(currentLang); }
+  countryDefaults(code);
+  applyLanguage();
+}
+function initCountryPicker(){
+  var sel = $('country-select');
+  if(!sel){ return; }
+  COUNTRY_ORDER.forEach(function(code){
+    var o = document.createElement('option');
+    o.value = code; o.textContent = COUNTRIES[code].name;
+    sel.appendChild(o);
+  });
+  sel.value = currentCountry;
+  sel.addEventListener('change', function(){ setCountry(sel.value, true); });
+}
+
 
 /* ---- Navigation ---- */
 function openTool(id){
+  currentTool = id;
   $('home-view').hidden = true;
   $('tool-view').hidden = false;
   document.querySelectorAll('.tool-panel').forEach(function(p){ p.hidden = true; });
@@ -1181,13 +1491,14 @@ function openTool(id){
   if(id === 'grade'){ gradeInit(); }
   if(id === 'timezone'){ tzInit(); }
   window.scrollTo(0, 0);
-  try{ history.replaceState(null, '', '#' + id); }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + langQuery() + '#' + id); }catch(e){}
 }
 function showHome(){
+  currentTool = null;
   $('tool-view').hidden = true;
   $('home-view').hidden = false;
   window.scrollTo(0, 0);
-  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + langQuery()); }catch(e){}
 }
 function filterTools(){
   var q = $('tool-search').value.trim().toLowerCase();
@@ -1218,7 +1529,7 @@ function calcAge(){
   }
   if(months < 0){ years--; months += 12; }
   var totalDays = Math.floor((now - dob) / 86400000);
-  showResult('age-result', '<strong>' + years + ' years, ' + months + ' months, ' + days + ' days</strong><br>Total days lived: ' + totalDays.toLocaleString('en-US'));
+  showResult('age-result', '<strong>' + years + ' years, ' + months + ' months, ' + days + ' days</strong><br>Total days lived: ' + fmtNum(totalDays));
 }
 
 /* ---- 2. BMI Calculator ---- */
@@ -1315,11 +1626,14 @@ function buildUnitOptions(){
   var from = $('unit-from'), to = $('unit-to');
   from.innerHTML = ''; to.innerHTML = '';
   var keys = cat === 'temperature' ? UNITS.temperature.units : Object.keys(UNITS[cat].units);
-  keys.forEach(function(k, i){
+  keys.forEach(function(k){
     var o1 = document.createElement('option'); o1.value = k; o1.textContent = UNITS[cat].labels[k]; from.appendChild(o1);
     var o2 = document.createElement('option'); o2.value = k; o2.textContent = UNITS[cat].labels[k]; to.appendChild(o2);
-    if(i === 1){ to.value = k; }
   });
+  var imp = COUNTRIES[currentCountry].units === 'imperial';
+  if(cat === 'length'){ from.value = imp ? 'ft' : 'm'; to.value = imp ? 'm' : 'ft'; }
+  else if(cat === 'weight'){ from.value = imp ? 'lb' : 'kg'; to.value = imp ? 'kg' : 'lb'; }
+  else { from.value = imp ? 'F' : 'C'; to.value = imp ? 'C' : 'F'; }
 }
 function convertUnit(){
   var cat = $('unit-cat').value;
@@ -1339,7 +1653,7 @@ function convertUnit(){
     var base = val * UNITS[cat].units[from];
     result = base / UNITS[cat].units[to];
   }
-  var out = result.toLocaleString('en-US', {maximumFractionDigits: 4});
+  var out = fmtNum(result, {maximumFractionDigits: 4});
   showResult('unit-result', '<strong>' + val + ' ' + from + ' = ' + out + ' ' + to + '</strong>');
 }
 
@@ -1353,7 +1667,7 @@ function countWords(){
   if(words > 0 && sentences === 0){ sentences = 1; }
   var paragraphs = text.split(/\n\s*\n/).filter(function(p){ return p.trim().length > 0; }).length;
   var minutes = words === 0 ? 0 : Math.max(1, Math.round(words / 200));
-  $('wc-result').innerHTML = 'Words: ' + words.toLocaleString('en-US') + ' &nbsp;|&nbsp; Characters: ' + chars.toLocaleString('en-US') + ' &nbsp;|&nbsp; Characters (no spaces): ' + noSpaces.toLocaleString('en-US') + '<br>Sentences: ' + sentences + ' &nbsp;|&nbsp; Paragraphs: ' + paragraphs + ' &nbsp;|&nbsp; Reading time: about ' + minutes + ' min';
+  $('wc-result').innerHTML = 'Words: ' + fmtNum(words) + ' &nbsp;|&nbsp; Characters: ' + fmtNum(chars) + ' &nbsp;|&nbsp; Characters (no spaces): ' + fmtNum(noSpaces) + '<br>Sentences: ' + sentences + ' &nbsp;|&nbsp; Paragraphs: ' + paragraphs + ' &nbsp;|&nbsp; Reading time: about ' + minutes + ' min';
 }
 
 /* ---- 8. Password Generator ---- */
@@ -1844,21 +2158,21 @@ function pageUrlFor(id){
   return id === 'home' ? base : base + '#' + id;
 }
 function shareRowHTML(id, url){
-  var text = id === 'home' ? 'ToolNest — free online tools, no sign-up' : TOOL_INFO[id].name + ' — free on ToolNest';
+  var text = id === 'home' ? t('heroTitle') : toolName(id) + ' — ToolNest';
   var u = encodeURIComponent(url);
-  var t = encodeURIComponent(text);
-  return '<span class="share-label">Share:</span>' +
+  var tt = encodeURIComponent(text);
+  return '<span class="share-label">' + t('shareLabel') + '</span>' +
     '<a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=' + u + '" target="_blank" rel="noopener">Facebook</a>' +
-    '<a class="share-btn" href="https://wa.me/?text=' + t + '%20' + u + '" target="_blank" rel="noopener">WhatsApp</a>' +
-    '<a class="share-btn" href="https://x.com/intent/tweet?text=' + t + '&url=' + u + '" target="_blank" rel="noopener">X</a>' +
-    '<button type="button" class="share-btn" onclick="copyShareLink(\'' + id + '\', this)">Copy Link</button>';
+    '<a class="share-btn" href="https://wa.me/?text=' + tt + '%20' + u + '" target="_blank" rel="noopener">WhatsApp</a>' +
+    '<a class="share-btn" href="https://x.com/intent/tweet?text=' + tt + '&url=' + u + '" target="_blank" rel="noopener">X</a>' +
+    '<button type="button" class="share-btn" onclick="copyShareLink(\'' + id + '\', this)">' + t('copyLink') + '</button>';
 }
 function copyShareLink(id, btn){
   var url = pageUrlFor(id);
   function done(){
     if(btn){
       var old = btn.textContent;
-      btn.textContent = 'Copied!';
+      btn.textContent = t('copied');
       setTimeout(function(){ btn.textContent = old; }, 2000);
     }
   }
@@ -1869,15 +2183,15 @@ function copyShareLink(id, btn){
     done();
   }
 }
-(function addSuggestions(){
+function addSuggestions(){
   Object.keys(SUGGESTIONS).forEach(function(id){
     var panel = $('tool-' + id);
     if(!panel){ return; }
     var wrap = document.createElement('div');
     wrap.className = 'suggest';
-    var html = '<h3>You might also like</h3><div class="suggest-row">';
+    var html = '<h3>' + t('suggestTitle') + '</h3><div class="suggest-row">';
     SUGGESTIONS[id].forEach(function(sid){
-      html += '<button type="button" class="suggest-btn" onclick="openTool(\'' + sid + '\')">' + TOOL_INFO[sid].name + '</button>';
+      html += '<button type="button" class="suggest-btn" onclick="openTool(\'' + sid + '\')">' + toolName(sid) + '</button>';
     });
     html += '</div>';
     wrap.innerHTML = html;
@@ -1887,22 +2201,25 @@ function copyShareLink(id, btn){
     share.innerHTML = shareRowHTML(id, pageUrlFor(id));
     panel.appendChild(share);
   });
-})();
-(function addHomeShare(){
+}
+addSuggestions();
+function addHomeShare(){
   var el = $('home-share');
   if(el){ el.innerHTML = shareRowHTML('home', pageUrlFor('home')); }
-})();
-(function todaysPick(){
+}
+addHomeShare();
+function refreshPick(){
   var now = new Date();
   var start = new Date(now.getFullYear(), 0, 0);
   var dayOfYear = Math.floor((now - start) / 86400000);
   var pick = TOOL_LIST[dayOfYear % TOOL_LIST.length];
-  $('pick-name').textContent = TOOL_INFO[pick].name;
-  $('pick-desc').textContent = TOOL_INFO[pick].desc;
+  $('pick-name').textContent = toolName(pick);
+  $('pick-desc').textContent = toolDesc(pick);
   var card = $('todays-pick');
   card.onclick = function(){ openTool(pick); };
   card.onkeydown = function(e){ if(e.key === 'Enter'){ openTool(pick); } };
-})();
+}
+refreshPick();
 
 /* ---- 17. Fun Fact Generator ---- */
 var FACTS = [
@@ -2582,20 +2899,21 @@ function calcDiscount(){
 
 /* ---- 35. GPA Calculator ---- */
 var GPA_POINTS = { 'A': 4.0, 'A-': 3.7, 'B+': 3.3, 'B': 3.0, 'B-': 2.7, 'C+': 2.3, 'C': 2.0, 'C-': 1.7, 'D+': 1.3, 'D': 1.0, 'F': 0 };
-function gpaCalc(courses){
-  var pts = 0, cr = 0;
+function gpaCalc(courses, pts){
+  var P = pts || gpaPoints();
+  var total = 0, cr = 0;
   for(var i = 0; i < courses.length; i++){
-    var g = GPA_POINTS[courses[i].grade];
+    var g = P[courses[i].grade];
     if(g === undefined || !(courses[i].credits > 0)){ continue; }
-    pts += g * courses[i].credits; cr += courses[i].credits;
+    total += g * courses[i].credits; cr += courses[i].credits;
   }
   if(cr === 0){ return null; }
-  return { gpa: pts / cr, credits: cr };
+  return { gpa: total / cr, credits: cr };
 }
 function gpaGradeOptions(){
-  var grades = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
+  var P = gpaPoints();
   var html = '';
-  grades.forEach(function(g){ html += '<option value="' + g + '">' + g + ' (' + GPA_POINTS[g].toFixed(1) + ')</option>'; });
+  Object.keys(P).forEach(function(g){ html += '<option value="' + g + '">' + g + ' (' + P[g].toFixed(1) + ')</option>'; });
   return html;
 }
 function gpaAddRow(){
@@ -2622,7 +2940,12 @@ function calcGPA(){
   });
   var res = gpaCalc(courses);
   if(res === null){ showResult('gpa-result', 'Please enter credit hours (greater than zero) for at least one course.'); return; }
-  showResult('gpa-result', '<strong>GPA: ' + res.gpa.toFixed(2) + ' / 4.0</strong><br><span class="muted">Based on ' + res.credits + ' credit hours.</span>');
+  var sc = GPA_SCALES[gpaScale()];
+  if(sc.inverted){
+    showResult('gpa-result', '<strong>GPA: ' + res.gpa.toFixed(2) + '</strong><br><span class="muted">' + t('germanScaleNote') + ' · ' + t('scaleWord') + ' 1.0–5.0 · ' + res.credits + ' credit hours.</span>');
+  } else {
+    showResult('gpa-result', '<strong>GPA: ' + res.gpa.toFixed(2) + ' / ' + sc.max + '</strong><br><span class="muted">' + t('scaleWord') + ' ' + sc.max + ' · ' + res.credits + ' credit hours.</span>');
+  }
 }
 
 /* ---- 36. Time Zone Converter ---- */
@@ -2662,8 +2985,8 @@ function convertTimeZoneUI(){
   if(!timeStr){ showResult('tz-result', 'Please choose a time.'); return; }
   if(fromTZ === toTZ){ showResult('tz-result', 'Both zones are the same — pick two different cities.'); return; }
   var instant = convertTZ(dateStr, timeStr, fromTZ, toTZ);
-  var fmt = new Intl.DateTimeFormat('en-US', { timeZone: toTZ, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  var fromFmt = new Intl.DateTimeFormat('en-US', { timeZone: fromTZ, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  var fmt = new Intl.DateTimeFormat(loc(), { timeZone: toTZ, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  var fromFmt = new Intl.DateTimeFormat(loc(), { timeZone: fromTZ, weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   showResult('tz-result', '<strong>' + fmt.format(instant) + ' in ' + tzName(toTZ) + '</strong><br><span class="muted">' + fromFmt.format(instant) + ' in ' + tzName(fromTZ) + '</span>');
 }
 
@@ -3129,10 +3452,8 @@ function convertNumWords(){
 
 /* ---- 56. Grade Calculator ---- */
 function letterGrade(avg){
-  if(avg >= 90){ return 'A'; }
-  if(avg >= 80){ return 'B'; }
-  if(avg >= 70){ return 'C'; }
-  if(avg >= 60){ return 'D'; }
+  var bands = gradeScale().bands;
+  for(var i = 0; i < bands.length; i++){ if(avg >= bands[i][0]){ return bands[i][1]; } }
   return 'F';
 }
 function gradeCalc(items){
@@ -3170,8 +3491,8 @@ function calcGrade(){
   });
   var res = gradeCalc(items);
   if(res === null){ showResult('gr-result', 'Please enter a score and a weight (greater than zero) for at least one assignment.'); return; }
-  var note = '';
-  if(Math.abs(res.totalWeight - 100) > 0.001){ note = '<br><span class="muted">Note: your weights add up to ' + res.totalWeight + '%, not 100%.</span>'; }
+  var note = '<br><span class="muted">' + t('gradingScale') + ' ' + gradeScale().label + '</span>';
+  if(Math.abs(res.totalWeight - 100) > 0.001){ note += '<br><span class="muted">Note: your weights add up to ' + res.totalWeight + '%, not 100%.</span>'; }
   showResult('gr-result', '<strong>Weighted average: ' + (Math.round(res.avg * 100) / 100) + '% — grade ' + res.letter + '</strong>' + note);
 }
 
@@ -3184,8 +3505,9 @@ function convertCGPA(){
   var scale = parseFloat($('cg-scale').value);
   if(isNaN(cgpa) || cgpa < 0){ showResult('cg-result', 'Please enter your CGPA (0 or more).'); return; }
   if(cgpa > scale){ showResult('cg-result', 'Your CGPA cannot be higher than the scale (' + scale + '.0).'); return; }
-  var pct = cgpaToPercent(cgpa, scale);
-  showResult('cg-result', '<strong>' + cgpa + ' CGPA on a ' + scale + '.0 scale = ' + (Math.round(pct * 100) / 100) + '%</strong>');
+  var res = cgpaConvert(cgpa, scale, currentCountry);
+  var pct = Math.round(res.pct * 100) / 100;
+  showResult('cg-result', '<strong>' + cgpa + ' CGPA on a ' + scale + '.0 scale = ' + pct + '%</strong><br><span class="muted">' + t('conversionRule') + ' ' + cgpaRuleText(res.rule) + '</span>');
 }
 
 /* ---- 58. Area Calculator ---- */
@@ -3356,6 +3678,14 @@ function copyMorse(){
     showResult('morse-result', 'Result copied to clipboard!');
   }
 }
+
+/* ---- Country / language boot ---- */
+addMoneyCurrencySelectors();
+initCountryPicker();
+(function(){
+  var code = detectCountry();
+  setCountry(code, false);
+})();
 </script>
 <!-- Anonymous visit counter: counts page visits only. No cookies, no personal data. -->
 <script>
