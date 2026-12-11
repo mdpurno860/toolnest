@@ -79,10 +79,13 @@ header.site{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-
 .inv-crypto-addr code{flex:1;min-width:0;word-break:break-all;background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:12px;font-size:15px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#92400e}
 #inv-crypto-copy{font-weight:800;padding:11px 18px;font-size:15px;border-color:#d97706;color:#92400e;background:#fff}
 @media (max-width:520px){.inv-crypto-addr{flex-direction:column;align-items:stretch}#inv-crypto-copy{width:100%}}
-.inv-row{display:flex;gap:8px;margin-top:8px}
-.inv-row input[type=text]{flex:3}
-.inv-row input[type=number]{flex:1;min-width:70px}
-.inv-row .inv-del{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:10px;cursor:pointer;padding:0 12px;font-size:16px}
+.inv-row{display:block;margin-top:8px}
+.inv-line{display:flex;gap:8px}
+.inv-line input[type=text]{flex:3}
+.inv-line input[type=number]{flex:1;min-width:70px}
+.inv-line .inv-del{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:10px;cursor:pointer;padding:0 12px;font-size:16px}
+.inv-note{width:100%;margin-top:6px;box-sizing:border-box}
+.inv-table .inv-item-note{display:block;font-size:12px;color:#666;margin-top:2px}
 .invoice-preview{margin-top:22px;border:1px solid var(--border);border-radius:12px;padding:22px;background:#fff}
 .inv-doc h3{margin:0;font-size:24px;letter-spacing:1px}
 .inv-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
@@ -4217,15 +4220,16 @@ function invInit(){
     }
   }
 }
-function invAddRow(desc, qty, price){
+function invAddRow(desc, qty, price, note){
   var wrap = $('inv-items');
   if(!wrap){ return; }
   var row = document.createElement('div');
   row.className = 'inv-row';
-  row.innerHTML = '<input type="text" class="inv-desc" placeholder="Item description" value="' + invEscape(desc || '') + '">' +
+  row.innerHTML = '<div class="inv-line"><input type="text" class="inv-desc" placeholder="Item description" value="' + invEscape(desc || '') + '">' +
     '<input type="number" class="inv-qty" min="0" step="1" value="' + (qty == null ? 1 : qty) + '" aria-label="Quantity">' +
     '<input type="number" class="inv-price" min="0" step="0.01" placeholder="Price" value="' + (price == null ? '' : price) + '" aria-label="Unit price">' +
-    '<button type="button" class="inv-del" onclick="invDelRow(this)" aria-label="Remove item">✕</button>';
+    '<button type="button" class="inv-del" onclick="invDelRow(this)" aria-label="Remove item">✕</button></div>' +
+    '<input type="text" class="inv-note" placeholder="Details (optional)" value="' + invEscape(note || '') + '" aria-label="Item details (optional)">';
   wrap.appendChild(row);
 }
 function invDelRow(btn){
@@ -4240,7 +4244,9 @@ function invReadItems(){
     var desc = r.querySelector('.inv-desc').value.trim();
     var qty = parseFloat(r.querySelector('.inv-qty').value) || 0;
     var price = parseFloat(r.querySelector('.inv-price').value) || 0;
-    if(desc || price > 0){ items.push({desc: desc || 'Item', qty: qty, price: price, total: qty * price}); }
+    var noteEl = r.querySelector('.inv-note');
+    var note = noteEl ? noteEl.value.trim() : '';
+    if(desc || price > 0){ items.push({desc: desc || 'Item', qty: qty, price: price, total: qty * price, note: note}); }
   });
   return items;
 }
@@ -4284,7 +4290,7 @@ function invPreviewHTML(d){
   function m2(n){ return sym + fmtNum(n, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
   var rows = '';
   d.items.forEach(function(it){
-    rows += '<tr><td>' + invEscape(it.desc) + '</td><td>' + fmtNum(it.qty) + '</td><td>' + m2(it.price) + '</td><td>' + m2(it.total) + '</td></tr>';
+    rows += '<tr><td>' + invEscape(it.desc) + (it.note ? '<span class="inv-item-note">' + invEscape(it.note) + '</span>' : '') + '</td><td>' + fmtNum(it.qty) + '</td><td>' + m2(it.price) + '</td><td>' + m2(it.total) + '</td></tr>';
   });
   var logo = invLogoData ? '<img src="' + invLogoData + '" alt="Logo">' : '';
   var h = '<div class="inv-doc">' +
@@ -4584,6 +4590,14 @@ function invBuildPDFDoc(d){
       doc.text(m(it.price), 120, y);
       doc.text(m(it.total), 165, y);
       y += 8;
+      if(it.note){
+        doc.setFontSize(9);
+        doc.setTextColor(100);
+        doc.text(String(it.note).substring(0, 60), 14, y);
+        doc.setFontSize(11);
+        doc.setTextColor(0);
+        y += 5;
+      }
     });
     y += 4;
     doc.line(14, y, 196, y);
@@ -4711,7 +4725,7 @@ function invLoadFile(input){
       $('inv-discount').value = d.discount == null ? 0 : d.discount;
       var wrap = $('inv-items');
       wrap.innerHTML = '';
-      (d.items || []).forEach(function(it){ invAddRow(it.desc, it.qty, it.price); });
+      (d.items || []).forEach(function(it){ invAddRow(it.desc, it.qty, it.price, it.note); });
       if(wrap.children.length === 0){ invAddRow(); }
       if(d.logo){ invLogoData = d.logo; invLogoW = 0; invLogoH = 0; invNormalizeLogo(); }
       invGenerate();
