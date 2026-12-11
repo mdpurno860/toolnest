@@ -4651,6 +4651,16 @@ function invAuthToggle(){
 function invAuthLogout(){
   var c = invAuthClient();
   if(c){ c.auth.signOut(); }
+  /* Logging out ends this session's premium: the buyer re-unlocks it by
+     logging in again (account) or with Check Status (TrxID). */
+  if(invPremium){
+    invPremium = null;
+    var locked = $('inv-premium-locked'), active = $('inv-premium-active');
+    if(locked){ locked.hidden = false; }
+    if(active){ active.hidden = true; }
+    document.body.classList.remove('inv-premium');
+    invPremiumStatus('');
+  }
   invAuthSetUser(null);
   var p = $('auth-panel'); if(p){ p.hidden = true; }
 }
