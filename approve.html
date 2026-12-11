@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approve Premium Payment — ToolNest</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:#f4f5fb;color:#1f2430;min-height:100vh}
+  .head{background:linear-gradient(135deg,#3b2fb8 0%,#7b2fbe 45%,#e84393 80%,#ff7a3d 100%);color:#fff;padding:22px 18px;text-align:center}
+  .head h1{font-size:22px;letter-spacing:.3px}
+  .head p{font-size:13px;opacity:.92;margin-top:4px}
+  .card{max-width:520px;margin:28px auto 40px;background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(30,20,90,.12);padding:26px 24px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eef0f7;font-size:15px}
+  .row:last-child{border-bottom:none}
+  .row b{font-weight:600;color:#555}
+  .row span{text-align:right;word-break:break-all}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+  .badge.pending{background:#fff3d6;color:#8a5a00}
+  .badge.approved{background:#dcf5e3;color:#137a2e}
+  .badge.rejected{background:#ffe1e1;color:#b3261e}
+  .msg{font-size:15px;line-height:1.6;padding:14px 16px;border-radius:10px;margin:14px 0}
+  .msg.err{background:#ffefef;color:#b3261e}
+  .msg.ok{background:#e7f7ec;color:#137a2e}
+  .msg.info{background:#eef2ff;color:#334}
+  .pin-wrap{margin-top:18px}
+  .pin-wrap label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .pin-wrap input{width:100%;font-size:20px;letter-spacing:6px;text-align:center;padding:12px;border:2px solid #d5d8e8;border-radius:10px;outline:none}
+  .pin-wrap input:focus{border-color:#7b2fbe}
+  .btn{display:block;width:100%;margin-top:16px;padding:15px;font-size:17px;font-weight:800;color:#3a2a00;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(135deg,#ffe066,#f5b301 45%,#ff8f00);box-shadow:0 4px 14px rgba(245,179,1,.45)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .note{font-size:13px;color:#777;margin-top:14px;line-height:1.5;text-align:center}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>ToolNest — Approve Premium Payment</h1>
+  <p>Private page for the site owner only. Do not share this link.</p>
+</div>
+<div class="card">
+  <div id="loading" class="msg info">Loading payment details…</div>
+  <div id="details" class="hidden">
+    <div class="row"><b>TrxID / Tx hash</b><span id="d-trx"></span></div>
+    <div class="row"><b>Payment method</b><span id="d-method"></span></div>
+    <div class="row"><b>Status</b><span id="d-status"></span></div>
+    <div class="row"><b>Submitted</b><span id="d-time"></span></div>
+    <div class="row" id="d-valid-row" style="display:none"><b>Valid until</b><span id="d-valid"></span></div>
+  </div>
+  <div id="msg"></div>
+  <div id="pin-box" class="pin-wrap hidden">
+    <label for="pin">Approval PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
+    <button id="approve-btn" class="btn">Approve Premium — 30 days</button>
+  </div>
+  <p class="note">Approve only after you have verified the payment — check the TrxID in your bKash app, or the transaction hash on the BNB Smart Chain (BEP20) network.</p>
+</div>
+<script>
+/* ToolNest premium approval page. Reached only from the link in the payment
+   email. No login, no storage — the 6-digit approval PIN is checked by the
+   approve_premium function in Supabase (the PIN is never in this page). */
+var INV_SB_URL = 'https://oohzwuxculzfomhdvojw.supabase.co';
+var INV_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vaHp3dXhjdWx6Zm9taGR2b2p3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTgxNTYsImV4cCI6MjExMDgzNDE1Nn0.kVahzBzrrKK5zhSgipmqPC3fuSRh38rPf062NF4hBD8';
+var trx = '';
+var row = null;
+
+function $(id){ return document.getElementById(id); }
+function showMsg(text, kind){
+  var m = $('msg');
+  m.textContent = text;
+  m.className = 'msg ' + kind;
+}
+function fmtDate(iso){
+  try { return new Date(iso).toLocaleString('en-GB'); } catch(e){ return iso; }
+}
+function methodText(note){
+  return note === 'crypto' ? 'Crypto — 0.25 USDT (BEP20)' : 'bKash — 30 BDT';
+}
+
+function loadPayment(){
+  var q = new URLSearchParams(window.location.search);
+  trx = (q.get('trx') || '').trim().toUpperCase();
+  if(!trx){
+    $('loading').style.display = 'none';
+    showMsg('No payment reference in this link.', 'err');
+    return;
+  }
+  fetch(INV_SB_URL + '/rest/v1/premium_requests?trxid=eq.' + encodeURIComponent(trx) + '&select=trxid,status,note,created_at,valid_until', {
+    headers: {'apikey': INV_SB_KEY, 'Authorization': 'Bearer ' + INV_SB_KEY}
+  }).then(function(res){
+    if(!res.ok){ throw new Error('http ' + res.status); }
+    return res.json();
+  }).then(function(rows){
+    $('loading').style.display = 'none';
+    if(!rows || rows.length === 0){
+      showMsg('No payment found for this TrxID — it may have been submitted before the payment system was fixed, or the TrxID is wrong.', 'err');
+      return;
+    }
+    row = rows[0];
+    $('details').classList.remove('hidden');
+    $('d-trx').textContent = row.trxid;
+    $('d-method').textContent = methodText(row.note);
+    $('d-status').innerHTML = '<span class="badge ' + row.status + '">' + row.status + '</span>';
+    $('d-time').textContent = fmtDate(row.created_at);
+    if(row.status === 'approved'){
+      if(row.valid_until){
+        $('d-valid-row').style.display = '';
+        $('d-valid').textContent = fmtDate(row.valid_until);
+      }
+      showMsg('Premium already active — valid until ' + fmtDate(row.valid_until) + '.', 'ok');
+    } else if(row.status === 'rejected'){
+      showMsg('This payment was rejected.', 'err');
+    } else {
+      showMsg('Check the payment first, then enter your approval PIN below.', 'info');
+      $('pin-box').classList.remove('hidden');
+    }
+  }).catch(function(){
+    $('loading').style.display = 'none';
+    showMsg('Could not reach the server, try again.', 'err');
+  });
+}
+
+function approve(){
+  var pin = $('pin').value.trim();
+  if(!pin){
+    showMsg('Enter your approval PIN first.', 'err');
+    return;
+  }
+  var btn = $('approve-btn');
+  btn.disabled = true;
+  btn.textContent = 'Approving…';
+  fetch(INV_SB_URL + '/rest/v1/rpc/approve_premium', {
+    method: 'POST',
+    headers: {'apikey': INV_SB_KEY, 'Authorization': 'Bearer ' + INV_SB_KEY, 'Content-Type': 'application/json'},
+    body: JSON.stringify({p_trxid: trx, p_secret: pin})
+  }).then(function(res){
+    return res.json().then(function(data){ return {ok: res.ok, data: data}; });
+  }).then(function(r){
+    if(r.ok && r.data && r.data.valid_until){
+      $('pin-box').classList.add('hidden');
+      $('d-status').innerHTML = '<span class="badge approved">approved</span>';
+      $('d-valid-row').style.display = '';
+      $('d-valid').textContent = fmtDate(r.data.valid_until);
+      showMsg('Premium activated — valid until ' + fmtDate(r.data.valid_until) + '.', 'ok');
+      return;
+    }
+    var msg = (r.data && r.data.message) ? r.data.message : '';
+    if(/wrong code/i.test(msg)){
+      showMsg('Wrong approval PIN.', 'err');
+    } else if(/not found or already decided/i.test(msg)){
+      showMsg('This payment was already approved or rejected.', 'err');
+    } else {
+      showMsg('Could not reach the server, try again.', 'err');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Approve Premium — 30 days';
+  }).catch(function(){
+    showMsg('Could not reach the server, try again.', 'err');
+    btn.disabled = false;
+    btn.textContent = 'Approve Premium — 30 days';
+  });
+}
+
+$('approve-btn').addEventListener('click', approve);
+$('pin').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ approve(); } });
+loadPayment();
+</script>
+</body>
+</html>

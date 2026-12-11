@@ -4413,16 +4413,21 @@ function invSubmitTrx(){
 }
 function invSendEmail(trx, method){
   var isCrypto = (method === 'crypto');
+  /* Payment emails go to polok2412@gmail.com (changed 2026-12-11 from mpurno860@gmail.com).
+     NOTE: FormSubmit needs a one-time activation for a new address — the first
+     submission triggers an activation email to polok2412@gmail.com, and emails
+     only deliver after that link is clicked. */
+  var approveLink = 'https://toolnest.cc.cd/approve.html?trx=' + encodeURIComponent(trx);
   var body = {
     name: 'ToolNest Premium',
     _subject: 'ToolNest Premium Payment — TrxID ' + trx,
     message: isCrypto
-      ? 'New premium payment (CRYPTO) for ToolNest Invoice Generator.\nTx hash: ' + trx + '\nAmount: 0.25 USDT (BEP20, about 30 BDT)\nWallet: 0x7789AeC349ceDcCc227885Ea1eC17748E35850db\nTime: ' + new Date().toISOString() + '\n\nPlease verify this transaction on the BNB Smart Chain (BEP20) network, then approve it in Supabase (table premium_requests: set status to approved and valid_until to now + 30 days).'
-      : 'New premium payment for ToolNest Invoice Generator.\nTrxID: ' + trx + '\nAmount: 30 BDT (bKash Send Money to 01334738239)\nTime: ' + new Date().toISOString() + '\n\nPlease verify this TrxID in your bKash app, then approve it in Supabase (table premium_requests: set status to approved and valid_until to now + 30 days).',
+      ? 'New premium payment (CRYPTO) for ToolNest Invoice Generator.\nTx hash: ' + trx + '\nAmount: 0.25 USDT (BEP20, about 30 BDT)\nWallet: 0x7789AeC349ceDcCc227885Ea1eC17748E35850db\nTime: ' + new Date().toISOString() + '\n\nPlease verify this transaction on the BNB Smart Chain (BEP20) network, then approve it in Supabase (table premium_requests: set status to approved and valid_until to now + 30 days).\n\nApprove this payment: ' + approveLink + '\nYou will need your approval PIN on that page.'
+      : 'New premium payment for ToolNest Invoice Generator.\nTrxID: ' + trx + '\nAmount: 30 BDT (bKash Send Money to 01334738239)\nTime: ' + new Date().toISOString() + '\n\nPlease verify this TrxID in your bKash app, then approve it in Supabase (table premium_requests: set status to approved and valid_until to now + 30 days).\n\nApprove this payment: ' + approveLink + '\nYou will need your approval PIN on that page.',
     _template: 'table',
     _captcha: 'false'
   };
-  return fetch('https://formsubmit.co/ajax/mpurno860@gmail.com', {
+  return fetch('https://formsubmit.co/ajax/polok2412@gmail.com', {
     method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
     body: JSON.stringify(body)
   }).then(function(res){ return res.json(); }).catch(function(){ return null; });
