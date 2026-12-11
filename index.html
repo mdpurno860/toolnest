@@ -4271,14 +4271,21 @@ function invAddRow(desc, qty, price, note){
 }
 function invDelRow(btn){
   var wrap = $('inv-items');
-  if(btn && btn.parentNode){ btn.parentNode.remove(); }
+  /* Remove the whole .inv-row (line + details note), not just .inv-line:
+     deleting only the line left an orphan row with no .inv-desc, and
+     invReadItems then threw on null.value — Generate did nothing at all. */
+  var row = (btn && btn.closest) ? btn.closest('.inv-row') : null;
+  if(row){ row.remove(); }
+  else if(btn && btn.parentNode){ btn.parentNode.remove(); }
   if(wrap && wrap.children.length === 0){ invAddRow(); }
 }
 function invReadItems(){
   var items = [];
   var rows = document.querySelectorAll('#inv-items .inv-row');
   rows.forEach(function(r){
-    var desc = r.querySelector('.inv-desc').value.trim();
+    var dEl = r.querySelector('.inv-desc');
+    if(!dEl){ return; } /* skip a broken/orphan row — never kill Generate */
+    var desc = dEl.value.trim();
     var qty = parseFloat(r.querySelector('.inv-qty').value) || 0;
     var price = parseFloat(r.querySelector('.inv-price').value) || 0;
     var noteEl = r.querySelector('.inv-note');
