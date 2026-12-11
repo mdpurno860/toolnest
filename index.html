@@ -1405,10 +1405,199 @@ var COUNTRIES = {
   de: { lang:'de', name:'Deutschland', locale:'de-DE', currency:'EUR', tz:'Europe/Berlin', gpa:'de', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
   in: { lang:'hi', name:'भारत', locale:'hi-IN', currency:'INR', tz:'Asia/Kolkata', gpa:'10.0', cgpa:'in', grade:'in', vat:18, vatNote:'std', tip:10, units:'metric' },
   bd: { lang:'bn', name:'বাংলাদেশ', locale:'bn-BD', currency:'BDT', tz:'Asia/Dhaka', gpa:'5.0', cgpa:'bd', grade:'bd', vat:15, vatNote:'std', tip:10, units:'metric' },
-  id: { lang:'id', name:'Indonesia', locale:'id-ID', currency:'IDR', tz:'Asia/Jakarta', gpa:'4.0', cgpa:'std', grade:'us', vat:11, vatNote:'std', tip:10, units:'metric' }
+  id: { lang:'id', name:'Indonesia', locale:'id-ID', currency:'IDR', tz:'Asia/Jakarta', gpa:'4.0', cgpa:'std', grade:'us', vat:11, vatNote:'std', tip:10, units:'metric' },
+  af: { lang:'en', name:'Afghanistan', locale:'en-AF', currency:'AFN', tz:'Asia/Kabul', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  al: { lang:'en', name:'Albania', locale:'en-AL', currency:'ALL', tz:'Europe/Tirane', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  dz: { lang:'en', name:'Algeria', locale:'en-DZ', currency:'DZD', tz:'Africa/Algiers', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  ad: { lang:'en', name:'Andorra', locale:'en-AD', currency:'EUR', tz:'Europe/Andorra', gpa:'4.0', cgpa:'std', grade:'us', vat:4.5, vatNote:'std', tip:10, units:'metric' },
+  ao: { lang:'pt', name:'Angola', locale:'pt-AO', currency:'AOA', tz:'Africa/Luanda', gpa:'4.0', cgpa:'std', grade:'us', vat:14, vatNote:'std', tip:10, units:'metric' },
+  ag: { lang:'en', name:'Antigua and Barbuda', locale:'en-AG', currency:'XCD', tz:'America/Antigua', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  ar: { lang:'es', name:'Argentina', locale:'es-AR', currency:'ARS', tz:'America/Argentina/Buenos_Aires', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  am: { lang:'en', name:'Armenia', locale:'en-AM', currency:'AMD', tz:'Asia/Yerevan', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  au: { lang:'en', name:'Australia', locale:'en-AU', currency:'AUD', tz:'Australia/Sydney', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  at: { lang:'de', name:'Austria', locale:'de-AT', currency:'EUR', tz:'Europe/Vienna', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  az: { lang:'en', name:'Azerbaijan', locale:'en-AZ', currency:'AZN', tz:'Asia/Baku', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  bs: { lang:'en', name:'Bahamas', locale:'en-BS', currency:'BSD', tz:'America/Nassau', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  bh: { lang:'en', name:'Bahrain', locale:'en-BH', currency:'BHD', tz:'Asia/Bahrain', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  bb: { lang:'en', name:'Barbados', locale:'en-BB', currency:'BBD', tz:'America/Barbados', gpa:'4.0', cgpa:'std', grade:'us', vat:17.5, vatNote:'std', tip:10, units:'metric' },
+  by: { lang:'en', name:'Belarus', locale:'en-BY', currency:'BYN', tz:'Europe/Minsk', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  be: { lang:'en', name:'Belgium', locale:'en-BE', currency:'EUR', tz:'Europe/Brussels', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  bz: { lang:'en', name:'Belize', locale:'en-BZ', currency:'BZD', tz:'America/Belize', gpa:'4.0', cgpa:'std', grade:'us', vat:12.5, vatNote:'std', tip:10, units:'metric' },
+  bj: { lang:'fr', name:'Benin', locale:'fr-BJ', currency:'XOF', tz:'Africa/Porto-Novo', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  bt: { lang:'en', name:'Bhutan', locale:'en-BT', currency:'BTN', tz:'Asia/Thimphu', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  bo: { lang:'es', name:'Bolivia', locale:'es-BO', currency:'BOB', tz:'America/La_Paz', gpa:'4.0', cgpa:'std', grade:'us', vat:13, vatNote:'std', tip:10, units:'metric' },
+  ba: { lang:'en', name:'Bosnia and Herzegovina', locale:'en-BA', currency:'BAM', tz:'Europe/Sarajevo', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'std', tip:10, units:'metric' },
+  bw: { lang:'en', name:'Botswana', locale:'en-BW', currency:'BWP', tz:'Africa/Gaborone', gpa:'4.0', cgpa:'std', grade:'us', vat:14, vatNote:'std', tip:10, units:'metric' },
+  bn: { lang:'en', name:'Brunei', locale:'en-BN', currency:'BND', tz:'Asia/Brunei', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  bg: { lang:'en', name:'Bulgaria', locale:'en-BG', currency:'BGN', tz:'Europe/Sofia', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  bf: { lang:'fr', name:'Burkina Faso', locale:'fr-BF', currency:'XOF', tz:'Africa/Ouagadougou', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  bi: { lang:'en', name:'Burundi', locale:'en-BI', currency:'BIF', tz:'Africa/Bujumbura', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  cv: { lang:'pt', name:'Cabo Verde', locale:'pt-CV', currency:'CVE', tz:'Atlantic/Cape_Verde', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  kh: { lang:'en', name:'Cambodia', locale:'en-KH', currency:'KHR', tz:'Asia/Phnom_Penh', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  cm: { lang:'fr', name:'Cameroon', locale:'fr-CM', currency:'XAF', tz:'Africa/Douala', gpa:'4.0', cgpa:'std', grade:'us', vat:19.25, vatNote:'std', tip:10, units:'metric' },
+  ca: { lang:'en', name:'Canada', locale:'en-CA', currency:'CAD', tz:'America/Toronto', gpa:'4.0', cgpa:'std', grade:'us', vat:5, vatNote:'std', tip:15, units:'metric' },
+  cf: { lang:'fr', name:'Central African Republic', locale:'fr-CF', currency:'XAF', tz:'Africa/Bangui', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  td: { lang:'fr', name:'Chad', locale:'fr-TD', currency:'XAF', tz:'Africa/Ndjamena', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  cl: { lang:'es', name:'Chile', locale:'es-CL', currency:'CLP', tz:'America/Santiago', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  cn: { lang:'en', name:'China', locale:'en-CN', currency:'CNY', tz:'Asia/Shanghai', gpa:'4.0', cgpa:'std', grade:'us', vat:13, vatNote:'std', tip:0, units:'metric' },
+  co: { lang:'es', name:'Colombia', locale:'es-CO', currency:'COP', tz:'America/Bogota', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  km: { lang:'fr', name:'Comoros', locale:'fr-KM', currency:'KMF', tz:'Indian/Comoro', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  cg: { lang:'fr', name:'Congo', locale:'fr-CG', currency:'XAF', tz:'Africa/Brazzaville', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  cr: { lang:'es', name:'Costa Rica', locale:'es-CR', currency:'CRC', tz:'America/Costa_Rica', gpa:'4.0', cgpa:'std', grade:'us', vat:13, vatNote:'std', tip:10, units:'metric' },
+  hr: { lang:'en', name:'Croatia', locale:'en-HR', currency:'EUR', tz:'Europe/Zagreb', gpa:'4.0', cgpa:'std', grade:'us', vat:25, vatNote:'std', tip:10, units:'metric' },
+  cu: { lang:'es', name:'Cuba', locale:'es-CU', currency:'CUP', tz:'America/Havana', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  cy: { lang:'en', name:'Cyprus', locale:'en-CY', currency:'EUR', tz:'Asia/Nicosia', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  cz: { lang:'en', name:'Czechia', locale:'en-CZ', currency:'CZK', tz:'Europe/Prague', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  dk: { lang:'en', name:'Denmark', locale:'en-DK', currency:'DKK', tz:'Europe/Copenhagen', gpa:'4.0', cgpa:'std', grade:'us', vat:25, vatNote:'std', tip:10, units:'metric' },
+  dj: { lang:'fr', name:'Djibouti', locale:'fr-DJ', currency:'DJF', tz:'Africa/Djibouti', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  dm: { lang:'en', name:'Dominica', locale:'en-DM', currency:'XCD', tz:'America/Dominica', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  do: { lang:'es', name:'Dominican Republic', locale:'es-DO', currency:'DOP', tz:'America/Santo_Domingo', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  cd: { lang:'fr', name:'DR Congo', locale:'fr-CD', currency:'CDF', tz:'Africa/Kinshasa', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  ec: { lang:'es', name:'Ecuador', locale:'es-EC', currency:'USD', tz:'America/Guayaquil', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  eg: { lang:'en', name:'Egypt', locale:'en-EG', currency:'EGP', tz:'Africa/Cairo', gpa:'4.0', cgpa:'std', grade:'us', vat:14, vatNote:'std', tip:10, units:'metric' },
+  sv: { lang:'es', name:'El Salvador', locale:'es-SV', currency:'USD', tz:'America/El_Salvador', gpa:'4.0', cgpa:'std', grade:'us', vat:13, vatNote:'std', tip:10, units:'metric' },
+  gq: { lang:'es', name:'Equatorial Guinea', locale:'es-GQ', currency:'XAF', tz:'Africa/Malabo', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  er: { lang:'en', name:'Eritrea', locale:'en-ER', currency:'ERN', tz:'Africa/Asmara', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  ee: { lang:'en', name:'Estonia', locale:'en-EE', currency:'EUR', tz:'Europe/Tallinn', gpa:'4.0', cgpa:'std', grade:'us', vat:22, vatNote:'std', tip:10, units:'metric' },
+  sz: { lang:'en', name:'Eswatini', locale:'en-SZ', currency:'SZL', tz:'Africa/Mbabane', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  et: { lang:'en', name:'Ethiopia', locale:'en-ET', currency:'ETB', tz:'Africa/Addis_Ababa', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  fj: { lang:'en', name:'Fiji', locale:'en-FJ', currency:'FJD', tz:'Pacific/Fiji', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  fi: { lang:'en', name:'Finland', locale:'en-FI', currency:'EUR', tz:'Europe/Helsinki', gpa:'4.0', cgpa:'std', grade:'us', vat:25.5, vatNote:'std', tip:10, units:'metric' },
+  ga: { lang:'fr', name:'Gabon', locale:'fr-GA', currency:'XAF', tz:'Africa/Libreville', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  gm: { lang:'en', name:'Gambia', locale:'en-GM', currency:'GMD', tz:'Africa/Banjul', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  ge: { lang:'en', name:'Georgia', locale:'en-GE', currency:'GEL', tz:'Asia/Tbilisi', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  gh: { lang:'en', name:'Ghana', locale:'en-GH', currency:'GHS', tz:'Africa/Accra', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  gr: { lang:'en', name:'Greece', locale:'en-GR', currency:'EUR', tz:'Europe/Athens', gpa:'4.0', cgpa:'std', grade:'us', vat:24, vatNote:'std', tip:10, units:'metric' },
+  gd: { lang:'en', name:'Grenada', locale:'en-GD', currency:'XCD', tz:'America/Grenada', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  gt: { lang:'es', name:'Guatemala', locale:'es-GT', currency:'GTQ', tz:'America/Guatemala', gpa:'4.0', cgpa:'std', grade:'us', vat:12, vatNote:'std', tip:10, units:'metric' },
+  gn: { lang:'fr', name:'Guinea', locale:'fr-GN', currency:'GNF', tz:'Africa/Conakry', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  gw: { lang:'pt', name:'Guinea-Bissau', locale:'pt-GW', currency:'XOF', tz:'Africa/Bissau', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'std', tip:10, units:'metric' },
+  gy: { lang:'en', name:'Guyana', locale:'en-GY', currency:'GYD', tz:'America/Guyana', gpa:'4.0', cgpa:'std', grade:'us', vat:14, vatNote:'std', tip:10, units:'metric' },
+  ht: { lang:'fr', name:'Haiti', locale:'fr-HT', currency:'HTG', tz:'America/Port-au-Prince', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  hn: { lang:'es', name:'Honduras', locale:'es-HN', currency:'HNL', tz:'America/Tegucigalpa', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  hu: { lang:'en', name:'Hungary', locale:'en-HU', currency:'HUF', tz:'Europe/Budapest', gpa:'4.0', cgpa:'std', grade:'us', vat:27, vatNote:'std', tip:10, units:'metric' },
+  is: { lang:'en', name:'Iceland', locale:'en-IS', currency:'ISK', tz:'Atlantic/Reykjavik', gpa:'4.0', cgpa:'std', grade:'us', vat:24, vatNote:'std', tip:10, units:'metric' },
+  ir: { lang:'en', name:'Iran', locale:'en-IR', currency:'IRR', tz:'Asia/Tehran', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  iq: { lang:'en', name:'Iraq', locale:'en-IQ', currency:'IQD', tz:'Asia/Baghdad', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  ie: { lang:'en', name:'Ireland', locale:'en-IE', currency:'EUR', tz:'Europe/Dublin', gpa:'4.0', cgpa:'std', grade:'us', vat:23, vatNote:'std', tip:10, units:'metric' },
+  il: { lang:'en', name:'Israel', locale:'en-IL', currency:'ILS', tz:'Asia/Jerusalem', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  it: { lang:'en', name:'Italy', locale:'en-IT', currency:'EUR', tz:'Europe/Rome', gpa:'4.0', cgpa:'std', grade:'us', vat:22, vatNote:'std', tip:10, units:'metric' },
+  ci: { lang:'fr', name:'Ivory Coast', locale:'fr-CI', currency:'XOF', tz:'Africa/Abidjan', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  jm: { lang:'en', name:'Jamaica', locale:'en-JM', currency:'JMD', tz:'America/Jamaica', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  jp: { lang:'en', name:'Japan', locale:'en-JP', currency:'JPY', tz:'Asia/Tokyo', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:0, units:'metric' },
+  jo: { lang:'en', name:'Jordan', locale:'en-JO', currency:'JOD', tz:'Asia/Amman', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  kz: { lang:'en', name:'Kazakhstan', locale:'en-KZ', currency:'KZT', tz:'Asia/Almaty', gpa:'4.0', cgpa:'std', grade:'us', vat:12, vatNote:'std', tip:10, units:'metric' },
+  ke: { lang:'en', name:'Kenya', locale:'en-KE', currency:'KES', tz:'Africa/Nairobi', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  ki: { lang:'en', name:'Kiribati', locale:'en-KI', currency:'AUD', tz:'Pacific/Tarawa', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  kw: { lang:'en', name:'Kuwait', locale:'en-KW', currency:'KWD', tz:'Asia/Kuwait', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  kg: { lang:'en', name:'Kyrgyzstan', locale:'en-KG', currency:'KGS', tz:'Asia/Bishkek', gpa:'4.0', cgpa:'std', grade:'us', vat:12, vatNote:'std', tip:10, units:'metric' },
+  la: { lang:'en', name:'Laos', locale:'en-LA', currency:'LAK', tz:'Asia/Vientiane', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  lv: { lang:'en', name:'Latvia', locale:'en-LV', currency:'EUR', tz:'Europe/Riga', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  lb: { lang:'en', name:'Lebanon', locale:'en-LB', currency:'LBP', tz:'Asia/Beirut', gpa:'4.0', cgpa:'std', grade:'us', vat:11, vatNote:'std', tip:10, units:'metric' },
+  ls: { lang:'en', name:'Lesotho', locale:'en-LS', currency:'LSL', tz:'Africa/Maseru', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  lr: { lang:'en', name:'Liberia', locale:'en-LR', currency:'LRD', tz:'Africa/Monrovia', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'imperial' },
+  ly: { lang:'en', name:'Libya', locale:'en-LY', currency:'LYD', tz:'Africa/Tripoli', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  li: { lang:'de', name:'Liechtenstein', locale:'de-LI', currency:'CHF', tz:'Europe/Vaduz', gpa:'4.0', cgpa:'std', grade:'us', vat:8.1, vatNote:'std', tip:10, units:'metric' },
+  lt: { lang:'en', name:'Lithuania', locale:'en-LT', currency:'EUR', tz:'Europe/Vilnius', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  lu: { lang:'fr', name:'Luxembourg', locale:'fr-LU', currency:'EUR', tz:'Europe/Luxembourg', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'std', tip:10, units:'metric' },
+  mg: { lang:'fr', name:'Madagascar', locale:'fr-MG', currency:'MGA', tz:'Indian/Antananarivo', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  mw: { lang:'en', name:'Malawi', locale:'en-MW', currency:'MWK', tz:'Africa/Blantyre', gpa:'4.0', cgpa:'std', grade:'us', vat:16.5, vatNote:'std', tip:10, units:'metric' },
+  my: { lang:'en', name:'Malaysia', locale:'en-MY', currency:'MYR', tz:'Asia/Kuala_Lumpur', gpa:'4.0', cgpa:'std', grade:'us', vat:8, vatNote:'std', tip:10, units:'metric' },
+  mv: { lang:'en', name:'Maldives', locale:'en-MV', currency:'MVR', tz:'Indian/Maldives', gpa:'4.0', cgpa:'std', grade:'us', vat:8, vatNote:'std', tip:10, units:'metric' },
+  ml: { lang:'fr', name:'Mali', locale:'fr-ML', currency:'XOF', tz:'Africa/Bamako', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  mt: { lang:'en', name:'Malta', locale:'en-MT', currency:'EUR', tz:'Europe/Malta', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  mh: { lang:'en', name:'Marshall Islands', locale:'en-MH', currency:'USD', tz:'Pacific/Majuro', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  mr: { lang:'en', name:'Mauritania', locale:'en-MR', currency:'MRU', tz:'Africa/Nouakchott', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  mu: { lang:'en', name:'Mauritius', locale:'en-MU', currency:'MUR', tz:'Indian/Mauritius', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  mx: { lang:'es', name:'Mexico', locale:'es-MX', currency:'MXN', tz:'America/Mexico_City', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:15, units:'metric' },
+  fm: { lang:'en', name:'Micronesia', locale:'en-FM', currency:'USD', tz:'Pacific/Pohnpei', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  md: { lang:'en', name:'Moldova', locale:'en-MD', currency:'MDL', tz:'Europe/Chisinau', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  mc: { lang:'fr', name:'Monaco', locale:'fr-MC', currency:'EUR', tz:'Europe/Monaco', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  mn: { lang:'en', name:'Mongolia', locale:'en-MN', currency:'MNT', tz:'Asia/Ulaanbaatar', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  me: { lang:'en', name:'Montenegro', locale:'en-ME', currency:'EUR', tz:'Europe/Podgorica', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  ma: { lang:'en', name:'Morocco', locale:'en-MA', currency:'MAD', tz:'Africa/Casablanca', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  mz: { lang:'pt', name:'Mozambique', locale:'pt-MZ', currency:'MZN', tz:'Africa/Maputo', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  mm: { lang:'en', name:'Myanmar', locale:'en-MM', currency:'MMK', tz:'Asia/Yangon', gpa:'4.0', cgpa:'std', grade:'us', vat:5, vatNote:'std', tip:10, units:'imperial' },
+  na: { lang:'en', name:'Namibia', locale:'en-NA', currency:'NAD', tz:'Africa/Windhoek', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  nr: { lang:'en', name:'Nauru', locale:'en-NR', currency:'AUD', tz:'Pacific/Nauru', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  np: { lang:'en', name:'Nepal', locale:'en-NP', currency:'NPR', tz:'Asia/Kathmandu', gpa:'4.0', cgpa:'std', grade:'us', vat:13, vatNote:'std', tip:10, units:'metric' },
+  nl: { lang:'en', name:'Netherlands', locale:'en-NL', currency:'EUR', tz:'Europe/Amsterdam', gpa:'4.0', cgpa:'std', grade:'us', vat:21, vatNote:'std', tip:10, units:'metric' },
+  nz: { lang:'en', name:'New Zealand', locale:'en-NZ', currency:'NZD', tz:'Pacific/Auckland', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  ni: { lang:'es', name:'Nicaragua', locale:'es-NI', currency:'NIO', tz:'America/Managua', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  ne: { lang:'fr', name:'Niger', locale:'fr-NE', currency:'XOF', tz:'Africa/Niamey', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  ng: { lang:'en', name:'Nigeria', locale:'en-NG', currency:'NGN', tz:'Africa/Lagos', gpa:'4.0', cgpa:'std', grade:'us', vat:7.5, vatNote:'std', tip:10, units:'metric' },
+  kp: { lang:'en', name:'North Korea', locale:'en-KP', currency:'KPW', tz:'Asia/Pyongyang', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  mk: { lang:'en', name:'North Macedonia', locale:'en-MK', currency:'MKD', tz:'Europe/Skopje', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  no: { lang:'en', name:'Norway', locale:'en-NO', currency:'NOK', tz:'Europe/Oslo', gpa:'4.0', cgpa:'std', grade:'us', vat:25, vatNote:'std', tip:10, units:'metric' },
+  om: { lang:'en', name:'Oman', locale:'en-OM', currency:'OMR', tz:'Asia/Muscat', gpa:'4.0', cgpa:'std', grade:'us', vat:5, vatNote:'std', tip:10, units:'metric' },
+  pk: { lang:'en', name:'Pakistan', locale:'en-PK', currency:'PKR', tz:'Asia/Karachi', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  pw: { lang:'en', name:'Palau', locale:'en-PW', currency:'USD', tz:'Pacific/Palau', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  ps: { lang:'en', name:'Palestine', locale:'en-PS', currency:'ILS', tz:'Asia/Hebron', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  pa: { lang:'es', name:'Panama', locale:'es-PA', currency:'PAB', tz:'America/Panama', gpa:'4.0', cgpa:'std', grade:'us', vat:7, vatNote:'std', tip:10, units:'metric' },
+  pg: { lang:'en', name:'Papua New Guinea', locale:'en-PG', currency:'PGK', tz:'Pacific/Port_Moresby', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  py: { lang:'es', name:'Paraguay', locale:'es-PY', currency:'PYG', tz:'America/Asuncion', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  pe: { lang:'es', name:'Peru', locale:'es-PE', currency:'PEN', tz:'America/Lima', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  ph: { lang:'en', name:'Philippines', locale:'en-PH', currency:'PHP', tz:'Asia/Manila', gpa:'4.0', cgpa:'std', grade:'us', vat:12, vatNote:'std', tip:10, units:'metric' },
+  pl: { lang:'en', name:'Poland', locale:'en-PL', currency:'PLN', tz:'Europe/Warsaw', gpa:'4.0', cgpa:'std', grade:'us', vat:23, vatNote:'std', tip:10, units:'metric' },
+  pt: { lang:'pt', name:'Portugal', locale:'pt-PT', currency:'EUR', tz:'Europe/Lisbon', gpa:'4.0', cgpa:'std', grade:'us', vat:23, vatNote:'std', tip:10, units:'metric' },
+  qa: { lang:'en', name:'Qatar', locale:'en-QA', currency:'QAR', tz:'Asia/Qatar', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  ro: { lang:'en', name:'Romania', locale:'en-RO', currency:'RON', tz:'Europe/Bucharest', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  ru: { lang:'en', name:'Russia', locale:'en-RU', currency:'RUB', tz:'Europe/Moscow', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  rw: { lang:'en', name:'Rwanda', locale:'en-RW', currency:'RWF', tz:'Africa/Kigali', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  kn: { lang:'en', name:'Saint Kitts and Nevis', locale:'en-KN', currency:'XCD', tz:'America/St_Kitts', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'std', tip:10, units:'metric' },
+  lc: { lang:'en', name:'Saint Lucia', locale:'en-LC', currency:'XCD', tz:'America/St_Lucia', gpa:'4.0', cgpa:'std', grade:'us', vat:12.5, vatNote:'std', tip:10, units:'metric' },
+  vc: { lang:'en', name:'Saint Vincent and the Grenadines', locale:'en-VC', currency:'XCD', tz:'America/St_Vincent', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  ws: { lang:'en', name:'Samoa', locale:'en-WS', currency:'WST', tz:'Pacific/Apia', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  sm: { lang:'en', name:'San Marino', locale:'en-SM', currency:'EUR', tz:'Europe/San_Marino', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'std', tip:10, units:'metric' },
+  st: { lang:'pt', name:'Sao Tome and Principe', locale:'pt-ST', currency:'STN', tz:'Africa/Sao_Tome', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  sa: { lang:'en', name:'Saudi Arabia', locale:'en-SA', currency:'SAR', tz:'Asia/Riyadh', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  sn: { lang:'fr', name:'Senegal', locale:'fr-SN', currency:'XOF', tz:'Africa/Dakar', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  rs: { lang:'en', name:'Serbia', locale:'en-RS', currency:'RSD', tz:'Europe/Belgrade', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  sc: { lang:'en', name:'Seychelles', locale:'en-SC', currency:'SCR', tz:'Indian/Mahe', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  sl: { lang:'en', name:'Sierra Leone', locale:'en-SL', currency:'SLE', tz:'Africa/Freetown', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  sg: { lang:'en', name:'Singapore', locale:'en-SG', currency:'SGD', tz:'Asia/Singapore', gpa:'4.0', cgpa:'std', grade:'us', vat:9, vatNote:'std', tip:10, units:'metric' },
+  sk: { lang:'en', name:'Slovakia', locale:'en-SK', currency:'EUR', tz:'Europe/Bratislava', gpa:'4.0', cgpa:'std', grade:'us', vat:23, vatNote:'std', tip:10, units:'metric' },
+  si: { lang:'en', name:'Slovenia', locale:'en-SI', currency:'EUR', tz:'Europe/Ljubljana', gpa:'4.0', cgpa:'std', grade:'us', vat:22, vatNote:'std', tip:10, units:'metric' },
+  sb: { lang:'en', name:'Solomon Islands', locale:'en-SB', currency:'SBD', tz:'Pacific/Guadalcanal', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  so: { lang:'en', name:'Somalia', locale:'en-SO', currency:'SOS', tz:'Africa/Mogadishu', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  za: { lang:'en', name:'South Africa', locale:'en-ZA', currency:'ZAR', tz:'Africa/Johannesburg', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  kr: { lang:'en', name:'South Korea', locale:'en-KR', currency:'KRW', tz:'Asia/Seoul', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:0, units:'metric' },
+  ss: { lang:'en', name:'South Sudan', locale:'en-SS', currency:'SSP', tz:'Africa/Juba', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  lk: { lang:'en', name:'Sri Lanka', locale:'en-LK', currency:'LKR', tz:'Asia/Colombo', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  sd: { lang:'en', name:'Sudan', locale:'en-SD', currency:'SDG', tz:'Africa/Khartoum', gpa:'4.0', cgpa:'std', grade:'us', vat:17, vatNote:'std', tip:10, units:'metric' },
+  sr: { lang:'en', name:'Suriname', locale:'en-SR', currency:'SRD', tz:'America/Paramaribo', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  se: { lang:'en', name:'Sweden', locale:'en-SE', currency:'SEK', tz:'Europe/Stockholm', gpa:'4.0', cgpa:'std', grade:'us', vat:25, vatNote:'std', tip:10, units:'metric' },
+  ch: { lang:'de', name:'Switzerland', locale:'de-CH', currency:'CHF', tz:'Europe/Zurich', gpa:'4.0', cgpa:'std', grade:'us', vat:8.1, vatNote:'std', tip:10, units:'metric' },
+  sy: { lang:'en', name:'Syria', locale:'en-SY', currency:'SYP', tz:'Asia/Damascus', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  tw: { lang:'en', name:'Taiwan', locale:'en-TW', currency:'TWD', tz:'Asia/Taipei', gpa:'4.0', cgpa:'std', grade:'us', vat:5, vatNote:'std', tip:10, units:'metric' },
+  tj: { lang:'en', name:'Tajikistan', locale:'en-TJ', currency:'TJS', tz:'Asia/Dushanbe', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  tz: { lang:'en', name:'Tanzania', locale:'en-TZ', currency:'TZS', tz:'Africa/Dar_es_Salaam', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  th: { lang:'en', name:'Thailand', locale:'en-TH', currency:'THB', tz:'Asia/Bangkok', gpa:'4.0', cgpa:'std', grade:'us', vat:7, vatNote:'std', tip:10, units:'metric' },
+  tl: { lang:'pt', name:'Timor-Leste', locale:'pt-TL', currency:'USD', tz:'Asia/Dili', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  tg: { lang:'fr', name:'Togo', locale:'fr-TG', currency:'XOF', tz:'Africa/Lome', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  to: { lang:'en', name:'Tonga', locale:'en-TO', currency:'TOP', tz:'Pacific/Tongatapu', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  tt: { lang:'en', name:'Trinidad and Tobago', locale:'en-TT', currency:'TTD', tz:'America/Port_of_Spain', gpa:'4.0', cgpa:'std', grade:'us', vat:12.5, vatNote:'std', tip:10, units:'metric' },
+  tn: { lang:'en', name:'Tunisia', locale:'en-TN', currency:'TND', tz:'Africa/Tunis', gpa:'4.0', cgpa:'std', grade:'us', vat:19, vatNote:'std', tip:10, units:'metric' },
+  tr: { lang:'en', name:'Turkey', locale:'en-TR', currency:'TRY', tz:'Europe/Istanbul', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  tm: { lang:'en', name:'Turkmenistan', locale:'en-TM', currency:'TMT', tz:'Asia/Ashgabat', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' },
+  tv: { lang:'en', name:'Tuvalu', locale:'en-TV', currency:'AUD', tz:'Pacific/Funafuti', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  ug: { lang:'en', name:'Uganda', locale:'en-UG', currency:'UGX', tz:'Africa/Kampala', gpa:'4.0', cgpa:'std', grade:'us', vat:18, vatNote:'std', tip:10, units:'metric' },
+  ua: { lang:'en', name:'Ukraine', locale:'en-UA', currency:'UAH', tz:'Europe/Kyiv', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  ae: { lang:'en', name:'United Arab Emirates', locale:'en-AE', currency:'AED', tz:'Asia/Dubai', gpa:'4.0', cgpa:'std', grade:'us', vat:5, vatNote:'std', tip:10, units:'metric' },
+  gb: { lang:'en', name:'United Kingdom', locale:'en-GB', currency:'GBP', tz:'Europe/London', gpa:'4.0', cgpa:'std', grade:'us', vat:20, vatNote:'std', tip:10, units:'metric' },
+  uy: { lang:'es', name:'Uruguay', locale:'es-UY', currency:'UYU', tz:'America/Montevideo', gpa:'4.0', cgpa:'std', grade:'us', vat:22, vatNote:'std', tip:10, units:'metric' },
+  uz: { lang:'en', name:'Uzbekistan', locale:'en-UZ', currency:'UZS', tz:'Asia/Tashkent', gpa:'4.0', cgpa:'std', grade:'us', vat:12, vatNote:'std', tip:10, units:'metric' },
+  vu: { lang:'en', name:'Vanuatu', locale:'en-VU', currency:'VUV', tz:'Pacific/Efate', gpa:'4.0', cgpa:'std', grade:'us', vat:12.5, vatNote:'std', tip:10, units:'metric' },
+  va: { lang:'en', name:'Vatican City', locale:'en-VA', currency:'EUR', tz:'Europe/Vatican', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  ve: { lang:'es', name:'Venezuela', locale:'es-VE', currency:'VES', tz:'America/Caracas', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  vn: { lang:'en', name:'Vietnam', locale:'en-VN', currency:'VND', tz:'Asia/Ho_Chi_Minh', gpa:'4.0', cgpa:'std', grade:'us', vat:10, vatNote:'std', tip:10, units:'metric' },
+  ye: { lang:'en', name:'Yemen', locale:'en-YE', currency:'YER', tz:'Asia/Aden', gpa:'4.0', cgpa:'std', grade:'us', vat:0, vatNote:'std', tip:10, units:'metric' },
+  zm: { lang:'en', name:'Zambia', locale:'en-ZM', currency:'ZMW', tz:'Africa/Lusaka', gpa:'4.0', cgpa:'std', grade:'us', vat:16, vatNote:'std', tip:10, units:'metric' },
+  zw: { lang:'en', name:'Zimbabwe', locale:'en-ZW', currency:'ZWG', tz:'Africa/Harare', gpa:'4.0', cgpa:'std', grade:'us', vat:15, vatNote:'std', tip:10, units:'metric' }
 };
-var COUNTRY_ORDER = ['us', 'es', 'br', 'fr', 'de', 'in', 'bd', 'id'];
-var CURR_LIST = [['USD','$'],['EUR','€'],['GBP','£'],['BDT','৳'],['INR','₹'],['BRL','R$'],['IDR','Rp'],['JPY','¥'],['CAD','C$'],['AUD','A$']];
+var COUNTRY_ORDER = ['us', 'es', 'br', 'fr', 'de', 'in', 'bd', 'id', 'af', 'al', 'dz', 'ad', 'ao', 'ag', 'ar', 'am', 'au', 'at', 'az', 'bs', 'bh', 'bb', 'by', 'be', 'bz', 'bj', 'bt', 'bo', 'ba', 'bw', 'bn', 'bg', 'bf', 'bi', 'cv', 'kh', 'cm', 'ca', 'cf', 'td', 'cl', 'cn', 'co', 'km', 'cg', 'cr', 'hr', 'cu', 'cy', 'cz', 'dk', 'dj', 'dm', 'do', 'cd', 'ec', 'eg', 'sv', 'gq', 'er', 'ee', 'sz', 'et', 'fj', 'fi', 'ga', 'gm', 'ge', 'gh', 'gr', 'gd', 'gt', 'gn', 'gw', 'gy', 'ht', 'hn', 'hu', 'is', 'ir', 'iq', 'ie', 'il', 'it', 'ci', 'jm', 'jp', 'jo', 'kz', 'ke', 'ki', 'kw', 'kg', 'la', 'lv', 'lb', 'ls', 'lr', 'ly', 'li', 'lt', 'lu', 'mg', 'mw', 'my', 'mv', 'ml', 'mt', 'mh', 'mr', 'mu', 'mx', 'fm', 'md', 'mc', 'mn', 'me', 'ma', 'mz', 'mm', 'na', 'nr', 'np', 'nl', 'nz', 'ni', 'ne', 'ng', 'kp', 'mk', 'no', 'om', 'pk', 'pw', 'ps', 'pa', 'pg', 'py', 'pe', 'ph', 'pl', 'pt', 'qa', 'ro', 'ru', 'rw', 'kn', 'lc', 'vc', 'ws', 'sm', 'st', 'sa', 'sn', 'rs', 'sc', 'sl', 'sg', 'sk', 'si', 'sb', 'so', 'za', 'kr', 'ss', 'lk', 'sd', 'sr', 'se', 'ch', 'sy', 'tw', 'tj', 'tz', 'th', 'tl', 'tg', 'to', 'tt', 'tn', 'tr', 'tm', 'tv', 'ug', 'ua', 'ae', 'gb', 'uy', 'uz', 'vu', 'va', 've', 'vn', 'ye', 'zm', 'zw'];
+var CURR_LIST = [['USD','$'],['EUR','€'],['GBP','£'],['BDT','৳'],['INR','₹'],['BRL','R$'],['IDR','Rp'],['JPY','¥'],['CAD','C$'],['AUD','A$'],['AED','DH'],['AFN','Af'],['ALL','L'],['AMD','֏'],['AOA','Kz'],['ARS','AR$'],['AZN','₼'],['BAM','KM'],['BBD','Bds$'],['BGN','лв'],['BHD','BD'],['BIF','FBu'],['BND','B$'],['BOB','Bs'],['BSD','B$'],['BTN','Nu'],['BWP','P'],['BYN','Br'],['BZD','BZ$'],['CDF','FC'],['CHF','Fr'],['CLP','CL$'],['CNY','¥'],['COP','CO$'],['CRC','₡'],['CUP','CUP$'],['CVE','Esc'],['CZK','Kč'],['DJF','Fdj'],['DKK','kr'],['DOP','RD$'],['DZD','DA'],['EGP','E£'],['ERN','Nfk'],['ETB','Br'],['FJD','FJ$'],['GEL','₾'],['GHS','₵'],['GMD','D'],['GNF','FG'],['GTQ','Q'],['GYD','G$'],['HNL','L'],['HTG','G'],['HUF','Ft'],['ILS','₪'],['IQD','IQD'],['IRR','﷼'],['ISK','kr'],['JMD','J$'],['JOD','JD'],['KES','KSh'],['KGS','KGS'],['KHR','៛'],['KMF','CF'],['KPW','₩'],['KRW','₩'],['KWD','KD'],['KZT','₸'],['LAK','₭'],['LBP','LL'],['LKR','Rs'],['LRD','L$'],['LSL','L'],['LYD','LD'],['MAD','DH'],['MDL','L'],['MGA','Ar'],['MKD','MKD'],['MMK','K'],['MNT','₮'],['MRU','UM'],['MUR','Rs'],['MVR','Rf'],['MWK','MK'],['MXN','MX$'],['MYR','RM'],['MZN','MT'],['NAD','N$'],['NGN','₦'],['NIO','C$'],['NOK','kr'],['NPR','Rs'],['NZD','NZ$'],['OMR','OMR'],['PAB','B/.'],['PEN','S/'],['PGK','K'],['PHP','₱'],['PKR','Rs'],['PLN','zł'],['PYG','₲'],['QAR','QR'],['RON','lei'],['RSD','RSD'],['RUB','₽'],['RWF','FRw'],['SAR','SR'],['SBD','SI$'],['SCR','Rs'],['SDG','SDG'],['SEK','kr'],['SGD','S$'],['SLE','Le'],['SOS','Sh'],['SRD','SRD$'],['SSP','SSP'],['STN','Db'],['SYP','SYP'],['SZL','L'],['THB','฿'],['TJS','SM'],['TMT','T'],['TND','DT'],['TOP','T$'],['TRY','₺'],['TTD','TT$'],['TWD','NT$'],['TZS','TSh'],['UAH','₴'],['UGX','USh'],['UYU','$U'],['UZS','UZS'],['VES','Bs.'],['VND','₫'],['VUV','VT'],['WST','WS$'],['XAF','FCFA'],['XCD','EC$'],['XOF','FCFA'],['YER','YER'],['ZAR','R'],['ZMW','ZK'],['ZWG','ZiG']];
+var CURR_NAMES = {'USD':'US Dollar', 'EUR':'Euro', 'GBP':'British Pound', 'BDT':'Bangladeshi Taka', 'INR':'Indian Rupee', 'BRL':'Brazilian Real', 'IDR':'Indonesian Rupiah', 'JPY':'Japanese Yen', 'CAD':'Canadian Dollar', 'AUD':'Australian Dollar', 'AED':'UAE Dirham', 'AFN':'Afghan Afghani', 'ALL':'Albanian Lek', 'AMD':'Armenian Dram', 'AOA':'Angolan Kwanza', 'ARS':'Argentine Peso', 'AZN':'Azerbaijani Manat', 'BAM':'Bosnia-Herzegovina Convertible Mark', 'BBD':'Barbadian Dollar', 'BGN':'Bulgarian Lev', 'BHD':'Bahraini Dinar', 'BIF':'Burundian Franc', 'BND':'Brunei Dollar', 'BOB':'Bolivian Boliviano', 'BSD':'Bahamian Dollar', 'BTN':'Bhutanese Ngultrum', 'BWP':'Botswanan Pula', 'BYN':'Belarusian Ruble', 'BZD':'Belize Dollar', 'CDF':'Congolese Franc', 'CHF':'Swiss Franc', 'CLP':'Chilean Peso', 'CNY':'Chinese Yuan', 'COP':'Colombian Peso', 'CRC':'Costa Rican Colón', 'CUP':'Cuban Peso', 'CVE':'Cape Verdean Escudo', 'CZK':'Czech Koruna', 'DJF':'Djiboutian Franc', 'DKK':'Danish Krone', 'DOP':'Dominican Peso', 'DZD':'Algerian Dinar', 'EGP':'Egyptian Pound', 'ERN':'Eritrean Nakfa', 'ETB':'Ethiopian Birr', 'FJD':'Fijian Dollar', 'GEL':'Georgian Lari', 'GHS':'Ghanaian Cedi', 'GMD':'Gambian Dalasi', 'GNF':'Guinean Franc', 'GTQ':'Guatemalan Quetzal', 'GYD':'Guyanese Dollar', 'HNL':'Honduran Lempira', 'HTG':'Haitian Gourde', 'HUF':'Hungarian Forint', 'ILS':'Israeli New Shekel', 'IQD':'Iraqi Dinar', 'IRR':'Iranian Rial', 'ISK':'Icelandic Króna', 'JMD':'Jamaican Dollar', 'JOD':'Jordanian Dinar', 'KES':'Kenyan Shilling', 'KGS':'Kyrgystani Som', 'KHR':'Cambodian Riel', 'KMF':'Comorian Franc', 'KPW':'North Korean Won', 'KRW':'South Korean Won', 'KWD':'Kuwaiti Dinar', 'KZT':'Kazakhstani Tenge', 'LAK':'Laotian Kip', 'LBP':'Lebanese Pound', 'LKR':'Sri Lankan Rupee', 'LRD':'Liberian Dollar', 'LSL':'Lesotho Loti', 'LYD':'Libyan Dinar', 'MAD':'Moroccan Dirham', 'MDL':'Moldovan Leu', 'MGA':'Malagasy Ariary', 'MKD':'Macedonian Denar', 'MMK':'Myanmar Kyat', 'MNT':'Mongolian Tugrik', 'MRU':'Mauritanian Ouguiya', 'MUR':'Mauritian Rupee', 'MVR':'Maldivian Rufiyaa', 'MWK':'Malawian Kwacha', 'MXN':'Mexican Peso', 'MYR':'Malaysian Ringgit', 'MZN':'Mozambican Metical', 'NAD':'Namibian Dollar', 'NGN':'Nigerian Naira', 'NIO':'Nicaraguan Córdoba', 'NOK':'Norwegian Krone', 'NPR':'Nepalese Rupee', 'NZD':'New Zealand Dollar', 'OMR':'Omani Rial', 'PAB':'Panamanian Balboa', 'PEN':'Peruvian Sol', 'PGK':'Papua New Guinean Kina', 'PHP':'Philippine Peso', 'PKR':'Pakistani Rupee', 'PLN':'Polish Zloty', 'PYG':'Paraguayan Guarani', 'QAR':'Qatari Riyal', 'RON':'Romanian Leu', 'RSD':'Serbian Dinar', 'RUB':'Russian Ruble', 'RWF':'Rwandan Franc', 'SAR':'Saudi Riyal', 'SBD':'Solomon Islands Dollar', 'SCR':'Seychellois Rupee', 'SDG':'Sudanese Pound', 'SEK':'Swedish Krona', 'SGD':'Singapore Dollar', 'SLE':'Sierra Leonean Leone', 'SOS':'Somali Shilling', 'SRD':'Surinamese Dollar', 'SSP':'South Sudanese Pound', 'STN':'São Tomé and Príncipe Dobra', 'SYP':'Syrian Pound', 'SZL':'Swazi Lilangeni', 'THB':'Thai Baht', 'TJS':'Tajikistani Somoni', 'TMT':'Turkmenistani Manat', 'TND':'Tunisian Dinar', 'TOP':'Tongan Pa\'anga', 'TRY':'Turkish Lira', 'TTD':'Trinidad and Tobago Dollar', 'TWD':'New Taiwan Dollar', 'TZS':'Tanzanian Shilling', 'UAH':'Ukrainian Hryvnia', 'UGX':'Ugandan Shilling', 'UYU':'Uruguayan Peso', 'UZS':'Uzbekistani Som', 'VES':'Venezuelan Bolívar', 'VND':'Vietnamese Dong', 'VUV':'Vanuatu Vatu', 'WST':'Samoan Tala', 'XAF':'Central African CFA Franc', 'XCD':'East Caribbean Dollar', 'XOF':'West African CFA Franc', 'YER':'Yemeni Rial', 'ZAR':'South African Rand', 'ZMW':'Zambian Kwacha', 'ZWG':'Zimbabwe Gold'};
 var MONEY_TOOLS = ['loan','tip','vat','salary','mortgage','discount','compound','simpleinterest','invest','retire','savingsgoal','inflation','fuel','splitbill','invoice','debt'];
 var currentCountry = 'us';
 var currentLang = 'en';
@@ -1698,6 +1887,43 @@ function initCountryPicker(){
   sel.addEventListener('change', function(){ setCountry(sel.value, true); });
 }
 
+
+/* ---- Currency / timezone converter options (all countries) ----
+   The converter selects are rebuilt from CURR_LIST and COUNTRIES so
+   every country's currency and capital timezone is selectable, and
+   countryDefaults() can set them. Called once at boot, before setCountry. */
+function buildConverterOptions(){
+  var cf = $('curr-from'), ct = $('curr-to');
+  if(cf && ct){
+    [cf, ct].forEach(function(sel){
+      sel.innerHTML = '';
+      CURR_LIST.forEach(function(c){
+        var o = document.createElement('option');
+        o.value = c[0];
+        o.textContent = c[0] + ' \u2014 ' + (CURR_NAMES[c[0]] || c[0]);
+        sel.appendChild(o);
+      });
+    });
+    cf.value = 'USD'; ct.value = 'EUR';
+  }
+  var tf = $('tz-from'), tt = $('tz-to');
+  if(tf && tt){
+    var seen = {}, zones = [];
+    COUNTRY_ORDER.forEach(function(code){
+      var z = COUNTRIES[code].tz;
+      if(!seen[z]){ seen[z] = 1; zones.push(z); }
+    });
+    [tf, tt].forEach(function(sel){
+      sel.innerHTML = '';
+      zones.forEach(function(z){
+        var o = document.createElement('option');
+        o.value = z; o.textContent = tzName(z);
+        sel.appendChild(o);
+      });
+    });
+    tf.value = 'Asia/Dhaka'; tt.value = 'America/New_York';
+  }
+}
 
 /* ---- Navigation ---- */
 /* Mobile back button: opening a tool pushes a history entry (#tool) so the
@@ -3204,7 +3430,7 @@ function calcGPA(){
 }
 
 /* ---- 36. Time Zone Converter ---- */
-var TZ_LIST = [['Asia/Dhaka', 'Dhaka'], ['Europe/London', 'London'], ['America/New_York', 'New York'], ['Asia/Tokyo', 'Tokyo'], ['Australia/Sydney', 'Sydney'], ['Asia/Dubai', 'Dubai'], ['Asia/Kolkata', 'Kolkata'], ['America/Toronto', 'Toronto']];
+var TZ_LIST = [['America/New_York', 'New York'], ['Europe/Madrid', 'Madrid'], ['America/Sao_Paulo', 'Sao Paulo'], ['Europe/Paris', 'Paris'], ['Europe/Berlin', 'Berlin'], ['Asia/Kolkata', 'Kolkata'], ['Asia/Dhaka', 'Dhaka'], ['Asia/Jakarta', 'Jakarta'], ['Asia/Kabul', 'Kabul'], ['Europe/Tirane', 'Tirane'], ['Africa/Algiers', 'Algiers'], ['Europe/Andorra', 'Andorra'], ['Africa/Luanda', 'Luanda'], ['America/Antigua', 'Antigua'], ['America/Argentina/Buenos_Aires', 'Buenos Aires'], ['Asia/Yerevan', 'Yerevan'], ['Australia/Sydney', 'Sydney'], ['Europe/Vienna', 'Vienna'], ['Asia/Baku', 'Baku'], ['America/Nassau', 'Nassau'], ['Asia/Bahrain', 'Bahrain'], ['America/Barbados', 'Barbados'], ['Europe/Minsk', 'Minsk'], ['Europe/Brussels', 'Brussels'], ['America/Belize', 'Belize'], ['Africa/Porto-Novo', 'Porto-Novo'], ['Asia/Thimphu', 'Thimphu'], ['America/La_Paz', 'La Paz'], ['Europe/Sarajevo', 'Sarajevo'], ['Africa/Gaborone', 'Gaborone'], ['Asia/Brunei', 'Brunei'], ['Europe/Sofia', 'Sofia'], ['Africa/Ouagadougou', 'Ouagadougou'], ['Africa/Bujumbura', 'Bujumbura'], ['Atlantic/Cape_Verde', 'Cape Verde'], ['Asia/Phnom_Penh', 'Phnom Penh'], ['Africa/Douala', 'Douala'], ['America/Toronto', 'Toronto'], ['Africa/Bangui', 'Bangui'], ['Africa/Ndjamena', 'Ndjamena'], ['America/Santiago', 'Santiago'], ['Asia/Shanghai', 'Shanghai'], ['America/Bogota', 'Bogota'], ['Indian/Comoro', 'Comoro'], ['Africa/Brazzaville', 'Brazzaville'], ['America/Costa_Rica', 'Costa Rica'], ['Europe/Zagreb', 'Zagreb'], ['America/Havana', 'Havana'], ['Asia/Nicosia', 'Nicosia'], ['Europe/Prague', 'Prague'], ['Europe/Copenhagen', 'Copenhagen'], ['Africa/Djibouti', 'Djibouti'], ['America/Dominica', 'Dominica'], ['America/Santo_Domingo', 'Santo Domingo'], ['Africa/Kinshasa', 'Kinshasa'], ['America/Guayaquil', 'Guayaquil'], ['Africa/Cairo', 'Cairo'], ['America/El_Salvador', 'El Salvador'], ['Africa/Malabo', 'Malabo'], ['Africa/Asmara', 'Asmara'], ['Europe/Tallinn', 'Tallinn'], ['Africa/Mbabane', 'Mbabane'], ['Africa/Addis_Ababa', 'Addis Ababa'], ['Pacific/Fiji', 'Fiji'], ['Europe/Helsinki', 'Helsinki'], ['Africa/Libreville', 'Libreville'], ['Africa/Banjul', 'Banjul'], ['Asia/Tbilisi', 'Tbilisi'], ['Africa/Accra', 'Accra'], ['Europe/Athens', 'Athens'], ['America/Grenada', 'Grenada'], ['America/Guatemala', 'Guatemala'], ['Africa/Conakry', 'Conakry'], ['Africa/Bissau', 'Bissau'], ['America/Guyana', 'Guyana'], ['America/Port-au-Prince', 'Port-au-Prince'], ['America/Tegucigalpa', 'Tegucigalpa'], ['Europe/Budapest', 'Budapest'], ['Atlantic/Reykjavik', 'Reykjavik'], ['Asia/Tehran', 'Tehran'], ['Asia/Baghdad', 'Baghdad'], ['Europe/Dublin', 'Dublin'], ['Asia/Jerusalem', 'Jerusalem'], ['Europe/Rome', 'Rome'], ['Africa/Abidjan', 'Abidjan'], ['America/Jamaica', 'Jamaica'], ['Asia/Tokyo', 'Tokyo'], ['Asia/Amman', 'Amman'], ['Asia/Almaty', 'Almaty'], ['Africa/Nairobi', 'Nairobi'], ['Pacific/Tarawa', 'Tarawa'], ['Asia/Kuwait', 'Kuwait'], ['Asia/Bishkek', 'Bishkek'], ['Asia/Vientiane', 'Vientiane'], ['Europe/Riga', 'Riga'], ['Asia/Beirut', 'Beirut'], ['Africa/Maseru', 'Maseru'], ['Africa/Monrovia', 'Monrovia'], ['Africa/Tripoli', 'Tripoli'], ['Europe/Vaduz', 'Vaduz'], ['Europe/Vilnius', 'Vilnius'], ['Europe/Luxembourg', 'Luxembourg'], ['Indian/Antananarivo', 'Antananarivo'], ['Africa/Blantyre', 'Blantyre'], ['Asia/Kuala_Lumpur', 'Kuala Lumpur'], ['Indian/Maldives', 'Maldives'], ['Africa/Bamako', 'Bamako'], ['Europe/Malta', 'Malta'], ['Pacific/Majuro', 'Majuro'], ['Africa/Nouakchott', 'Nouakchott'], ['Indian/Mauritius', 'Mauritius'], ['America/Mexico_City', 'Mexico City'], ['Pacific/Pohnpei', 'Pohnpei'], ['Europe/Chisinau', 'Chisinau'], ['Europe/Monaco', 'Monaco'], ['Asia/Ulaanbaatar', 'Ulaanbaatar'], ['Europe/Podgorica', 'Podgorica'], ['Africa/Casablanca', 'Casablanca'], ['Africa/Maputo', 'Maputo'], ['Asia/Yangon', 'Yangon'], ['Africa/Windhoek', 'Windhoek'], ['Pacific/Nauru', 'Nauru'], ['Asia/Kathmandu', 'Kathmandu'], ['Europe/Amsterdam', 'Amsterdam'], ['Pacific/Auckland', 'Auckland'], ['America/Managua', 'Managua'], ['Africa/Niamey', 'Niamey'], ['Africa/Lagos', 'Lagos'], ['Asia/Pyongyang', 'Pyongyang'], ['Europe/Skopje', 'Skopje'], ['Europe/Oslo', 'Oslo'], ['Asia/Muscat', 'Muscat'], ['Asia/Karachi', 'Karachi'], ['Pacific/Palau', 'Palau'], ['Asia/Hebron', 'Hebron'], ['America/Panama', 'Panama'], ['Pacific/Port_Moresby', 'Port Moresby'], ['America/Asuncion', 'Asuncion'], ['America/Lima', 'Lima'], ['Asia/Manila', 'Manila'], ['Europe/Warsaw', 'Warsaw'], ['Europe/Lisbon', 'Lisbon'], ['Asia/Qatar', 'Qatar'], ['Europe/Bucharest', 'Bucharest'], ['Europe/Moscow', 'Moscow'], ['Africa/Kigali', 'Kigali'], ['America/St_Kitts', 'St Kitts'], ['America/St_Lucia', 'St Lucia'], ['America/St_Vincent', 'St Vincent'], ['Pacific/Apia', 'Apia'], ['Europe/San_Marino', 'San Marino'], ['Africa/Sao_Tome', 'Sao Tome'], ['Asia/Riyadh', 'Riyadh'], ['Africa/Dakar', 'Dakar'], ['Europe/Belgrade', 'Belgrade'], ['Indian/Mahe', 'Mahe'], ['Africa/Freetown', 'Freetown'], ['Asia/Singapore', 'Singapore'], ['Europe/Bratislava', 'Bratislava'], ['Europe/Ljubljana', 'Ljubljana'], ['Pacific/Guadalcanal', 'Guadalcanal'], ['Africa/Mogadishu', 'Mogadishu'], ['Africa/Johannesburg', 'Johannesburg'], ['Asia/Seoul', 'Seoul'], ['Africa/Juba', 'Juba'], ['Asia/Colombo', 'Colombo'], ['Africa/Khartoum', 'Khartoum'], ['America/Paramaribo', 'Paramaribo'], ['Europe/Stockholm', 'Stockholm'], ['Europe/Zurich', 'Zurich'], ['Asia/Damascus', 'Damascus'], ['Asia/Taipei', 'Taipei'], ['Asia/Dushanbe', 'Dushanbe'], ['Africa/Dar_es_Salaam', 'Dar es Salaam'], ['Asia/Bangkok', 'Bangkok'], ['Asia/Dili', 'Dili'], ['Africa/Lome', 'Lome'], ['Pacific/Tongatapu', 'Tongatapu'], ['America/Port_of_Spain', 'Port of Spain'], ['Africa/Tunis', 'Tunis'], ['Europe/Istanbul', 'Istanbul'], ['Asia/Ashgabat', 'Ashgabat'], ['Pacific/Funafuti', 'Funafuti'], ['Africa/Kampala', 'Kampala'], ['Europe/Kyiv', 'Kyiv'], ['Asia/Dubai', 'Dubai'], ['Europe/London', 'London'], ['America/Montevideo', 'Montevideo'], ['Asia/Tashkent', 'Tashkent'], ['Pacific/Efate', 'Efate'], ['Europe/Vatican', 'Vatican'], ['America/Caracas', 'Caracas'], ['Asia/Ho_Chi_Minh', 'Ho Chi Minh'], ['Asia/Aden', 'Aden'], ['Africa/Lusaka', 'Lusaka'], ['Africa/Harare', 'Harare']];
 function tzName(tz){
   for(var i = 0; i < TZ_LIST.length; i++){ if(TZ_LIST[i][0] === tz){ return TZ_LIST[i][1]; } }
   return tz;
@@ -4553,6 +4779,7 @@ function debtRender(){
 /* ---- Country / language boot ---- */
 addMoneyCurrencySelectors();
 initCountryPicker();
+buildConverterOptions();
 (function(){
   var code = detectCountry();
   setCountry(code, false);
