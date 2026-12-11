@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Approve Premium Payment — ToolNest</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:#f4f5fb;color:#1f2430;min-height:100vh}
@@ -32,6 +33,7 @@
   .btn-danger{background:linear-gradient(135deg,#ff7a7a,#e5484d 55%,#c81e1e);color:#fff;box-shadow:0 4px 14px rgba(229,72,77,.4)}
   .btn.suggested{outline:3px solid #3b2fb8;outline-offset:2px}
   .note{font-size:13px;color:#777;margin-top:14px;line-height:1.5;text-align:center}
+  .email-note{font-size:13px;color:#b3261e;margin-top:10px;line-height:1.5;text-align:center}
   .hidden{display:none}
 </style>
 </head>
@@ -45,12 +47,14 @@
   <div id="details" class="hidden">
     <div class="row"><b>TrxID / Tx hash</b><span id="d-trx"></span></div>
     <div class="row"><b>Buyer</b><span id="d-buyer"></span></div>
+    <div class="row"><b>Buyer email</b><span id="d-buyer-email"></span></div>
     <div class="row"><b>Payment method</b><span id="d-method"></span></div>
     <div class="row"><b>Status</b><span id="d-status"></span></div>
     <div class="row"><b>Submitted</b><span id="d-time"></span></div>
     <div class="row" id="d-valid-row" style="display:none"><b>Valid until</b><span id="d-valid"></span></div>
   </div>
   <div id="msg"></div>
+  <p id="email-note" class="email-note hidden"></p>
   <div id="pin-box" class="pin-wrap hidden">
     <label for="pin">Approval PIN</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
@@ -60,6 +64,19 @@
   <p class="note">Approve only after you have verified the payment — check the TrxID in your bKash app, or the transaction hash on the BNB Smart Chain (BEP20) network.</p>
 </div>
 <script>
+/* ---- EmailJS buyer notifications (FILL IN AFTER EmailJS SETUP) ----
+   The parent fills in the real service/template/public-key values here
+   after creating the EmailJS service + template (template variables:
+   to_email, buyer_name, trx, method, amount, status_line,
+   valid_until_line). Until the real values are filled in, the
+   emailjs.send call fails and the page shows a note — the decision
+   itself is never blocked or rolled back. */
+var EMAILJS_SERVICE_ID = 'service_s5ndxwi';
+var EMAILJS_TEMPLATE_ID = 'template_i2z4b6r';
+var EMAILJS_PUBLIC_KEY = 'jaoViX9kn6yLueS99';
+if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY) {
+  try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e){}
+}
 /* ToolNest premium approval page. Reached only from the link in the payment
    email. No login, no storage — the 6-digit approval PIN is checked by the
    approve_premium function in Supabase (the PIN is never in this page). */
@@ -80,6 +97,40 @@ function fmtDate(iso){
 function methodText(note){
   return note === 'crypto' ? 'Crypto — 0.25 USDT (BEP20)' : 'bKash — 30 BDT';
 }
+function fmtDhakaDate(iso){
+  try { return new Date(iso).toLocaleDateString('en-GB', {timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric'}); } catch(e){ return iso; }
+}
+function showEmailNote(){
+  var n = $('email-note');
+  if(n){
+    n.textContent = 'Decision saved, but the buyer email could not be sent — please email them manually.';
+    n.classList.remove('hidden');
+  }
+}
+/* Tell the buyer the outcome by email (EmailJS). Never blocks or rolls
+   back the decision: skipped silently when there is no buyer email, and
+   a failed send only shows a small note under the success message. */
+function notifyBuyer(kind, validUntilText){
+  var buyerEmail = (row && row.buyer_email && String(row.buyer_email).trim()) ? String(row.buyer_email).trim() : '';
+  if(!buyerEmail){ return; }
+  if(typeof emailjs === 'undefined'){ showEmailNote(); return; }
+  var isReject = kind === 'reject';
+  var params = {
+    to_email: buyerEmail,
+    buyer_name: (row.buyer_name && String(row.buyer_name).trim()) ? row.buyer_name : 'Customer',
+    trx: trx,
+    method: row.note === 'crypto' ? 'Crypto' : 'bKash',
+    amount: row.note === 'crypto' ? '0.25 USDT (BEP20)' : '30 BDT',
+    status_line: isReject ? 'Your payment has been rejected by the owner.' : 'Your payment is approved — your premium is unlocked!',
+    valid_until_line: isReject ? '' : 'Your premium is valid until ' + validUntilText + '.'
+  };
+  try {
+    var p = emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
+    if(p && typeof p.then === 'function'){
+      p.then(function(){}, function(){ showEmailNote(); });
+    }
+  } catch(e){ showEmailNote(); }
+}
 
 function loadPayment(){
   var q = new URLSearchParams(window.location.search);
@@ -89,7 +140,7 @@ function loadPayment(){
     showMsg('No payment reference in this link.', 'err');
     return;
   }
-  fetch(INV_SB_URL + '/rest/v1/premium_requests?trxid=eq.' + encodeURIComponent(trx) + '&select=trxid,status,note,buyer_name,created_at,valid_until', {
+  fetch(INV_SB_URL + '/rest/v1/premium_requests?trxid=eq.' + encodeURIComponent(trx) + '&select=trxid,status,note,buyer_name,buyer_email,created_at,valid_until', {
     headers: {'apikey': INV_SB_KEY, 'Authorization': 'Bearer ' + INV_SB_KEY}
   }).then(function(res){
     if(!res.ok){ throw new Error('http ' + res.status); }
@@ -104,6 +155,7 @@ function loadPayment(){
     $('details').classList.remove('hidden');
     $('d-trx').textContent = row.trxid;
     $('d-buyer').textContent = (row.buyer_name && String(row.buyer_name).trim()) ? row.buyer_name : 'Not provided';
+    $('d-buyer-email').textContent = (row.buyer_email && String(row.buyer_email).trim()) ? row.buyer_email : 'Not provided';
     $('d-method').textContent = methodText(row.note);
     $('d-status').innerHTML = '<span class="badge ' + row.status + '">' + row.status + '</span>';
     $('d-time').textContent = fmtDate(row.created_at);
@@ -155,11 +207,13 @@ function decide(kind){
       if(isReject){
         $('d-status').innerHTML = '<span class="badge rejected">rejected</span>';
         showMsg('Payment rejected.', 'ok');
+        notifyBuyer('reject', '');
       } else {
         $('d-status').innerHTML = '<span class="badge approved">approved</span>';
         $('d-valid-row').style.display = '';
         $('d-valid').textContent = fmtDate(r.data.valid_until);
         showMsg('Premium activated — valid until ' + fmtDate(r.data.valid_until) + '.', 'ok');
+        notifyBuyer('approve', fmtDhakaDate(r.data.valid_until));
       }
       return;
     }
