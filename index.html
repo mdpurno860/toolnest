@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{
   --accent:#db2777; --accent-dark:#be185d; --accent-light:#fce7f3;
@@ -34,6 +35,11 @@ a:hover{text-decoration:underline}
 header.site{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;box-shadow:0 4px 20px rgba(236,72,153,.08)}
 .btn-header{background:var(--grad-btn);color:#fff;border:none;padding:10px 18px;font-size:14px;font-weight:700;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(249,115,22,.35)}
 .btn-header:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(236,72,153,.4)}
+.btn-auth{background:#fff;border:1px solid var(--border);color:var(--text);padding:9px 16px;font-size:14px;font-weight:700;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.auth-panel{max-width:420px;margin:16px auto 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 10px 30px rgba(30,27,75,.08)}
+.auth-panel h3{margin:0 0 6px}
+.auth-panel label{display:block;margin-top:12px;font-weight:700}
+.auth-panel input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit}
 .header-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
 .country-picker{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .country-picker label{font-size:13px;font-weight:600;white-space:nowrap}
@@ -302,9 +308,38 @@ a.share-btn:hover{text-decoration:none}
       <label for="country-select" id="country-label">Select Your Country</label>
       <select id="country-select" aria-label="Select Your Country"></select>
     </div>
+    <button type="button" class="btn-auth" id="auth-btn" onclick="invAuthToggle()">Log in</button>
     <button type="button" class="btn-header" id="header-explore">Explore Tools &rarr;</button>
   </div>
 </header>
+
+<div class="container"><section class="auth-panel" id="auth-panel" hidden>
+  <h3>Log in or sign up</h3>
+  <p class="muted">An account keeps your Premium on any device. Free tools never need an account.</p>
+  <div id="auth-form">
+    <label for="auth-email">Email</label>
+    <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email">
+    <label for="auth-password">Password</label>
+    <input type="password" id="auth-password" placeholder="At least 6 characters" autocomplete="current-password">
+    <div class="rps-buttons">
+      <button class="btn" onclick="invAuthSubmit('login')">Log in</button>
+      <button class="btn btn-secondary" onclick="invAuthSubmit('signup')">Sign up</button>
+    </div>
+    <p><a href="#" onclick="invAuthForgot();return false;">Forgot password?</a></p>
+  </div>
+  <div id="auth-logged" hidden>
+    <p>Logged in as <strong id="auth-logged-email"></strong></p>
+    <p class="muted" id="auth-premium-line"></p>
+    <div class="rps-buttons"><button class="btn btn-secondary" onclick="invAuthLogout()">Log out</button></div>
+  </div>
+  <div id="auth-newpass" hidden>
+    <p>Set a new password for your account.</p>
+    <label for="auth-password2">New password</label>
+    <input type="password" id="auth-password2" placeholder="At least 6 characters" autocomplete="new-password">
+    <div class="rps-buttons"><button class="btn" onclick="invAuthSetNewPassword()">Save new password</button></div>
+  </div>
+  <p class="muted" id="auth-msg"></p>
+</section></div>
 
 <main class="container">
 <div id="home-view">
@@ -4209,6 +4244,7 @@ function invInit(){
   }
   var wrap = $('inv-items');
   if(wrap && wrap.children.length === 0){ invAddRow(); invAddRow(); }
+  var be = $('inv-buyer-email'); if(be && invUser && !be.value){ be.value = invUser.email; }
   if(!invCurrBound){
     var sel = $('curr-invoice');
     if(sel){
@@ -4388,6 +4424,10 @@ function invSetPremium(trx, validUntil){
     until.textContent = txt;
   }
   invPremiumStatus('Premium is active for TrxID ' + trx + '.');
+  var pl = $('auth-premium-line');
+  if(pl && invUser && validUntil){
+    try{ pl.textContent = 'Premium active — valid until ' + new Date(validUntil).toLocaleDateString(loc()) + '.'; }catch(e){}
+  }
   invPollStop();
 }
 function invPremiumCta(){
@@ -4395,6 +4435,12 @@ function invPremiumCta(){
   if(i){ i.scrollIntoView({behavior:'smooth', block:'center'}); i.focus(); }
 }
 function invSubmitTrx(){
+  if(!invUser){
+    invPremiumStatus('Please log in or sign up first — Premium stays with your account.');
+    var ap = $('auth-panel'); if(ap){ ap.hidden = false; }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    return;
+  }
   var input = $('inv-trxid');
   var trx = input ? input.value.trim().toUpperCase() : '';
   var method = invPayMethod();
@@ -4428,10 +4474,25 @@ function invSubmitTrx(){
   }
   invShowWait(true);
   invPremiumStatus('Sending your TrxID... please wait.');
-  fetch(INV_SB_URL + '/rest/v1/premium_requests', {
-    method: 'POST', headers: invSbHeaders(), body: JSON.stringify({trxid: trx, status: 'pending', note: method, buyer_name: buyerName, buyer_email: buyerEmail})
-  }).then(function(res){
+  var payBody = {trxid: trx, status: 'pending', note: method, buyer_name: buyerName, buyer_email: buyerEmail};
+  if(invUser){ payBody.user_id = invUser.id; }
+  function invPostPay(body){
+    return fetch(INV_SB_URL + '/rest/v1/premium_requests', {
+      method: 'POST', headers: invSbHeaders(), body: JSON.stringify(body)
+    });
+  }
+  invPostPay(payBody).then(function(res){
     if(res.status === 409){ return {already: true}; }
+    if(!res.ok && payBody.user_id){
+      /* The user_id column may not exist yet — retry without it so the
+         payment is never lost because of a schema lag. */
+      var legacy = {trxid: trx, status: 'pending', note: method, buyer_name: buyerName, buyer_email: buyerEmail};
+      return invPostPay(legacy).then(function(r2){
+        if(r2.status === 409){ return {already: true}; }
+        if(!r2.ok){ throw new Error('supabase ' + r2.status); }
+        return r2.json();
+      });
+    }
     if(!res.ok){ throw new Error('supabase ' + res.status); }
     return res.json();
   }).then(function(){
@@ -4535,6 +4596,116 @@ function invPollStart(trx){
 }
 function invPollStop(){
   if(invPollTimer){ clearInterval(invPollTimer); invPollTimer = null; }
+}
+
+/* ---- Login / Sign up (email + password, Supabase Auth) ----
+   Optional: free tools never need an account. Only buying Premium needs
+   one, so the premium stays with the account and works on any device. */
+var invSupa = null;
+var invUser = null; /* {id, email} when logged in */
+function invAuthClient(){
+  if(invSupa){ return invSupa; }
+  if(!window.supabase || !window.supabase.createClient){ return null; }
+  try{ invSupa = window.supabase.createClient(INV_SB_URL, INV_SB_KEY); }catch(e){ invSupa = null; }
+  return invSupa;
+}
+function invAuthInit(){
+  var c = invAuthClient();
+  if(!c){ invAuthBtn(); return; }
+  c.auth.getSession().then(function(r){ invAuthSetUser(r && r.data && r.data.session ? r.data.session.user : null); });
+  c.auth.onAuthStateChange(function(ev, session){
+    if(ev === 'PASSWORD_RECOVERY'){
+      var n = $('auth-newpass'); if(n){ n.hidden = false; }
+      var p = $('auth-panel'); if(p){ p.hidden = false; }
+    }
+    invAuthSetUser(session ? session.user : null);
+  });
+}
+function invAuthSetUser(user){
+  invUser = user ? {id: user.id, email: user.email} : null;
+  invAuthBtn();
+  var f = $('auth-form'), l = $('auth-logged');
+  if(f){ f.hidden = !!invUser; }
+  if(l){ l.hidden = !invUser; }
+  var le = $('auth-logged-email'); if(le){ le.textContent = invUser ? invUser.email : ''; }
+  var pl = $('auth-premium-line');
+  if(pl){ pl.textContent = (invUser && invPremium && invPremium.validUntil) ? 'Premium active — valid until ' + new Date(invPremium.validUntil).toLocaleDateString(loc()) + '.' : ''; }
+  if(invUser){
+    var be = $('inv-buyer-email'); if(be && !be.value){ be.value = invUser.email; }
+    invAuthCheckAccountPremium();
+  }
+}
+function invAuthBtn(){
+  var b = $('auth-btn');
+  if(!b){ return; }
+  b.textContent = invUser ? invUser.email : 'Log in';
+}
+function invAuthToggle(){
+  var p = $('auth-panel');
+  if(!p){ return; }
+  p.hidden = !p.hidden;
+  if(!p.hidden && !invUser){ var e = $('auth-email'); if(e){ e.focus(); } }
+}
+function invAuthLogout(){
+  var c = invAuthClient();
+  if(c){ c.auth.signOut(); }
+  invAuthSetUser(null);
+  var p = $('auth-panel'); if(p){ p.hidden = true; }
+}
+function invAuthMsg(msg){ var el = $('auth-msg'); if(el){ el.textContent = msg || ''; } }
+function invAuthSubmit(mode){
+  var c = invAuthClient();
+  var em = $('auth-email'), pw = $('auth-password');
+  var email = em ? em.value.trim() : '', pass = pw ? pw.value : '';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ invAuthMsg('Please enter a valid email address.'); return; }
+  if(!pass || pass.length < 6){ invAuthMsg('Password must be at least 6 characters.'); return; }
+  if(!c){ invAuthMsg('Login is unavailable right now. Please try again later.'); return; }
+  invAuthMsg(mode === 'signup' ? 'Creating your account...' : 'Logging in...');
+  var p = (mode === 'signup') ? c.auth.signUp({email: email, password: pass}) : c.auth.signInWithPassword({email: email, password: pass});
+  p.then(function(r){
+    if(r.error){ invAuthMsg(r.error.message || 'Could not log in. Please try again.'); return; }
+    if(r.data && r.data.session && r.data.session.user){
+      invAuthSetUser(r.data.session.user);
+      var panel = $('auth-panel'); if(panel){ panel.hidden = true; }
+      invAuthMsg('');
+    } else if(r.data && r.data.user){
+      invAuthMsg('Account created. Please check your email to confirm it, then log in.');
+    } else {
+      invAuthMsg('Could not log in. Please try again.');
+    }
+  }).catch(function(){ invAuthMsg('Could not log in. Please try again.'); });
+}
+function invAuthForgot(){
+  var c = invAuthClient();
+  var em = $('auth-email');
+  var email = em ? em.value.trim() : '';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ invAuthMsg('Enter your email above first, then tap Forgot password.'); return; }
+  if(!c){ invAuthMsg('Login is unavailable right now. Please try again later.'); return; }
+  c.auth.resetPasswordForEmail(email, {redirectTo: 'https://toolnest.cc.cd/'}).then(function(r){
+    if(r.error){ invAuthMsg(r.error.message || 'Could not send the reset email.'); return; }
+    invAuthMsg('Password reset email sent. Open the link in the email, then set a new password here.');
+  }).catch(function(){ invAuthMsg('Could not send the reset email.'); });
+}
+function invAuthSetNewPassword(){
+  var c = invAuthClient();
+  var pw = $('auth-password2');
+  var pass = pw ? pw.value : '';
+  if(!pass || pass.length < 6){ invAuthMsg('Password must be at least 6 characters.'); return; }
+  if(!c){ invAuthMsg('Login is unavailable right now. Please try again later.'); return; }
+  c.auth.updateUser({password: pass}).then(function(r){
+    if(r.error){ invAuthMsg(r.error.message || 'Could not save the new password.'); return; }
+    var n = $('auth-newpass'); if(n){ n.hidden = true; }
+    invAuthMsg('Password updated. You are logged in.');
+  }).catch(function(){ invAuthMsg('Could not save the new password.'); });
+}
+function invAuthCheckAccountPremium(){
+  if(!invUser || invPremium){ return; }
+  var now = new Date().toISOString();
+  fetch(INV_SB_URL + '/rest/v1/premium_requests?user_id=eq.' + encodeURIComponent(invUser.id) + '&status=eq.approved&valid_until=gt.' + encodeURIComponent(now) + '&select=trxid,valid_until&order=valid_until.desc&limit=1', {headers: invSbHeaders()})
+    .then(function(res){ if(!res.ok){ throw new Error('sb'); } return res.json(); })
+    .then(function(rows){
+      if(rows && rows.length){ invSetPremium(rows[0].trxid, rows[0].valid_until); }
+    }).catch(function(){});
 }
 
 /* ---- Premium: PDF / save / load / logo ---- */
@@ -4893,6 +5064,7 @@ function debtRender(){
 addMoneyCurrencySelectors();
 initCountryPicker();
 buildConverterOptions();
+invAuthInit();
 (function(){
   var code = detectCountry();
   setCountry(code, false);
