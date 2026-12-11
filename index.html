@@ -37,9 +37,13 @@ header.site{background:#fff;border-bottom:1px solid var(--border);position:stick
 .money-currency select{max-width:240px}
 .premium-badge{position:relative;overflow:hidden;display:inline-block;background:linear-gradient(135deg,#92400e,#d97706 28%,#fbbf24 50%,#d97706 72%,#92400e);color:#fff;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:4px 11px;border-radius:999px;margin-bottom:8px;border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 8px rgba(217,119,6,.45),inset 0 1px 0 rgba(255,255,255,.5);text-shadow:0 1px 1px rgba(0,0,0,.3)}
 .premium-badge::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:25%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:premiumShine 4.5s ease-in-out infinite;pointer-events:none}
-.premium-box{margin-top:26px;border:1px solid #f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7);border-radius:14px;padding:20px;box-shadow:0 4px 16px rgba(245,158,11,.12)}
-.premium-box h3{margin-top:0}
+.premium-box{margin-top:26px;border:1px solid #f59e0b;background:linear-gradient(180deg,#fffbeb,#fef3c7);border-radius:14px;padding:24px;box-shadow:0 4px 16px rgba(245,158,11,.12)}
+.premium-box h3{margin-top:0;font-size:20px}
 .premium-box ol{margin:8px 0 8px 20px}
+.inv-benefits-lead{font-size:16px;font-weight:700;color:#92400e;margin:12px 0 2px}
+.inv-benefits{list-style:none;margin:4px 0 18px;padding:0}
+.inv-benefits li{display:flex;align-items:flex-start;gap:10px;font-size:16px;line-height:1.5;color:#78350f;padding:7px 0}
+.inv-benefits li::before{content:"✓";flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(217,119,6,.45)}
 .btn-premium{position:relative;overflow:hidden;display:block;width:100%;padding:15px 18px;border-radius:14px;border:1px solid #b45309;background:linear-gradient(180deg,#fde68a 0%,#fbbf24 28%,#f59e0b 55%,#d97706 82%,#b45309 100%);color:#fff;font-size:17px;font-weight:800;letter-spacing:.4px;line-height:1.35;text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 18px rgba(245,158,11,.4),0 0 0 1px rgba(217,119,6,.25);animation:premiumGlow 2.8s ease-in-out infinite;transition:transform .15s,filter .15s}
 .btn-premium:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .btn-premium:active{transform:translateY(0)}
@@ -53,9 +57,12 @@ header.site{background:#fff;border-bottom:1px solid var(--border);position:stick
 .inv-wait-spin{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:3px solid #fde68a;border-top-color:#d97706;animation:invSpin 1s linear infinite}
 @keyframes invSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.inv-wait-spin{animation:none}}
-.inv-crypto{margin-top:12px;padding:12px 14px;border:1px solid #f59e0b;border-radius:12px;background:linear-gradient(180deg,#fffbeb,#fef3c7)}
-.inv-crypto-addr{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
-.inv-crypto-addr code{flex:1;min-width:0;word-break:break-all;background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:8px 10px;font-size:13px;color:#92400e}
+.inv-crypto{margin-top:12px;padding:16px;border:1px solid #f59e0b;border-radius:12px;background:linear-gradient(180deg,#fffbeb,#fef3c7);box-shadow:0 2px 10px rgba(245,158,11,.15)}
+#inv-crypto-amount{font-size:16px;font-weight:700;color:#92400e;line-height:1.45}
+.inv-crypto-addr{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.inv-crypto-addr code{flex:1;min-width:0;word-break:break-all;background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:12px;font-size:15px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#92400e}
+#inv-crypto-copy{font-weight:800;padding:11px 18px;font-size:15px;border-color:#d97706;color:#92400e;background:#fff}
+@media (max-width:520px){.inv-crypto-addr{flex-direction:column;align-items:stretch}#inv-crypto-copy{width:100%}}
 .inv-row{display:flex;gap:8px;margin-top:8px}
 .inv-row input[type=text]{flex:3}
 .inv-row input[type=number]{flex:1;min-width:70px}
@@ -1226,7 +1233,14 @@ a.share-btn:hover{text-decoration:none}
     <div class="result" id="inv-result" hidden></div>
     <div class="premium-box">
       <h3>Premium — 30 BDT / month</h3>
-      <p class="muted">Premium unlocks: PDF download, your logo on the invoice, save &amp; reload invoices — unlimited invoices for 1 month.</p>
+      <p class="inv-benefits-lead">Premium unlocks:</p>
+      <ul class="inv-benefits">
+        <li>PDF download</li>
+        <li>Your logo on the invoice</li>
+        <li>Save &amp; reload invoices</li>
+        <li>Unlimited invoices</li>
+        <li>Valid for 1 month</li>
+      </ul>
       <button class="btn-premium" onclick="invPremiumCta()">Get Premium — PDF, Logo &amp; Unlimited • 30 BDT / month</button>
       <div id="inv-premium-locked">
         <ol class="muted" id="inv-steps-bkash">
