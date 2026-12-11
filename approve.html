@@ -29,6 +29,8 @@
   .pin-wrap input:focus{border-color:#7b2fbe}
   .btn{display:block;width:100%;margin-top:16px;padding:15px;font-size:17px;font-weight:800;color:#3a2a00;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(135deg,#ffe066,#f5b301 45%,#ff8f00);box-shadow:0 4px 14px rgba(245,179,1,.45)}
   .btn:disabled{opacity:.55;cursor:default}
+  .btn-danger{background:linear-gradient(135deg,#ff7a7a,#e5484d 55%,#c81e1e);color:#fff;box-shadow:0 4px 14px rgba(229,72,77,.4)}
+  .btn.suggested{outline:3px solid #3b2fb8;outline-offset:2px}
   .note{font-size:13px;color:#777;margin-top:14px;line-height:1.5;text-align:center}
   .hidden{display:none}
 </style>
@@ -42,6 +44,7 @@
   <div id="loading" class="msg info">Loading payment details…</div>
   <div id="details" class="hidden">
     <div class="row"><b>TrxID / Tx hash</b><span id="d-trx"></span></div>
+    <div class="row"><b>Buyer</b><span id="d-buyer"></span></div>
     <div class="row"><b>Payment method</b><span id="d-method"></span></div>
     <div class="row"><b>Status</b><span id="d-status"></span></div>
     <div class="row"><b>Submitted</b><span id="d-time"></span></div>
@@ -52,6 +55,7 @@
     <label for="pin">Approval PIN</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
     <button id="approve-btn" class="btn">Approve Premium — 30 days</button>
+    <button id="reject-btn" class="btn btn-danger">Reject payment</button>
   </div>
   <p class="note">Approve only after you have verified the payment — check the TrxID in your bKash app, or the transaction hash on the BNB Smart Chain (BEP20) network.</p>
 </div>
@@ -85,7 +89,7 @@ function loadPayment(){
     showMsg('No payment reference in this link.', 'err');
     return;
   }
-  fetch(INV_SB_URL + '/rest/v1/premium_requests?trxid=eq.' + encodeURIComponent(trx) + '&select=trxid,status,note,created_at,valid_until', {
+  fetch(INV_SB_URL + '/rest/v1/premium_requests?trxid=eq.' + encodeURIComponent(trx) + '&select=trxid,status,note,buyer_name,created_at,valid_until', {
     headers: {'apikey': INV_SB_KEY, 'Authorization': 'Bearer ' + INV_SB_KEY}
   }).then(function(res){
     if(!res.ok){ throw new Error('http ' + res.status); }
@@ -99,6 +103,7 @@ function loadPayment(){
     row = rows[0];
     $('details').classList.remove('hidden');
     $('d-trx').textContent = row.trxid;
+    $('d-buyer').textContent = (row.buyer_name && String(row.buyer_name).trim()) ? row.buyer_name : 'Not provided';
     $('d-method').textContent = methodText(row.note);
     $('d-status').innerHTML = '<span class="badge ' + row.status + '">' + row.status + '</span>';
     $('d-time').textContent = fmtDate(row.created_at);
@@ -113,6 +118,11 @@ function loadPayment(){
     } else {
       showMsg('Check the payment first, then enter your approval PIN below.', 'info');
       $('pin-box').classList.remove('hidden');
+      /* The email link carries ?action=approve or ?action=reject — highlight
+         and focus the matching button (approve is the default). */
+      var action = (q.get('action') || 'approve').toLowerCase();
+      var focusBtn = action === 'reject' ? $('reject-btn') : $('approve-btn');
+      if(focusBtn){ focusBtn.classList.add('suggested'); if(focusBtn.focus){ focusBtn.focus(); } }
     }
   }).catch(function(){
     $('loading').style.display = 'none';
@@ -120,28 +130,37 @@ function loadPayment(){
   });
 }
 
-function approve(){
+/* Approve or reject the pending payment. kind is 'approve' or 'reject'.
+   Both call a SECURITY DEFINER function in Supabase with the TrxID + PIN. */
+function decide(kind){
   var pin = $('pin').value.trim();
   if(!pin){
     showMsg('Enter your approval PIN first.', 'err');
     return;
   }
-  var btn = $('approve-btn');
-  btn.disabled = true;
-  btn.textContent = 'Approving…';
-  fetch(INV_SB_URL + '/rest/v1/rpc/approve_premium', {
+  var isReject = kind === 'reject';
+  var btn = isReject ? $('reject-btn') : $('approve-btn');
+  var other = isReject ? $('approve-btn') : $('reject-btn');
+  btn.disabled = true; if(other){ other.disabled = true; }
+  btn.textContent = isReject ? 'Rejecting…' : 'Approving…';
+  fetch(INV_SB_URL + '/rest/v1/rpc/' + (isReject ? 'reject_premium' : 'approve_premium'), {
     method: 'POST',
     headers: {'apikey': INV_SB_KEY, 'Authorization': 'Bearer ' + INV_SB_KEY, 'Content-Type': 'application/json'},
     body: JSON.stringify({p_trxid: trx, p_secret: pin})
   }).then(function(res){
     return res.json().then(function(data){ return {ok: res.ok, data: data}; });
   }).then(function(r){
-    if(r.ok && r.data && r.data.valid_until){
+    if(r.ok && r.data && r.data.trxid){
       $('pin-box').classList.add('hidden');
-      $('d-status').innerHTML = '<span class="badge approved">approved</span>';
-      $('d-valid-row').style.display = '';
-      $('d-valid').textContent = fmtDate(r.data.valid_until);
-      showMsg('Premium activated — valid until ' + fmtDate(r.data.valid_until) + '.', 'ok');
+      if(isReject){
+        $('d-status').innerHTML = '<span class="badge rejected">rejected</span>';
+        showMsg('Payment rejected.', 'ok');
+      } else {
+        $('d-status').innerHTML = '<span class="badge approved">approved</span>';
+        $('d-valid-row').style.display = '';
+        $('d-valid').textContent = fmtDate(r.data.valid_until);
+        showMsg('Premium activated — valid until ' + fmtDate(r.data.valid_until) + '.', 'ok');
+      }
       return;
     }
     var msg = (r.data && r.data.message) ? r.data.message : '';
@@ -152,16 +171,19 @@ function approve(){
     } else {
       showMsg('Could not reach the server, try again.', 'err');
     }
-    btn.disabled = false;
-    btn.textContent = 'Approve Premium — 30 days';
+    btn.disabled = false; if(other){ other.disabled = false; }
+    btn.textContent = isReject ? 'Reject payment' : 'Approve Premium — 30 days';
   }).catch(function(){
     showMsg('Could not reach the server, try again.', 'err');
-    btn.disabled = false;
-    btn.textContent = 'Approve Premium — 30 days';
+    btn.disabled = false; if(other){ other.disabled = false; }
+    btn.textContent = isReject ? 'Reject payment' : 'Approve Premium — 30 days';
   });
 }
+function approve(){ decide('approve'); }
+function rejectPayment(){ decide('reject'); }
 
 $('approve-btn').addEventListener('click', approve);
+$('reject-btn').addEventListener('click', rejectPayment);
 $('pin').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ approve(); } });
 loadPayment();
 </script>
