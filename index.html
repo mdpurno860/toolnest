@@ -4179,6 +4179,7 @@ var INV_BKASH = '01334738239';
 var INV_PRICE_BDT = 30;
 var invPremium = null;
 var invLogoData = null;
+var invLogoW = 0, invLogoH = 0; /* natural size of the uploaded logo (after PNG normalisation) */
 var invPollTimer = null;
 var invCurrBound = false;
 
@@ -4259,7 +4260,7 @@ function invReadAll(){
     number: $('inv-number').value.trim() || 'INV',
     date: $('inv-date').value || invToday(),
     items: items, subtotal: sub, vatPct: vatPct, vatAmt: vatAmt,
-    discount: disc, total: total, currency: toolCurr()
+    discount: disc, total: total, currency: toolCurr(), logo: invLogoData
   };
 }
 function invGenerate(){
@@ -4547,6 +4548,20 @@ function invBuildPDFDoc(d){
     doc.setFontSize(11);
     doc.text('Invoice no: ' + d.number, 14, y + 10);
     doc.text('Date: ' + d.date, 14, y + 17);
+    /* Logo (premium): draw top-right if one was uploaded. The logo is
+       normalised to PNG on upload because jsPDF only supports PNG/JPEG;
+       a bad image must never break the PDF, so this is guarded. */
+    if(d.logo){
+      try{
+        var fmt = /^data:image\/jpeg/i.test(d.logo) ? 'JPEG' : 'PNG';
+        var lw = 40, lh = 18;
+        if(invLogoW > 0 && invLogoH > 0){
+          var ls = Math.min(lw / invLogoW, lh / invLogoH);
+          lw = invLogoW * ls; lh = invLogoH * ls;
+        }
+        doc.addImage(d.logo, fmt, 196 - lw, 12, lw, lh);
+      }catch(e){}
+    }
     y += 30;
     doc.text('From: ' + (d.seller || '-'), 14, y);
     if(d.sellerInfo){ y += 7; doc.text(d.sellerInfo, 14, y); }
@@ -4698,7 +4713,7 @@ function invLoadFile(input){
       wrap.innerHTML = '';
       (d.items || []).forEach(function(it){ invAddRow(it.desc, it.qty, it.price); });
       if(wrap.children.length === 0){ invAddRow(); }
-      if(d.logo){ invLogoData = d.logo; }
+      if(d.logo){ invLogoData = d.logo; invLogoW = 0; invLogoH = 0; invNormalizeLogo(); }
       invGenerate();
       showResult('inv-result', '<strong>Invoice loaded.</strong> You can edit it and generate it again.');
     }catch(e){
@@ -4714,10 +4729,37 @@ function invLogoChange(input){
   var reader = new FileReader();
   reader.onload = function(){
     invLogoData = reader.result;
+    invLogoW = 0; invLogoH = 0;
+    invNormalizeLogo();
     var pv = $('inv-preview');
     if(pv && !pv.hidden){ invGenerate(); }
   };
   reader.readAsDataURL(file);
+}
+/* Convert the uploaded logo to a PNG data URL via canvas, so jsPDF can
+   always draw it (jsPDF 2.5.1 only supports PNG/JPEG — a WebP or GIF logo
+   would otherwise vanish from the downloaded PDF while still showing in
+   the on-screen preview). Falls back to the raw upload on any failure. */
+function invNormalizeLogo(){
+  if(!invLogoData){ return; }
+  var src = invLogoData;
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if(!w || !h){ return; }
+      var max = 600, s = Math.min(1, max / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+      var c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+      invLogoData = c.toDataURL('image/png');
+      invLogoW = cw; invLogoH = ch;
+      var pv = $('inv-preview');
+      if(pv && !pv.hidden){ invGenerate(); }
+    }catch(e){}
+  };
+  img.src = src;
 }
 
 /* ---- 62. Debt Tracker ---- */

@@ -121,7 +121,7 @@ function notifyBuyer(kind, validUntilText){
     trx: trx,
     method: row.note === 'crypto' ? 'Crypto' : 'bKash',
     amount: row.note === 'crypto' ? '0.25 USDT (BEP20)' : '30 BDT',
-    status_line: isReject ? 'Your payment has been rejected by the owner.' : 'Your payment is approved — your premium is unlocked!',
+    status_line: isReject ? 'Your payment has been rejected by the owner.' : 'Your payment is approved — your premium is unlocked.',
     valid_until_line: isReject ? '' : 'Your premium is valid until ' + validUntilText + '.'
   };
   try {
