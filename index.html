@@ -233,7 +233,7 @@ a.share-btn:hover{text-decoration:none}
 
 <header class="site">
   <div class="container header-inner">
-    <a class="logo" href="#" onclick="showHome();return false;"><img class="logo-mark" src="logo.png" alt="ToolNest logo">ToolNest</a>
+    <a class="logo" href="#" onclick="goBackToList();return false;"><img class="logo-mark" src="logo.png" alt="ToolNest logo">ToolNest</a>
     <nav class="main">
       <a href="about.html">About</a>
       <a href="privacy-policy.html">Privacy Policy</a>
@@ -335,7 +335,7 @@ a.share-btn:hover{text-decoration:none}
 </div>
 
 <div id="tool-view" hidden>
-  <button class="back-link" onclick="showHome()">&larr; Back to all tools</button>
+  <button class="back-link" onclick="goBackToList()">&larr; Back to all tools</button>
 
   <section class="tool-panel" id="tool-age" hidden>
     <h2>Age Calculator</h2>
@@ -1558,7 +1558,7 @@ function detectCountry(){
 function setLangParam(lang){
   try{
     var h = location.hash || '';
-    history.replaceState(null, '', location.pathname + (lang === 'en' ? '' : '?lang=' + lang) + h);
+    history.replaceState(history.state, '', location.pathname + (lang === 'en' ? '' : '?lang=' + lang) + h);
   }catch(e){}
 }
 function setCountry(code, fromUser){
@@ -1587,7 +1587,11 @@ function initCountryPicker(){
 
 
 /* ---- Navigation ---- */
-function openTool(id){
+/* Mobile back button: opening a tool pushes a history entry (#tool) so the
+   phone back button returns to the tool list instead of leaving the site.
+   Back/forward are handled by syncing the panel from the URL hash. */
+function openTool(id, push){
+  if(currentTool === id){ return; }
   currentTool = id;
   $('home-view').hidden = true;
   $('tool-view').hidden = false;
@@ -1601,7 +1605,11 @@ function openTool(id){
   if(id === 'timezone'){ tzInit(); }
   if(id === 'invoice'){ invInit(); }
   window.scrollTo(0, 0);
-  try{ history.replaceState(null, '', location.pathname + langQuery() + '#' + id); }catch(e){}
+  var url = location.pathname + langQuery() + '#' + id;
+  try{
+    if(push === false){ history.replaceState(history.state, '', url); }
+    else { history.pushState({tool: id, pushed: true}, '', url); }
+  }catch(e){}
 }
 function showHome(){
   currentTool = null;
@@ -1610,6 +1618,25 @@ function showHome(){
   window.scrollTo(0, 0);
   try{ history.replaceState(null, '', location.pathname + langQuery()); }catch(e){}
 }
+/* Back link / logo: go back in history when this panel was pushed (so the
+   phone back button stays consistent); otherwise just show the list. */
+function goBackToList(){
+  try{
+    if(history.state && history.state.pushed){ history.back(); return; }
+  }catch(e){}
+  showHome();
+}
+/* Keep the panel in sync with the URL: back/forward and #tool links. */
+function syncToolFromUrl(){
+  var h = location.hash.replace('#', '');
+  if(h && $('tool-' + h)){
+    if(currentTool !== h){ openTool(h, false); }
+  } else if(!h){
+    if(currentTool){ showHome(); }
+  }
+}
+window.addEventListener('hashchange', syncToolFromUrl);
+window.addEventListener('popstate', syncToolFromUrl);
 function filterTools(){
   var q = $('tool-search').value.trim().toLowerCase();
   document.querySelectorAll('.card').forEach(function(card){
@@ -1619,7 +1646,7 @@ function filterTools(){
 }
 (function(){
   var h = location.hash.replace('#', '');
-  if(h && $('tool-' + h)){ openTool(h); }
+  if(h && $('tool-' + h)){ openTool(h, false); }
 })();
 
 /* ---- 1. Age Calculator ---- */
