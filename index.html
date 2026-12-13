@@ -1843,7 +1843,7 @@ function refreshDynamicUI(){
 }
 function applyLanguage(){
   document.documentElement.lang = currentLang;
-  var navKeys = ['navAbout', 'navPrivacy', 'navTerms', 'navContact'];
+  var navKeys = [null, 'navAbout', 'navPrivacy', 'navTerms', 'navContact'];
   document.querySelectorAll('nav.main a').forEach(function(a, i){
     if(navKeys[i]){ a.textContent = t(navKeys[i]); }
   });
