@@ -324,7 +324,7 @@
     <div class="card" id="orderCard">
       <h2 data-i18n="orderTitle">Complete Your Order</h2>
       <div class="steps">
-        <h3 data-i18n="howBuy">How to buy</h3>
+        <h3 id="howBuyTitle">How to buy (bKash)</h3>
         <div style="display:flex; gap:10px; margin:12px 0;">
           <button type="button" id="payBkash" onclick="setPayMethod('bkash')" style="flex:1; padding:12px; border-radius:12px; border:2px solid #d6336c; background:#d6336c; color:#fff; font-weight:800; font-size:16px; cursor:pointer;">bKash</button>
           <button type="button" id="payCrypto" onclick="setPayMethod('crypto')" style="display:none; flex:1; padding:12px; border-radius:12px; border:2px solid #f59e0b; background:#fff; color:#b45309; font-weight:800; font-size:16px; cursor:pointer;">Crypto (USDT)</button>
@@ -403,6 +403,10 @@ function fmtPrice(bdt) {
   return '≈ ' + txt + ' ' + currentCurrency;
 }
 function refreshPrices() {
+  document.querySelectorAll('#productSel option').forEach(function (opt) {
+    var parts = opt.value.split('|');
+    opt.textContent = parts[0] + ' — ' + fmtPrice(parseFloat(parts[1]));
+  });
   document.querySelectorAll('[data-bdt]').forEach(function (el) {
     el.textContent = fmtPrice(parseFloat(el.getAttribute('data-bdt')));
   });
@@ -438,6 +442,7 @@ function setPayMethod(m) {
     step.innerHTML = 'Send <strong id="amountText"></strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span>';
     lbl.textContent = 'bKash TrxID';
   }
+  document.getElementById('howBuyTitle').textContent = m === 'crypto' ? 'How to buy (Crypto)' : 'How to buy (bKash)';
   updateAmountText();
 }
 function setCountry(val) {
