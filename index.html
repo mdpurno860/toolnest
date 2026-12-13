@@ -333,6 +333,15 @@ a.share-btn:hover{text-decoration:none}
     </div>
     <p><a href="#" onclick="invAuthForgot();return false;">Forgot password?</a></p>
   </div>
+  <div id="auth-code" hidden>
+    <p>We sent a <strong>6-digit verification code</strong> to your email. Enter it here to finish sign up.</p>
+    <label for="auth-code-input">Verification code</label>
+    <input type="text" id="auth-code-input" placeholder="123456" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="letter-spacing:6px; font-size:20px; text-align:center;">
+    <div class="rps-buttons">
+      <button class="btn" onclick="invAuthVerifyCode()">Verify code</button>
+      <button class="btn btn-secondary" onclick="invAuthResendCode()">Resend code</button>
+    </div>
+  </div>
   <div id="auth-logged" hidden>
     <p>Logged in as <strong id="auth-logged-email"></strong></p>
     <p class="muted" id="auth-premium-line"></p>
@@ -361,7 +370,7 @@ a.share-btn:hover{text-decoration:none}
     <img src="shop-cover.jpg" alt="Ultimate Template Collection book cover" style="width:150px; max-width:42vw; border-radius:14px; box-shadow:0 10px 28px rgba(0,0,0,.45);">
     <div style="flex:1; min-width:230px;">
       <span style="display:inline-block; background:linear-gradient(90deg,#f59e0b,#f97316); color:#fff; font-weight:800; font-size:13px; padding:5px 13px; border-radius:999px;">🔥 NEW IN OUR SHOP</span>
-      <h2 style="margin:12px 0 8px; font-size:clamp(24px,4.5vw,34px); line-height:1.2;">35 Premium Design Templates — Only 299 BDT!</h2>
+      <h2 style="margin:12px 0 8px; font-size:clamp(24px,4.5vw,34px); line-height:1.2;">35 Premium Design Templates — Only <span id="promo-price">299 BDT</span>!</h2>
       <p style="margin:0 0 8px; line-height:1.65; opacity:.95;">Wedding invitations, YouTube thumbnails, birthday wishes and motivational posters — every design unique, easy to customize, with free name &amp; date customization.</p>
       <p style="margin:0 0 16px; font-weight:700; color:#ffd166;">⭐ Pay once, use forever. Limited launch offer!</p>
       <a href="shop.html" style="display:inline-block; background:linear-gradient(90deg,#4f46e5,#ec4899); color:#fff; font-weight:800; font-size:17px; padding:14px 28px; border-radius:14px; text-decoration:none;">🛒 Get the Bundle Now &rarr;</a>
@@ -1959,6 +1968,16 @@ function setCountry(code, fromUser){
   if(fromUser){ setLangParam(currentLang); }
   countryDefaults(code);
   applyLanguage();
+  var pp = $('promo-price');
+  if(pp){
+    var RATES = {BDT:1,USD:120,EUR:130,GBP:152,INR:1.42,PKR:0.43,NPR:0.89,LKR:0.40,AUD:78,CAD:86,SGD:90,MYR:27,IDR:0.0075,PHP:2.05,THB:3.4,VND:0.0048,JPY:0.78,CNY:16.5,KRW:0.085,AED:32.7,SAR:32,QAR:33,KWD:390,BRL:24,MXN:6,ZAR:6.6,NGN:0.08,KES:0.93,EGP:2.4,TRY:3.5,RUB:1.3,CHF:136,SEK:11.4,NOK:11,DKK:17.4,PLN:30,CZK:5.2,HUF:0.33,RON:26,UAH:2.9};
+    var rate = RATES[currentCurrency];
+    if(!rate || currentCurrency === 'BDT'){ pp.textContent = '299 BDT'; }
+    else {
+      var v = 299 / rate;
+      pp.textContent = '\u2248 ' + (v >= 100 ? Math.round(v) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + currentCurrency;
+    }
+  }
 }
 function initCountryPicker(){
   var sel = $('country-select');
@@ -4742,11 +4761,42 @@ function invAuthSubmit(mode){
       var panel = $('auth-panel'); if(panel){ panel.hidden = true; }
       invAuthMsg('');
     } else if(r.data && r.data.user){
-      invAuthMsg('Account created. Please check your email to confirm it, then log in.');
+      var cd = $('auth-code'); if(cd){ cd.hidden = false; }
+      var ci = $('auth-code-input'); if(ci){ ci.focus(); }
+      invAuthMsg('We sent a 6-digit verification code to ' + email + '. Enter it above to finish sign up.');
     } else {
       invAuthMsg('Could not log in. Please try again.');
     }
   }).catch(function(){ formBtns.forEach(function(x){ x.disabled = false; }); invAuthMsg('Could not log in. Please try again.'); });
+}
+function invAuthVerifyCode(){
+  var c = invAuthClient();
+  var em = $('auth-email'), ci = $('auth-code-input');
+  var email = em ? em.value.trim() : '', code = ci ? ci.value.trim() : '';
+  if(!/^\d{6}$/.test(code)){ invAuthMsg('Please enter the 6-digit code from your email.'); return; }
+  if(!c){ invAuthMsg('Login is unavailable right now. Please try again later.'); return; }
+  invAuthMsg('Verifying code...');
+  c.auth.verifyOtp({email: email, token: code, type: 'signup'}).then(function(r){
+    if(r.error){ invAuthMsg(r.error.message || 'Wrong or expired code. Please try again.'); return; }
+    var cd = $('auth-code'); if(cd){ cd.hidden = true; }
+    if(r.data && r.data.session && r.data.session.user){
+      invAuthSetUser(r.data.session.user);
+      var panel = $('auth-panel'); if(panel){ panel.hidden = true; }
+      invAuthMsg('');
+    } else {
+      invAuthMsg('Email verified. Now log in with your password.');
+    }
+  }).catch(function(){ invAuthMsg('Could not verify the code. Please try again.'); });
+}
+function invAuthResendCode(){
+  var c = invAuthClient();
+  var em = $('auth-email');
+  var email = em ? em.value.trim() : '';
+  if(!c || !email){ invAuthMsg('Enter your email first.'); return; }
+  c.auth.resend({type: 'signup', email: email}).then(function(r){
+    if(r.error){ invAuthMsg(r.error.message || 'Could not resend the code.'); return; }
+    invAuthMsg('New 6-digit code sent to ' + email + '.');
+  }).catch(function(){ invAuthMsg('Could not resend the code.'); });
 }
 function invAuthForgot(){
   var c = invAuthClient();
