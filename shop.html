@@ -49,82 +49,94 @@
   <div class="hero">
     <img class="logo" src="logo.png" alt="ToolNest logo">
     <h1>ToolNest Shop</h1>
-    <p>Premium design template packs, made for creators in Bangladesh</p>
+    <p data-i18n="heroSub">Premium design template packs, made for creators everywhere</p>
+    <div style="margin-top:18px;">
+      <select id="langSel" onchange="setLang(this.value)" style="width:auto; padding:10px 16px; border-radius:999px; border:none; font-size:15px; font-weight:700; cursor:pointer;">
+        <option value="en">🌍 English</option>
+        <option value="bn">🇧🇩 বাংলা</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="id">🇮🇩 Indonesia</option>
+      </select>
+    </div>
   </div>
 
   <div class="wrap">
     <div class="grid">
       <div class="card featured">
-        <span class="badge">🔥 BEST VALUE — SAVE 247 BDT</span>
+        <span class="badge" data-i18n="bestValue">🔥 BEST VALUE — SAVE 247 BDT</span>
         <div class="emoji">📦</div>
-        <h2>Ultimate Content Bundle</h2>
-        <p class="desc">All 4 packs together — 100+ templates in one bundle.</p>
+        <h2 data-i18n="pBundle">Ultimate Content Bundle</h2>
+        <p class="desc" data-i18n="dBundle">All 4 packs together — 100+ templates in one bundle.</p>
         <div class="price"><s>546 BDT</s>299 BDT</div>
         <ul class="inside">
-          <li>Everything from all 4 packs below</li>
-          <li>114 design files total</li>
-          <li>Free name &amp; date customization on invitation</li>
+          <li data-i18n="bAll">Everything from all 4 packs below</li>
+          <li data-i18n="bFiles">114 design files total</li>
+          <li data-i18n="bCustom">Free name &amp; date customization on invitation</li>
         </ul>
-        <button class="buy" onclick="selectProduct('Ultimate Content Bundle',299)">Buy Bundle — 299 BDT</button>
+        <button class="buy" data-i18n="buyBundle" onclick="selectProduct('Ultimate Content Bundle',299)">Buy Bundle — 299 BDT</button>
       </div>
 
       <div class="card">
         <div class="emoji">💍</div>
-        <h2>Wedding Invitation Pack</h2>
-        <p class="desc">Elegant invitation designs for Bengali weddings.</p>
+        <h2 data-i18n="pWedding">Wedding Invitation Pack</h2>
+        <p class="desc" data-i18n="dWedding">Elegant invitation designs for weddings.</p>
         <div class="price"><s>399 BDT</s>199 BDT</div>
         <ul class="inside">
-          <li>34 invitation templates</li>
-          <li>4 premium floral &amp; royal designs</li>
-          <li>Free name &amp; date customization</li>
+          <li data-i18n="w1">34 invitation templates</li>
+          <li data-i18n="w2">4 premium floral &amp; royal designs</li>
+          <li data-i18n="w3">Free name &amp; date customization</li>
         </ul>
-        <button class="buy" onclick="selectProduct('Wedding Invitation Pack',199)">Buy — 199 BDT</button>
+        <button class="buy" onclick="selectProduct('Wedding Invitation Pack',199)" data-i18n="buy199">Buy — 199 BDT</button>
       </div>
 
       <div class="card">
         <div class="emoji">🎬</div>
-        <h2>YouTube Thumbnail Pack</h2>
-        <p class="desc">Bold, click-worthy thumbnail templates for creators.</p>
+        <h2 data-i18n="pThumb">YouTube Thumbnail Pack</h2>
+        <p class="desc" data-i18n="dThumb">Bold, click-worthy thumbnail templates for creators.</p>
         <div class="price"><s>299 BDT</s>149 BDT</div>
         <ul class="inside">
-          <li>29 thumbnail templates</li>
-          <li>Gaming, facts, cooking, vlog &amp; more</li>
-          <li>Ready to edit with your text</li>
+          <li data-i18n="t1">29 thumbnail templates</li>
+          <li data-i18n="t2">Gaming, facts, cooking, vlog &amp; more</li>
+          <li data-i18n="t3">Ready to edit with your text</li>
         </ul>
-        <button class="buy" onclick="selectProduct('YouTube Thumbnail Pack',149)">Buy — 149 BDT</button>
+        <button class="buy" onclick="selectProduct('YouTube Thumbnail Pack',149)" data-i18n="buy149">Buy — 149 BDT</button>
       </div>
 
       <div class="card">
         <div class="emoji">💪</div>
-        <h2>Motivational Poster Pack</h2>
-        <p class="desc">Beautiful quote posters for pages and rooms.</p>
+        <h2 data-i18n="pMotiv">Motivational Poster Pack</h2>
+        <p class="desc" data-i18n="dMotiv">Beautiful quote posters for pages and rooms.</p>
         <div class="price"><s>199 BDT</s>99 BDT</div>
         <ul class="inside">
-          <li>30 motivational posters</li>
-          <li>Professional fonts &amp; colors</li>
-          <li>Print-ready quality</li>
+          <li data-i18n="m1">30 motivational posters</li>
+          <li data-i18n="m2">Professional fonts &amp; colors</li>
+          <li data-i18n="m3">Print-ready quality</li>
         </ul>
-        <button class="buy" onclick="selectProduct('Motivational Poster Pack',99)">Buy — 99 BDT</button>
+        <button class="buy" onclick="selectProduct('Motivational Poster Pack',99)" data-i18n="buy99">Buy — 99 BDT</button>
       </div>
 
       <div class="card">
         <div class="emoji">🎂</div>
-        <h2>Birthday Template Pack</h2>
-        <p class="desc">Colorful birthday cards and social media designs.</p>
+        <h2 data-i18n="pBday">Birthday Template Pack</h2>
+        <p class="desc" data-i18n="dBday">Colorful birthday cards and social media designs.</p>
         <div class="price"><s>199 BDT</s>99 BDT</div>
         <ul class="inside">
-          <li>21 birthday templates</li>
-          <li>Cards + social media posts</li>
-          <li>Bright, fun designs</li>
+          <li data-i18n="bd1">21 birthday templates</li>
+          <li data-i18n="bd2">Cards + social media posts</li>
+          <li data-i18n="bd3">Bright, fun designs</li>
         </ul>
-        <button class="buy" onclick="selectProduct('Birthday Template Pack',99)">Buy — 99 BDT</button>
+        <button class="buy" onclick="selectProduct('Birthday Template Pack',99)" data-i18n="buy99">Buy — 99 BDT</button>
       </div>
     </div>
 
     <div class="card" id="orderCard">
-      <h2>Complete Your Order</h2>
+      <h2 data-i18n="orderTitle">Complete Your Order</h2>
       <div class="steps">
-        <h3>How to buy (bKash)</h3>
+        <h3 data-i18n="howBuy">How to buy (bKash)</h3>
         <ol>
           <li>Send <strong id="amountText">299 BDT</strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span></li>
           <li>Copy the <strong>TrxID</strong> from the bKash confirmation SMS</li>
@@ -134,7 +146,7 @@
       </div>
 
       <form id="buyForm">
-        <label for="productSel">Product</label>
+        <label for="productSel" data-i18n="lblProduct">Product</label>
         <select id="productSel" onchange="onProductChange()">
           <option value="Ultimate Content Bundle|299">Ultimate Content Bundle — 299 BDT</option>
           <option value="Wedding Invitation Pack|199">Wedding Invitation Pack — 199 BDT</option>
@@ -142,13 +154,13 @@
           <option value="Motivational Poster Pack|99">Motivational Poster Pack — 99 BDT</option>
           <option value="Birthday Template Pack|99">Birthday Template Pack — 99 BDT</option>
         </select>
-        <label for="buyerName">Your name</label>
+        <label for="buyerName" data-i18n="lblName">Your name</label>
         <input id="buyerName" type="text" placeholder="e.g. Md Polok" required>
-        <label for="buyerEmail">Your email (pack will be sent here)</label>
+        <label for="buyerEmail" data-i18n="lblEmail">Your email (pack will be sent here)</label>
         <input id="buyerEmail" type="email" placeholder="e.g. you@gmail.com" required>
-        <label for="trxId">bKash TrxID</label>
+        <label for="trxId" data-i18n="lblTrx">bKash TrxID</label>
         <input id="trxId" type="text" placeholder="e.g. BKX7A2B9CD" required>
-        <button id="buyBtn" class="submit" type="submit">I Paid — Send My Pack</button>
+        <button id="buyBtn" class="submit" type="submit" data-i18n="btnPaid">I Paid — Send My Pack</button>
         <div id="msg" class="msg"></div>
       </form>
       <p class="note">Please double-check your email address before submitting — your pack is delivered there. If anything goes wrong, contact us from the <a href="contact.html">contact page</a> with your TrxID.</p>
@@ -165,6 +177,26 @@
   </footer>
 
 <script>
+
+var SHOP_I18N = {
+en:{heroSub:"Premium design template packs, made for creators everywhere",bestValue:"🔥 BEST VALUE — SAVE 247 BDT",pBundle:"Ultimate Content Bundle",dBundle:"All 4 packs together — 100+ templates in one bundle.",bAll:"Everything from all 4 packs below",bFiles:"114 design files total",bCustom:"Free name & date customization on invitation",buyBundle:"Buy Bundle — 299 BDT",pWedding:"Wedding Invitation Pack",dWedding:"Elegant invitation designs for weddings.",w1:"34 invitation templates",w2:"4 premium floral & royal designs",w3:"Free name & date customization",buy199:"Buy — 199 BDT",pThumb:"YouTube Thumbnail Pack",dThumb:"Bold, click-worthy thumbnail templates for creators.",t1:"29 thumbnail templates",t2:"Gaming, facts, cooking, vlog & more",t3:"Ready to edit with your text",buy149:"Buy — 149 BDT",pMotiv:"Motivational Poster Pack",dMotiv:"Beautiful quote posters for pages and rooms.",m1:"30 motivational posters",m2:"Professional fonts & colors",m3:"Print-ready quality",pBday:"Birthday Template Pack",dBday:"Colorful birthday cards and social media designs.",bd1:"21 birthday templates",bd2:"Cards + social media posts",bd3:"Bright, fun designs",buy99:"Buy — 99 BDT",orderTitle:"Complete Your Order",howBuy:"How to buy (bKash)",lblProduct:"Product",lblName:"Your name",lblEmail:"Your email (pack will be sent here)",lblTrx:"bKash TrxID",btnPaid:"I Paid — Send My Pack"},
+bn:{heroSub:"সবার জন্য প্রিমিয়াম ডিজাইন টেমপ্লেট প্যাক",bestValue:"🔥 সেরা অফার — 247 টাকা সাশ্রয়",pBundle:"আলটিমেট কন্টেন্ট বান্ডেল",dBundle:"4টা প্যাক একসাথে — এক বান্ডেলে 100+ টেমপ্লেট।",bAll:"নিচের 4টা প্যাকের সবকিছু",bFiles:"মোট 114টা ডিজাইন ফাইল",bCustom:"ইনভাইটেশনে নাম ও তারিখ ফ্রি বসানো হবে",buyBundle:"বান্ডেল কিনুন — 299 টাকা",pWedding:"ওয়েডিং ইনভাইটেশন প্যাক",dWedding:"বিয়ের জন্য সুন্দর ইনভাইটেশন ডিজাইন।",w1:"34টা ইনভাইটেশন টেমপ্লেট",w2:"4টা প্রিমিয়াম ফ্লোরাল ও রয়্যাল ডিজাইন",w3:"নাম ও তারিখ ফ্রি বসানো হবে",buy199:"কিনুন — 199 টাকা",pThumb:"ইউটিউব থাম্বনেইল প্যাক",dThumb:"ক্রিয়েটরদের জন্য আকর্ষণীয় থাম্বনেইল টেমপ্লেট।",t1:"29টা থাম্বনেইল টেমপ্লেট",t2:"গেমিং, ফ্যাক্ট, রান্না, ভ্লগ ও আরও",t3:"নিজের লেখা বসিয়ে ব্যবহার করুন",buy149:"কিনুন — 149 টাকা",pMotiv:"মোটিভেশনাল পোস্টার প্যাক",dMotiv:"পেজ ও ঘরের জন্য সুন্দর কোট পোস্টার।",m1:"30টা মোটিভেশনাল পোস্টার",m2:"প্রফেশনাল ফন্ট ও কালার",m3:"প্রিন্টের জন্য তৈরি কোয়ালিটি",pBday:"জন্মদিন টেমপ্লেট প্যাক",dBday:"রঙিন জন্মদিনের কার্ড ও সোশ্যাল মিডিয়া ডিজাইন।",bd1:"21টা জন্মদিন টেমপ্লেট",bd2:"কার্ড + সোশ্যাল মিডিয়া পোস্ট",bd3:"উজ্জ্বল, মজার ডিজাইন",buy99:"কিনুন — 99 টাকা",orderTitle:"অর্ডার সম্পন্ন করুন",howBuy:"কীভাবে কিনবেন (bKash)",lblProduct:"প্রোডাক্ট",lblName:"আপনার নাম",lblEmail:"আপনার ইমেইল (এখানে প্যাক পাঠানো হবে)",lblTrx:"bKash TrxID",btnPaid:"টাকা পাঠিয়েছি — প্যাক পাঠান"},
+hi:{heroSub:"हर क्रिएटर के लिए प्रीमियम डिज़ाइन टेम्पलेट पैक",bestValue:"🔥 सबसे अच्छा ऑफ़र — 247 BDT बचत",pBundle:"अल्टीमेट कंटेंट बंडल",dBundle:"4 पैक एक साथ — एक बंडल में 100+ टेम्पलेट।",bAll:"नीचे के 4 पैक की सब चीज़ें",bFiles:"कुल 114 डिज़ाइन फ़ाइल",bCustom:"इनविटेशन पर नाम और तारीख़ मुफ़्त",buyBundle:"बंडल खरीदें — 299 BDT",pWedding:"वेडिंग इनविटेशन पैक",dWedding:"शादी के लिए सुंदर इनविटेशन डिज़ाइन।",w1:"34 इनविटेशन टेम्पलेट",w2:"4 प्रीमियम फ्लोरल और रॉयल डिज़ाइन",w3:"नाम और तारीख़ मुफ़्त जोड़ा जाएगा",buy199:"खरीदें — 199 BDT",pThumb:"यूट्यूब थंबनेल पैक",dThumb:"क्रिएटर्स के लिए दमदार थंबनेल टेम्पलेट।",t1:"29 थंबनेल टेम्पलेट",t2:"गेमिंग, फैक्ट, कुकिंग, व्लॉग और बहुत कुछ",t3:"अपना टेक्स्ट लगाकर इस्तेमाल करें",buy149:"खरीदें — 149 BDT",pMotiv:"मोटिवेशनल पोस्टर पैक",dMotiv:"पेज और कमरे के लिए सुंदर कोट पोस्टर।",m1:"30 मोटिवेशनल पोस्टर",m2:"प्रोफेशनल फॉन्ट और रंग",m3:"प्रिंट के लिए तैयार क्वालिटी",pBday:"बर्थडे टेम्पलेट पैक",dBday:"रंगीन बर्थडे कार्ड और सोशल मीडिया डिज़ाइन।",bd1:"21 बर्थडे टेम्पलेट",bd2:"कार्ड + सोशल मीडिया पोस्ट",bd3:"चमकीले, मज़ेदार डिज़ाइन",buy99:"खरीदें — 99 BDT",orderTitle:"ऑर्डर पूरा करें",howBuy:"कैसे खरीदें (bKash)",lblProduct:"प्रोडक्ट",lblName:"आपका नाम",lblEmail:"आपका ईमेल (पैक यहाँ भेजा जाएगा)",lblTrx:"bKash TrxID",btnPaid:"पैसे भेज दिए — पैक भेजें"},
+es:{heroSub:"Paquetes premium de plantillas de diseño para creadores",bestValue:"🔥 MEJOR VALOR — AHORRA 247 BDT",pBundle:"Paquete de Contenido Definitivo",dBundle:"Los 4 paquetes juntos — más de 100 plantillas.",bAll:"Todo de los 4 paquetes de abajo",bFiles:"114 archivos de diseño en total",bCustom:"Nombre y fecha gratis en la invitación",buyBundle:"Comprar paquete — 299 BDT",pWedding:"Paquete de Invitaciones de Boda",dWedding:"Diseños elegantes de invitaciones de boda.",w1:"34 plantillas de invitación",w2:"4 diseños premium florales y reales",w3:"Nombre y fecha gratis",buy199:"Comprar — 199 BDT",pThumb:"Paquete de Miniaturas de YouTube",dThumb:"Miniaturas llamativas para creadores.",t1:"29 plantillas de miniatura",t2:"Gaming, datos, cocina, vlog y más",t3:"Listas para editar con tu texto",buy149:"Comprar — 149 BDT",pMotiv:"Paquete de Pósters Motivacionales",dMotiv:"Hermosos pósters de frases para páginas y cuartos.",m1:"30 pósters motivacionales",m2:"Fuentes y colores profesionales",m3:"Calidad lista para imprimir",pBday:"Paquete de Plantillas de Cumpleaños",dBday:"Tarjetas de cumpleaños coloridas y diseños sociales.",bd1:"21 plantillas de cumpleaños",bd2:"Tarjetas + publicaciones sociales",bd3:"Diseños brillantes y divertidos",buy99:"Comprar — 99 BDT",orderTitle:"Completa tu pedido",howBuy:"Cómo comprar (bKash)",lblProduct:"Producto",lblName:"Tu nombre",lblEmail:"Tu correo (el paquete se enviará aquí)",lblTrx:"bKash TrxID",btnPaid:"Ya pagué — Envía mi paquete"},
+pt:{heroSub:"Pacotes premium de modelos de design para criadores",bestValue:"🔥 MELHOR VALOR — ECONOMIZE 247 BDT",pBundle:"Pacote de Conteúdo Definitivo",dBundle:"Os 4 pacotes juntos — mais de 100 modelos.",bAll:"Tudo dos 4 pacotes abaixo",bFiles:"114 arquivos de design no total",bCustom:"Nome e data grátis no convite",buyBundle:"Comprar pacote — 299 BDT",pWedding:"Pacote de Convites de Casamento",dWedding:"Designs elegantes de convites de casamento.",w1:"34 modelos de convite",w2:"4 designs premium florais e reais",w3:"Nome e data grátis",buy199:"Comprar — 199 BDT",pThumb:"Pacote de Miniaturas do YouTube",dThumb:"Miniaturas chamativas para criadores.",t1:"29 modelos de miniatura",t2:"Games, fatos, culinária, vlog e mais",t3:"Prontas para editar com seu texto",buy149:"Comprar — 149 BDT",pMotiv:"Pacote de Pôsteres Motivacionais",dMotiv:"Lindos pôsteres de frases para páginas e quartos.",m1:"30 pôsteres motivacionais",m2:"Fontes e cores profissionais",m3:"Qualidade pronta para imprimir",pBday:"Pacote de Modelos de Aniversário",dBday:"Cartões de aniversário coloridos e designs sociais.",bd1:"21 modelos de aniversário",bd2:"Cartões + posts sociais",bd3:"Designs brilhantes e divertidos",buy99:"Comprar — 99 BDT",orderTitle:"Complete seu pedido",howBuy:"Como comprar (bKash)",lblProduct:"Produto",lblName:"Seu nome",lblEmail:"Seu e-mail (o pacote será enviado aqui)",lblTrx:"bKash TrxID",btnPaid:"Já paguei — Envie meu pacote"},
+fr:{heroSub:"Packs premium de modèles de design pour créateurs",bestValue:"🔥 MEILLEURE OFFRE — ÉCONOMISEZ 247 BDT",pBundle:"Pack de Contenu Ultime",dBundle:"Les 4 packs ensemble — plus de 100 modèles.",bAll:"Tout des 4 packs ci-dessous",bFiles:"114 fichiers de design au total",bCustom:"Nom et date gratuits sur l'invitation",buyBundle:"Acheter le pack — 299 BDT",pWedding:"Pack d'Invitations de Mariage",dWedding:"Designs élégants d'invitations de mariage.",w1:"34 modèles d'invitation",w2:"4 designs premium floraux et royaux",w3:"Nom et date gratuits",buy199:"Acheter — 199 BDT",pThumb:"Pack de Miniatures YouTube",dThumb:"Miniatures accrocheuses pour créateurs.",t1:"29 modèles de miniature",t2:"Gaming, faits, cuisine, vlog et plus",t3:"Prêtes à éditer avec votre texte",buy149:"Acheter — 149 BDT",pMotiv:"Pack d'Affiches de Motivation",dMotiv:"Belles affiches de citations pour pages et chambres.",m1:"30 affiches de motivation",m2:"Polices et couleurs professionnelles",m3:"Qualité prête à imprimer",pBday:"Pack de Modèles d'Anniversaire",dBday:"Cartes d'anniversaire colorées et designs sociaux.",bd1:"21 modèles d'anniversaire",bd2:"Cartes + publications sociales",bd3:"Designs lumineux et amusants",buy99:"Acheter — 99 BDT",orderTitle:"Complétez votre commande",howBuy:"Comment acheter (bKash)",lblProduct:"Produit",lblName:"Votre nom",lblEmail:"Votre e-mail (le pack sera envoyé ici)",lblTrx:"bKash TrxID",btnPaid:"J'ai payé — Envoyez mon pack"},
+de:{heroSub:"Premium-Designvorlagen-Pakete für Creator überall",bestValue:"🔥 BESTER WERT — 247 BDT SPAREN",pBundle:"Ultimatives Content-Paket",dBundle:"Alle 4 Pakete zusammen — über 100 Vorlagen.",bAll:"Alles aus den 4 Paketen unten",bFiles:"114 Designdateien insgesamt",bCustom:"Name & Datum gratis auf der Einladung",buyBundle:"Paket kaufen — 299 BDT",pWedding:"Hochzeitseinladungs-Paket",dWedding:"Elegante Einladungsdesigns für Hochzeiten.",w1:"34 Einladungsvorlagen",w2:"4 Premium-Blumen- & Royal-Designs",w3:"Name & Datum gratis",buy199:"Kaufen — 199 BDT",pThumb:"YouTube-Thumbnail-Paket",dThumb:"Auffällige Thumbnail-Vorlagen für Creator.",t1:"29 Thumbnail-Vorlagen",t2:"Gaming, Fakten, Kochen, Vlog & mehr",t3:"Bereit zum Bearbeiten mit deinem Text",buy149:"Kaufen — 149 BDT",pMotiv:"Motivationsposter-Paket",dMotiv:"Schöne Zitat-Poster für Seiten und Zimmer.",m1:"30 Motivationsposter",m2:"Professionelle Schriften & Farben",m3:"Druckfertige Qualität",pBday:"Geburtstagsvorlagen-Paket",dBday:"Bunte Geburtstagskarten und Social-Media-Designs.",bd1:"21 Geburtstagsvorlagen",bd2:"Karten + Social-Media-Posts",bd3:"Helle, lustige Designs",buy99:"Kaufen — 99 BDT",orderTitle:"Bestellung abschließen",howBuy:"So kaufst du (bKash)",lblProduct:"Produkt",lblName:"Dein Name",lblEmail:"Deine E-Mail (Paket wird hierher gesendet)",lblTrx:"bKash TrxID",btnPaid:"Bezahlt — Paket senden"},
+id:{heroSub:"Paket template desain premium untuk kreator di mana saja",bestValue:"🔥 NILAI TERBAIK — HEMAT 247 BDT",pBundle:"Paket Konten Ultimate",dBundle:"4 paket sekaligus — 100+ template dalam satu bundel.",bAll:"Semua dari 4 paket di bawah",bFiles:"Total 114 file desain",bCustom:"Nama & tanggal gratis di undangan",buyBundle:"Beli Bundel — 299 BDT",pWedding:"Paket Undangan Pernikahan",dWedding:"Desain undangan elegan untuk pernikahan.",w1:"34 template undangan",w2:"4 desain premium bunga & royal",w3:"Nama & tanggal gratis",buy199:"Beli — 199 BDT",pThumb:"Paket Thumbnail YouTube",dThumb:"Template thumbnail mencolok untuk kreator.",t1:"29 template thumbnail",t2:"Gaming, fakta, masak, vlog & lainnya",t3:"Siap diedit dengan teks Anda",buy149:"Beli — 149 BDT",pMotiv:"Paket Poster Motivasi",dMotiv:"Poster kutipan indah untuk halaman dan kamar.",m1:"30 poster motivasi",m2:"Font & warna profesional",m3:"Kualitas siap cetak",pBday:"Paket Template Ulang Tahun",dBday:"Kartu ulang tahun warna-warni dan desain media sosial.",bd1:"21 template ulang tahun",bd2:"Kartu + postingan media sosial",bd3:"Desain cerah dan menyenangkan",buy99:"Beli — 99 BDT",orderTitle:"Selesaikan Pesanan Anda",howBuy:"Cara membeli (bKash)",lblProduct:"Produk",lblName:"Nama Anda",lblEmail:"Email Anda (paket dikirim ke sini)",lblTrx:"bKash TrxID",btnPaid:"Sudah Bayar — Kirim Paket Saya"}
+};
+function setLang(lang) {
+  var dict = SHOP_I18N[lang] || SHOP_I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    var key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.documentElement.lang = lang;
+}
+
 function selectProduct(name, price) {
   var sel = document.getElementById('productSel');
   sel.value = name + '|' + price;
