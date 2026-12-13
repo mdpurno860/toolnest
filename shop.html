@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ToolNest Shop — Ultimate Content Bundle</title>
-<meta name="description" content="Buy the Ultimate Content Bundle: wedding invitation templates, YouTube thumbnail templates, birthday card and more. Instant digital download, pay with bKash.">
+<title>ToolNest Shop — Design Template Packs & Content Bundle</title>
+<meta name="description" content="Buy design template packs: wedding invitations, YouTube thumbnails, motivational posters, birthday templates, or the full 100+ content bundle. Pay with bKash.">
 <link rel="icon" href="favicon.ico">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -13,28 +13,30 @@
   .hero img.logo { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px; }
   .hero h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 800; letter-spacing: .5px; }
   .hero p { margin-top: 10px; font-size: clamp(15px, 3.5vw, 19px); opacity: .95; }
-  .wrap { max-width: 880px; margin: -30px auto 50px; padding: 0 16px; }
-  .card { background: #fff; border-radius: 20px; box-shadow: 0 14px 40px rgba(30,27,75,.14); padding: 26px; margin-bottom: 22px; }
-  .product { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
-  @media (max-width: 680px) { .product { grid-template-columns: 1fr; } }
-  .product img.poster { width: 100%; border-radius: 14px; display: block; }
+  .wrap { max-width: 960px; margin: -30px auto 50px; padding: 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 22px; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 14px 40px rgba(30,27,75,.14); padding: 24px; }
+  .card.featured { border: 3px solid #f59e0b; }
   .badge { display: inline-block; background: linear-gradient(90deg,#f59e0b,#f97316); color:#fff; font-weight:700; font-size:13px; padding:5px 12px; border-radius:999px; margin-bottom:12px; }
-  h2 { font-size: 28px; margin-bottom: 10px; }
-  .price { font-size: 34px; font-weight: 800; color: #4f46e5; margin: 12px 0 4px; }
-  .price s { color: #9aa0b5; font-size: 20px; font-weight: 600; margin-right: 8px; }
-  ul.inside { list-style: none; margin: 16px 0; }
-  ul.inside li { padding: 8px 0 8px 32px; position: relative; font-size: 16px; border-bottom: 1px solid #eef0f7; }
+  .emoji { font-size: 44px; margin-bottom: 10px; }
+  h2 { font-size: 23px; margin-bottom: 8px; }
+  .desc { line-height: 1.6; color: #3c405c; font-size: 15px; }
+  .price { font-size: 30px; font-weight: 800; color: #4f46e5; margin: 14px 0 4px; }
+  .price s { color: #9aa0b5; font-size: 18px; font-weight: 600; margin-right: 8px; }
+  ul.inside { list-style: none; margin: 12px 0; }
+  ul.inside li { padding: 6px 0 6px 28px; position: relative; font-size: 15px; border-bottom: 1px solid #eef0f7; }
   ul.inside li:last-child { border-bottom: none; }
   ul.inside li::before { content: "✓"; position: absolute; left: 4px; color: #16a34a; font-weight: 800; }
+  button.buy { width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 14px; background: linear-gradient(90deg,#4f46e5,#ec4899); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
   .steps { background: #eef2ff; border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
   .steps h3 { margin-bottom: 10px; font-size: 18px; }
   .steps ol { margin-left: 20px; line-height: 1.75; font-size: 15.5px; }
   .bkash-num { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #d6336c; }
   label { display: block; font-weight: 700; margin: 16px 0 6px; font-size: 15px; }
-  input { width: 100%; padding: 13px 14px; border: 2px solid #dfe3f2; border-radius: 12px; font-size: 16px; outline: none; }
-  input:focus { border-color: #4f46e5; }
-  button { width: 100%; margin-top: 22px; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(90deg,#4f46e5,#ec4899); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
+  input, select { width: 100%; padding: 13px 14px; border: 2px solid #dfe3f2; border-radius: 12px; font-size: 16px; outline: none; background: #fff; }
+  input:focus, select:focus { border-color: #4f46e5; }
+  button.submit { width: 100%; margin-top: 22px; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(90deg,#4f46e5,#ec4899); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; }
+  button.submit:disabled { opacity: .6; cursor: wait; }
   .msg { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 15.5px; display: none; line-height: 1.6; }
   .msg.ok { background: #dcfce7; color: #14532d; display: block; }
   .msg.err { background: #fee2e2; color: #7f1d1d; display: block; }
@@ -47,52 +49,109 @@
   <div class="hero">
     <img class="logo" src="logo.png" alt="ToolNest logo">
     <h1>ToolNest Shop</h1>
-    <p>Premium digital bundles, made for creators in Bangladesh</p>
+    <p>Premium design template packs, made for creators in Bangladesh</p>
   </div>
 
   <div class="wrap">
-    <div class="card">
-      <div class="product">
-        <img class="poster" src="shop-wedding-pack.jpg" alt="Ultimate Content Bundle preview">
-        <div>
-          <span class="badge">🔥 BEST SELLER</span>
-          <h2>Ultimate Content Bundle</h2>
-          <p style="line-height:1.65; color:#3c405c;">100+ templates in one bundle — everything you need to start selling designs and growing your page. Pay once, use forever.</p>
-          <div class="price"><s>999 BDT</s>299 BDT</div>
-          <ul class="inside">
-            <li>30+ Wedding Invitation Templates (4 premium designs included)</li>
-            <li>25+ YouTube Thumbnail Templates</li>
-            <li>30 Motivational Quote Posters</li>
-            <li>20 Birthday &amp; Social Media Templates</li>
-            <li>Birthday Card Template</li>
-            <li>Ready-to-post poster designs</li>
-            <li>Free name &amp; date customization on invitation</li>
-            <li>Delivery by email within a few hours</li>
-          </ul>
-        </div>
+    <div class="grid">
+      <div class="card featured">
+        <span class="badge">🔥 BEST VALUE — SAVE 247 BDT</span>
+        <div class="emoji">📦</div>
+        <h2>Ultimate Content Bundle</h2>
+        <p class="desc">All 4 packs together — 100+ templates in one bundle.</p>
+        <div class="price"><s>546 BDT</s>299 BDT</div>
+        <ul class="inside">
+          <li>Everything from all 4 packs below</li>
+          <li>114 design files total</li>
+          <li>Free name &amp; date customization on invitation</li>
+        </ul>
+        <button class="buy" onclick="selectProduct('Ultimate Content Bundle',299)">Buy Bundle — 299 BDT</button>
       </div>
 
+      <div class="card">
+        <div class="emoji">💍</div>
+        <h2>Wedding Invitation Pack</h2>
+        <p class="desc">Elegant invitation designs for Bengali weddings.</p>
+        <div class="price"><s>399 BDT</s>199 BDT</div>
+        <ul class="inside">
+          <li>34 invitation templates</li>
+          <li>4 premium floral &amp; royal designs</li>
+          <li>Free name &amp; date customization</li>
+        </ul>
+        <button class="buy" onclick="selectProduct('Wedding Invitation Pack',199)">Buy — 199 BDT</button>
+      </div>
+
+      <div class="card">
+        <div class="emoji">🎬</div>
+        <h2>YouTube Thumbnail Pack</h2>
+        <p class="desc">Bold, click-worthy thumbnail templates for creators.</p>
+        <div class="price"><s>299 BDT</s>149 BDT</div>
+        <ul class="inside">
+          <li>29 thumbnail templates</li>
+          <li>Gaming, facts, cooking, vlog &amp; more</li>
+          <li>Ready to edit with your text</li>
+        </ul>
+        <button class="buy" onclick="selectProduct('YouTube Thumbnail Pack',149)">Buy — 149 BDT</button>
+      </div>
+
+      <div class="card">
+        <div class="emoji">💪</div>
+        <h2>Motivational Poster Pack</h2>
+        <p class="desc">Beautiful quote posters for pages and rooms.</p>
+        <div class="price"><s>199 BDT</s>99 BDT</div>
+        <ul class="inside">
+          <li>30 motivational posters</li>
+          <li>Professional fonts &amp; colors</li>
+          <li>Print-ready quality</li>
+        </ul>
+        <button class="buy" onclick="selectProduct('Motivational Poster Pack',99)">Buy — 99 BDT</button>
+      </div>
+
+      <div class="card">
+        <div class="emoji">🎂</div>
+        <h2>Birthday Template Pack</h2>
+        <p class="desc">Colorful birthday cards and social media designs.</p>
+        <div class="price"><s>199 BDT</s>99 BDT</div>
+        <ul class="inside">
+          <li>21 birthday templates</li>
+          <li>Cards + social media posts</li>
+          <li>Bright, fun designs</li>
+        </ul>
+        <button class="buy" onclick="selectProduct('Birthday Template Pack',99)">Buy — 99 BDT</button>
+      </div>
+    </div>
+
+    <div class="card" id="orderCard">
+      <h2>Complete Your Order</h2>
       <div class="steps">
         <h3>How to buy (bKash)</h3>
         <ol>
-          <li>Send <strong>299 BDT</strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span></li>
+          <li>Send <strong id="amountText">299 BDT</strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span></li>
           <li>Copy the <strong>TrxID</strong> from the bKash confirmation SMS</li>
           <li>Fill the form below and submit</li>
-          <li>We verify your payment and email the bundle to you within a few hours</li>
+          <li>We verify your payment and email your pack within a few hours</li>
         </ol>
       </div>
 
       <form id="buyForm">
+        <label for="productSel">Product</label>
+        <select id="productSel" onchange="onProductChange()">
+          <option value="Ultimate Content Bundle|299">Ultimate Content Bundle — 299 BDT</option>
+          <option value="Wedding Invitation Pack|199">Wedding Invitation Pack — 199 BDT</option>
+          <option value="YouTube Thumbnail Pack|149">YouTube Thumbnail Pack — 149 BDT</option>
+          <option value="Motivational Poster Pack|99">Motivational Poster Pack — 99 BDT</option>
+          <option value="Birthday Template Pack|99">Birthday Template Pack — 99 BDT</option>
+        </select>
         <label for="buyerName">Your name</label>
         <input id="buyerName" type="text" placeholder="e.g. Md Polok" required>
-        <label for="buyerEmail">Your email (bundle will be sent here)</label>
+        <label for="buyerEmail">Your email (pack will be sent here)</label>
         <input id="buyerEmail" type="email" placeholder="e.g. you@gmail.com" required>
         <label for="trxId">bKash TrxID</label>
         <input id="trxId" type="text" placeholder="e.g. BKX7A2B9CD" required>
-        <button id="buyBtn" type="submit">I Paid — Send My Bundle</button>
+        <button id="buyBtn" class="submit" type="submit">I Paid — Send My Pack</button>
         <div id="msg" class="msg"></div>
       </form>
-      <p class="note">Please double-check your email address before submitting — the bundle is delivered there. If anything goes wrong, contact us from the <a href="contact.html">contact page</a> with your TrxID.</p>
+      <p class="note">Please double-check your email address before submitting — your pack is delivered there. If anything goes wrong, contact us from the <a href="contact.html">contact page</a> with your TrxID.</p>
     </div>
   </div>
 
@@ -106,8 +165,20 @@
   </footer>
 
 <script>
+function selectProduct(name, price) {
+  var sel = document.getElementById('productSel');
+  sel.value = name + '|' + price;
+  document.getElementById('amountText').textContent = price + ' BDT';
+  document.getElementById('orderCard').scrollIntoView({ behavior: 'smooth' });
+}
+function onProductChange() {
+  var parts = document.getElementById('productSel').value.split('|');
+  document.getElementById('amountText').textContent = parts[1] + ' BDT';
+}
 document.getElementById('buyForm').addEventListener('submit', function (e) {
   e.preventDefault();
+  var parts = document.getElementById('productSel').value.split('|');
+  var product = parts[0], price = parts[1];
   var name = document.getElementById('buyerName').value.trim();
   var email = document.getElementById('buyerEmail').value.trim();
   var trx = document.getElementById('trxId').value.trim();
@@ -125,8 +196,8 @@ document.getElementById('buyForm').addEventListener('submit', function (e) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify({
-      _subject: 'NEW BUNDLE ORDER: ' + name + ' (' + trx + ')',
-      product: 'Ultimate Content Bundle - 299 BDT',
+      _subject: 'NEW SHOP ORDER: ' + product + ' - ' + name + ' (' + trx + ')',
+      product: product + ' - ' + price + ' BDT',
       buyer_name: name,
       buyer_email: email,
       bkash_trxid: trx,
@@ -134,13 +205,13 @@ document.getElementById('buyForm').addEventListener('submit', function (e) {
     })
   }).then(function (r) { return r.json(); }).then(function () {
     msg.className = 'msg ok';
-    msg.textContent = '✅ Order received! We are verifying your bKash payment. Your bundle will be emailed to ' + email + ' within a few hours. Please also check your spam folder.';
+    msg.textContent = '✅ Order received! We are verifying your bKash payment. Your ' + product + ' will be emailed to ' + email + ' within a few hours. Please also check your spam folder.';
     btn.textContent = 'Order Sent ✓';
   }).catch(function () {
     msg.className = 'msg err';
     msg.textContent = 'Something went wrong while sending. Please try again, or contact us with your TrxID: ' + trx;
     btn.disabled = false;
-    btn.textContent = 'I Paid — Send My Bundle';
+    btn.textContent = 'I Paid — Send My Pack';
   });
 });
 </script>
