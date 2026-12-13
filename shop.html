@@ -327,7 +327,7 @@
         <h3 data-i18n="howBuy">How to buy</h3>
         <div style="display:flex; gap:10px; margin:12px 0;">
           <button type="button" id="payBkash" onclick="setPayMethod('bkash')" style="flex:1; padding:12px; border-radius:12px; border:2px solid #d6336c; background:#d6336c; color:#fff; font-weight:800; font-size:16px; cursor:pointer;">bKash</button>
-          <button type="button" id="payCrypto" onclick="setPayMethod('crypto')" style="flex:1; padding:12px; border-radius:12px; border:2px solid #f59e0b; background:#fff; color:#b45309; font-weight:800; font-size:16px; cursor:pointer;">Crypto (USDT)</button>
+          <button type="button" id="payCrypto" onclick="setPayMethod('crypto')" style="display:none; flex:1; padding:12px; border-radius:12px; border:2px solid #f59e0b; background:#fff; color:#b45309; font-weight:800; font-size:16px; cursor:pointer;">Crypto (USDT)</button>
         </div>
         <ol>
           <li id="payStep1">Send <strong id="amountText">299 BDT</strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span></li>
@@ -458,6 +458,7 @@ function selectProduct(name, price) {
   document.getElementById('orderCard').scrollIntoView({ behavior: 'smooth' });
 }
 function onProductChange() { updateAmountText(); }
+setCountry(document.getElementById('langSel').value);
 document.getElementById('buyForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var parts = document.getElementById('productSel').value.split('|');
