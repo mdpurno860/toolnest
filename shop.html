@@ -332,7 +332,7 @@
         </div>
         <ol>
           <li id="payStep1">Send <strong id="amountText">299 BDT</strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span></li>
-          <li>Copy the <strong>TrxID</strong> from the bKash confirmation SMS</li>
+          <li id="payStep2">Copy the <strong>TrxID</strong> from the bKash confirmation SMS</li>
           <li>Fill the form below and submit</li>
           <li>We verify your payment and email your pack within a few hours</li>
         </ol>
@@ -437,11 +437,13 @@ function setPayMethod(m) {
     bBtn.style.background = '#fff'; bBtn.style.color = '#d6336c';
     step.innerHTML = 'Send <strong id="amountText"></strong> to this wallet address (BNB Smart Chain / BEP20 only):<br><span style="word-break:break-all; font-weight:700; color:#b45309;">' + CRYPTO_ADDR + '</span>';
     lbl.textContent = 'Transaction hash (TxID)';
+    document.getElementById('payStep2').innerHTML = 'Copy the <strong>Transaction hash (TxID)</strong> from your wallet after sending';
   } else {
     bBtn.style.background = '#d6336c'; bBtn.style.color = '#fff';
     cBtn.style.background = '#fff'; cBtn.style.color = '#b45309';
     step.innerHTML = 'Send <strong id="amountText"></strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span>';
     lbl.textContent = 'bKash TrxID';
+    document.getElementById('payStep2').innerHTML = 'Copy the <strong>TrxID</strong> from the bKash confirmation SMS';
   }
   document.getElementById('howBuyTitle').textContent = m === 'crypto' ? 'How to buy (Crypto)' : 'How to buy (bKash)';
   updateAmountText();
