@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToolNest Shop — Ultimate Content Bundle</title>
+<meta name="description" content="Buy the Ultimate Content Bundle: wedding invitation templates, YouTube thumbnail templates, birthday card and more. Instant digital download, pay with bKash.">
+<link rel="icon" href="favicon.ico">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f4f5fb; color: #1c1e33; }
+  .hero { background: linear-gradient(120deg, #4f46e5, #9333ea 45%, #ec4899 75%, #f97316); color: #fff; padding: 44px 20px 54px; text-align: center; }
+  .hero img.logo { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px; }
+  .hero h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 800; letter-spacing: .5px; }
+  .hero p { margin-top: 10px; font-size: clamp(15px, 3.5vw, 19px); opacity: .95; }
+  .wrap { max-width: 880px; margin: -30px auto 50px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 14px 40px rgba(30,27,75,.14); padding: 26px; margin-bottom: 22px; }
+  .product { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+  @media (max-width: 680px) { .product { grid-template-columns: 1fr; } }
+  .product img.poster { width: 100%; border-radius: 14px; display: block; }
+  .badge { display: inline-block; background: linear-gradient(90deg,#f59e0b,#f97316); color:#fff; font-weight:700; font-size:13px; padding:5px 12px; border-radius:999px; margin-bottom:12px; }
+  h2 { font-size: 28px; margin-bottom: 10px; }
+  .price { font-size: 34px; font-weight: 800; color: #4f46e5; margin: 12px 0 4px; }
+  .price s { color: #9aa0b5; font-size: 20px; font-weight: 600; margin-right: 8px; }
+  ul.inside { list-style: none; margin: 16px 0; }
+  ul.inside li { padding: 8px 0 8px 32px; position: relative; font-size: 16px; border-bottom: 1px solid #eef0f7; }
+  ul.inside li:last-child { border-bottom: none; }
+  ul.inside li::before { content: "✓"; position: absolute; left: 4px; color: #16a34a; font-weight: 800; }
+  .steps { background: #eef2ff; border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+  .steps h3 { margin-bottom: 10px; font-size: 18px; }
+  .steps ol { margin-left: 20px; line-height: 1.75; font-size: 15.5px; }
+  .bkash-num { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #d6336c; }
+  label { display: block; font-weight: 700; margin: 16px 0 6px; font-size: 15px; }
+  input { width: 100%; padding: 13px 14px; border: 2px solid #dfe3f2; border-radius: 12px; font-size: 16px; outline: none; }
+  input:focus { border-color: #4f46e5; }
+  button { width: 100%; margin-top: 22px; padding: 16px; border: none; border-radius: 14px; background: linear-gradient(90deg,#4f46e5,#ec4899); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .msg { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 15.5px; display: none; line-height: 1.6; }
+  .msg.ok { background: #dcfce7; color: #14532d; display: block; }
+  .msg.err { background: #fee2e2; color: #7f1d1d; display: block; }
+  .note { font-size: 14px; color: #5b6079; line-height: 1.65; margin-top: 14px; }
+  footer { text-align: center; padding: 26px 16px 40px; color: #5b6079; font-size: 14.5px; }
+  footer a { color: #4f46e5; text-decoration: none; font-weight: 600; margin: 0 8px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <img class="logo" src="logo.png" alt="ToolNest logo">
+    <h1>ToolNest Shop</h1>
+    <p>Premium digital bundles, made for creators in Bangladesh</p>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="product">
+        <img class="poster" src="shop-wedding-pack.jpg" alt="Ultimate Content Bundle preview">
+        <div>
+          <span class="badge">🔥 BEST SELLER</span>
+          <h2>Ultimate Content Bundle</h2>
+          <p style="line-height:1.65; color:#3c405c;">One bundle, everything you need to start selling designs and growing your page. Pay once, use forever.</p>
+          <div class="price"><s>999 BDT</s>299 BDT</div>
+          <ul class="inside">
+            <li>4 Premium Wedding Invitation Templates</li>
+            <li>4 YouTube Thumbnail Templates (real-photo style)</li>
+            <li>Birthday Card Template</li>
+            <li>Ready-to-post poster designs</li>
+            <li>Free name &amp; date customization on invitation</li>
+            <li>Delivery by email within a few hours</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="steps">
+        <h3>How to buy (bKash)</h3>
+        <ol>
+          <li>Send <strong>299 BDT</strong> with bKash <strong>Send Money</strong> to <span class="bkash-num">01334738239</span></li>
+          <li>Copy the <strong>TrxID</strong> from the bKash confirmation SMS</li>
+          <li>Fill the form below and submit</li>
+          <li>We verify your payment and email the bundle to you within a few hours</li>
+        </ol>
+      </div>
+
+      <form id="buyForm">
+        <label for="buyerName">Your name</label>
+        <input id="buyerName" type="text" placeholder="e.g. Md Polok" required>
+        <label for="buyerEmail">Your email (bundle will be sent here)</label>
+        <input id="buyerEmail" type="email" placeholder="e.g. you@gmail.com" required>
+        <label for="trxId">bKash TrxID</label>
+        <input id="trxId" type="text" placeholder="e.g. BKX7A2B9CD" required>
+        <button id="buyBtn" type="submit">I Paid — Send My Bundle</button>
+        <div id="msg" class="msg"></div>
+      </form>
+      <p class="note">Please double-check your email address before submitting — the bundle is delivered there. If anything goes wrong, contact us from the <a href="contact.html">contact page</a> with your TrxID.</p>
+    </div>
+  </div>
+
+  <footer>
+    <a href="index.html">Free Tools</a> ·
+    <a href="about.html">About</a> ·
+    <a href="contact.html">Contact</a> ·
+    <a href="privacy-policy.html">Privacy Policy</a> ·
+    <a href="terms.html">Terms</a>
+    <div style="margin-top:10px;">© ToolNest — toolnest.cc.cd</div>
+  </footer>
+
+<script>
+document.getElementById('buyForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var name = document.getElementById('buyerName').value.trim();
+  var email = document.getElementById('buyerEmail').value.trim();
+  var trx = document.getElementById('trxId').value.trim();
+  var btn = document.getElementById('buyBtn');
+  var msg = document.getElementById('msg');
+  msg.className = 'msg'; msg.textContent = '';
+  if (!name || !email || !trx) {
+    msg.className = 'msg err';
+    msg.textContent = 'Please fill in your name, email and bKash TrxID.';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  fetch('https://formsubmit.co/ajax/polok2412@gmail.com', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      _subject: 'NEW BUNDLE ORDER: ' + name + ' (' + trx + ')',
+      product: 'Ultimate Content Bundle - 299 BDT',
+      buyer_name: name,
+      buyer_email: email,
+      bkash_trxid: trx,
+      _template: 'table'
+    })
+  }).then(function (r) { return r.json(); }).then(function () {
+    msg.className = 'msg ok';
+    msg.textContent = '✅ Order received! We are verifying your bKash payment. Your bundle will be emailed to ' + email + ' within a few hours. Please also check your spam folder.';
+    btn.textContent = 'Order Sent ✓';
+  }).catch(function () {
+    msg.className = 'msg err';
+    msg.textContent = 'Something went wrong while sending. Please try again, or contact us with your TrxID: ' + trx;
+    btn.disabled = false;
+    btn.textContent = 'I Paid — Send My Bundle';
+  });
+});
+</script>
+</body>
+</html>
