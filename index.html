@@ -5481,9 +5481,11 @@ function genSEO(){
   var T=topic.replace(/\b\w/g,function(c){return c.toUpperCase();});
   var words=topic.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(function(w){return w.length>2;});
   var tags=words.map(function(w){return '#'+w;}).join(' ');
-  var titles=[T+" | You Won't Believe This!",'Amazing '+T+' - Full Video',T+' Explained in Simple Words','Best '+T+' Video 2026',T+' - Watch Till The End!'];
+  var titles=[T+" | You Won't Believe This! #shorts #viral",'Amazing '+T+' #shorts #trending',T+' Explained #shorts #fyp','Best '+T+' 2026 #shorts #viralvideo',T+' - Watch Till End! #shorts #youtube'];
   var desc='Welcome! In this video we explore '+topic+'. Watch till the end for the most interesting part!\n\nLike, share and subscribe for more videos like this.\n\n'+(link?('Watch here: '+link+'\n\n'):'')+tags+' #viral #trending #video';
-  var html='<h3>SEO Titles (copy one)</h3>';
+  var vid=(link.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/)||[])[1];
+  var html=vid?('<div style="max-width:360px;margin:0 auto 16px"><iframe width="100%" height="640" src="https://www.youtube.com/embed/'+vid+'" frameborder="0" allowfullscreen style="border-radius:14px"></iframe></div>'):'';
+  html+='<h3>SEO Titles (copy one)</h3>';
   titles.forEach(function(t){html+='<p style="background:#f6f7ff;padding:10px;border-radius:10px">'+t+'</p>';});
   html+='<h3>SEO Description</h3><textarea rows="8" style="width:100%">'+desc+'</textarea>';
   html+='<h3>Hashtags</h3><textarea rows="3" style="width:100%">'+tags+' #viral #trending #fyp #video #youtube</textarea>';
