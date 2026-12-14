@@ -92,7 +92,7 @@ header.site{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-
 .inv-line input[type=number]{flex:1;min-width:70px}
 .inv-line .inv-del{flex:0 0 auto;background:#fff;border:1px solid var(--border);border-radius:10px;cursor:pointer;padding:0 12px;font-size:16px}
 .inv-note{width:100%;margin-top:6px;box-sizing:border-box}
-.inv-disc-wrap{display:flex;gap:6px}
+.inv-disc-wrap{display:flex;gap:6px;position:relative;z-index:2}
 .inv-disc-wrap input{flex:1;min-width:0}
 .inv-disc-wrap select{flex:0 0 auto}
 .inv-table .inv-item-note{display:block;font-size:12px;color:#666;margin-top:2px}
@@ -1377,7 +1377,7 @@ a.share-btn:hover{text-decoration:none}
     <button class="btn btn-secondary" onclick="invAddRow()">Add item</button>
     <div class="row">
       <div><label for="inv-vat">VAT / Tax (%)</label><input type="number" id="inv-vat" value="0" min="0" max="100" step="0.01"></div>
-      <div><label for="inv-discount">Discount</label><div class="inv-disc-wrap"><input type="number" id="inv-discount" value="0" min="0" step="0.01"><select id="inv-discount-type" aria-label="Discount type" onchange="var pv=$('inv-preview'); if(pv && !pv.hidden){ invGenerate(); }"><option value="pct" selected>%</option><option value="amt">Amount</option></select></div></div>
+      <div><label for="inv-discount">Discount</label><div class="inv-disc-wrap"><input type="number" id="inv-discount" value="" placeholder="0" min="0" step="0.01" inputmode="decimal" oninput="var pv=document.getElementById('inv-preview'); if(pv && !pv.hidden){ invGenerate(); }"><select id="inv-discount-type" aria-label="Discount type" onchange="var pv=$('inv-preview'); if(pv && !pv.hidden){ invGenerate(); }"><option value="pct" selected>%</option><option value="amt">Amount</option></select></div></div>
     </div>
     <div class="rps-buttons">
       <button class="btn" onclick="invGenerate()">Generate Invoice</button>
