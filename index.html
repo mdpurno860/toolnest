@@ -1528,7 +1528,25 @@ a.share-btn:hover{text-decoration:none}
     <label for="bc-left">Photo left / right</label>
     <input type="range" id="bc-left" min="-250" max="250" value="0" oninput="drawBirthdayCard()">
     <label for="bc-name">Name on card</label>
-    <input type="text" id="bc-name" placeholder="e.g. Sayem Sultan Raja" oninput="drawBirthdayCard()">
+    <input type="text" id="bc-name" placeholder="e.g. John Smith" oninput="drawBirthdayCard()">
+    <label for="bc-font">Name font</label>
+    <select id="bc-font" onchange="drawBirthdayCard()">
+      <option value="Georgia, serif">Elegant Serif</option>
+      <option value="'Brush Script MT', cursive">Script</option>
+      <option value="Arial, sans-serif">Modern</option>
+      <option value="'Times New Roman', serif">Classic</option>
+      <option value="Verdana, sans-serif">Bold Clean</option>
+    </select>
+    <label for="bc-color">Name color</label>
+    <input type="color" id="bc-color" value="#f3d27a" onchange="drawBirthdayCard()">
+    <label for="bc-style">Name style</label>
+    <select id="bc-style" onchange="drawBirthdayCard()">
+      <option value="italic 700">Italic Bold</option>
+      <option value="700">Bold</option>
+      <option value="italic">Italic</option>
+      <option value="400">Normal</option>
+    </select>
+    <p class="muted">Tip: drag the name on the card with your finger to move it anywhere.</p>
     <canvas id="bc-canvas" width="900" height="1800" style="width:100%;max-width:420px;display:block;margin:14px auto;border-radius:12px"></canvas>
     <button class="btn" onclick="downloadBirthdayCard()">Download card (PNG)</button>
     <div class="result" id="bc-result" hidden></div>
@@ -5389,12 +5407,12 @@ function drawBirthdayCard(){
       if(name){
         ctx.save();
         ctx.textAlign='center';
-        ctx.fillStyle='#f3d27a';
+        ctx.fillStyle=($('bc-color')?$('bc-color').value:'#f3d27a');
         ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=8;
         var size=64;
-        ctx.font='italic 700 '+size+'px Georgia, serif';
-        while(ctx.measureText(name).width>800&&size>28){ size-=4; ctx.font='italic 700 '+size+'px Georgia, serif'; }
-        ctx.fillText(name,450,1690);
+        var ff=$('bc-font')?$('bc-font').value:'Georgia, serif'; var st=$('bc-style')?$('bc-style').value:'italic 700'; ctx.font=st+' '+size+'px '+ff;
+        while(ctx.measureText(name).width>800&&size>28){ size-=4; ctx.font=st+' '+size+'px '+ff; }
+        ctx.fillText(name,window.bcNameX||450,window.bcNameY||1690);
         ctx.restore();
       }
     }
@@ -5491,6 +5509,22 @@ function genSEO(){
   html+='<h3>Hashtags</h3><textarea rows="3" style="width:100%">'+tags+' #viral #trending #fyp #video #youtube</textarea>';
   document.getElementById('seo-out').innerHTML=html;
 }
+</script>
+<script>
+(function(){
+  var c=document.getElementById('bc-canvas'); if(!c) return;
+  var drag=false;
+  function pos(e){ var r=c.getBoundingClientRect(); var t=e.touches?e.touches[0]:e;
+    return {x:(t.clientX-r.left)*900/r.width, y:(t.clientY-r.top)*1800/r.height}; }
+  function start(e){ var p=pos(e); var nx=window.bcNameX||450, ny=window.bcNameY||1690;
+    if(Math.abs(p.x-nx)<320 && Math.abs(p.y-ny)<90){ drag=true; e.preventDefault(); } }
+  function move(e){ if(!drag) return; var p=pos(e); window.bcNameX=p.x; window.bcNameY=p.y; e.preventDefault(); drawBirthdayCard(); }
+  function end(){ drag=false; }
+  c.addEventListener('touchstart',start,{passive:false});
+  c.addEventListener('touchmove',move,{passive:false});
+  c.addEventListener('touchend',end);
+  c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); c.addEventListener('mouseup',end);
+})();
 </script>
 </body>
 </html>
