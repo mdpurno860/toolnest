@@ -8,26 +8,6 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"ToolNest","alternateName":"ToolNest — Free Online Tools","url":"https://toolnest.cc.cd/"}
 
-function toggleSideMenu(){
-  var m=document.getElementById('side-menu'),o=document.getElementById('menu-overlay');
-  var open=m.classList.toggle('open'); o.classList.toggle('open',open);
-  if(open && !document.getElementById('side-menu-list').children.length){
-    var list=document.getElementById('side-menu-list');
-    document.querySelectorAll('.card[onclick]').forEach(function(c){
-      var oc=c.getAttribute('onclick'); var mm=oc.match(/openTool\('([^']+)'\)/);
-      var h=c.querySelector('h3'); if(!mm||!h) return;
-      var a=document.createElement('a'); a.href='#'; a.textContent=h.textContent;
-      a.onclick=function(e){e.preventDefault();toggleSideMenu();openTool(mm[1]);};
-      list.appendChild(a);
-    });
-  }
-}
-function filterSideMenu(){
-  var q=document.getElementById('menu-search').value.toLowerCase();
-  document.querySelectorAll('#side-menu-list a').forEach(function(a){
-    a.style.display=a.textContent.toLowerCase().indexOf(q)>-1?'block':'none';
-  });
-}
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8053367934389307" crossorigin="anonymous"></script>
 <link rel="icon" type="image/png" sizes="512x512" href="https://toolnest.cc.cd/logo.png">
@@ -5461,6 +5441,28 @@ invAuthInit();
 <!-- Anonymous visit counter: counts page visits only. No cookies, no personal data. -->
 <script>
 (function(){try{fetch('https://oohzwuxculzfomhdvojw.supabase.co/rest/v1/visits',{method:'POST',headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vaHp3dXhjdWx6Zm9taGR2b2p3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTgxNTYsImV4cCI6MjExMDgzNDE1Nn0.kVahzBzrrKK5zhSgipmqPC3fuSRh38rPf062NF4hBD8','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vaHp3dXhjdWx6Zm9taGR2b2p3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTgxNTYsImV4cCI6MjExMDgzNDE1Nn0.kVahzBzrrKK5zhSgipmqPC3fuSRh38rPf062NF4hBD8','Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({page:location.pathname}),keepalive:true}).catch(function(){});}catch(e){}})();
+</script>
+<script>
+function toggleSideMenu(){
+  var m=document.getElementById('side-menu'),o=document.getElementById('menu-overlay');
+  var open=m.classList.toggle('open'); o.classList.toggle('open',open);
+  if(open && !document.getElementById('side-menu-list').children.length){
+    var list=document.getElementById('side-menu-list');
+    document.querySelectorAll('.card[onclick]').forEach(function(c){
+      var oc=c.getAttribute('onclick'); var mm=oc.match(/openTool\('([^']+)'\)/);
+      var h=c.querySelector('h3'); if(!mm||!h) return;
+      var a=document.createElement('a'); a.href='#'; a.textContent=h.textContent;
+      a.onclick=function(e){e.preventDefault();toggleSideMenu();openTool(mm[1]);};
+      list.appendChild(a);
+    });
+  }
+}
+function filterSideMenu(){
+  var q=document.getElementById('menu-search').value.toLowerCase();
+  document.querySelectorAll('#side-menu-list a').forEach(function(a){
+    a.style.display=a.textContent.toLowerCase().indexOf(q)>-1?'block':'none';
+  });
+}
 </script>
 </body>
 </html>
