@@ -5730,11 +5730,11 @@ function genImage(){
     pimg.src=URL.createObjectURL(photo);
     return;
   }
-  igPromptEN(prompt).then(function(enPrompt){ var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false';
+  igPromptEN(prompt).then(function(enPrompt){ var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false&model=turbo';
   var img=new Image(); img.crossOrigin='anonymous';
   var tries=0;
   img.onload=function(){
-    if(img.naturalWidth<600 && tries<3){ tries++; out.innerHTML='<p>Busy right now — waiting and retrying automatically... ('+tries+'/3)</p>'; setTimeout(function(){ img.src=url.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
+    if(img.naturalWidth<600 && tries<3){ tries++; out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your image/video is being made automatically — do not close this page. ('+tries+'/3)</p>'; setTimeout(function(){ img.src=url.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
     var cv=document.createElement('canvas'); cv.width=1024; cv.height=1024;
     var ctx=cv.getContext('2d');
     ctx.drawImage(img,0,0,img.width,img.height*0.92,0,0,1024,1024);
@@ -5762,7 +5762,7 @@ function genVideo(){
     var img=new Image(); if(!isPhoto) img.crossOrigin='anonymous';
     var vtries=0;
     img.onload=function(){
-      if(!isPhoto && img.naturalWidth<600 && vtries<3){ vtries++; out.innerHTML='<p>Busy right now — waiting and retrying automatically... ('+vtries+'/3)</p>'; setTimeout(function(){ img.src=src.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
+      if(!isPhoto && img.naturalWidth<600 && vtries<3){ vtries++; out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your image/video is being made automatically — do not close this page. ('+vtries+'/3)</p>'; setTimeout(function(){ img.src=src.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
       var cv=document.createElement('canvas'); cv.width=VW; cv.height=VH;
       var ctx=cv.getContext('2d');
       var stream=cv.captureStream(30);
@@ -5796,7 +5796,7 @@ function genVideo(){
     img.src=src;
   }
   if(photo){ startWith(URL.createObjectURL(photo),true); }
-  else{ igPromptEN(prompt).then(function(enPrompt){ startWith('https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt)+'?width='+VW+'&height='+VH+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false',false); }); }
+  else{ igPromptEN(prompt).then(function(enPrompt){ startWith('https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt)+'?width='+VW+'&height='+VH+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false&model=turbo',false); }); }
 }
 </script>
 <script>
