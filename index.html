@@ -5637,7 +5637,8 @@ function igShowCanvas(cv,name){
 }
 function igPhotoEffect(ctx,w,h,prompt){
   var q=prompt.toLowerCase();
-  if(/cartoon|anime|comic/.test(q)){ ctx.filter='saturate(1.9) contrast(1.25) brightness(1.05)'; }
+  if(/ghibli/.test(q)){ ctx.filter='saturate(1.45) contrast(0.92) brightness(1.14) hue-rotate(-6deg)'; }
+  else if(/cartoon|anime|comic/.test(q)){ ctx.filter='saturate(1.9) contrast(1.25) brightness(1.05)'; }
   else if(/black|white|b&w|bw|mono/.test(q)){ ctx.filter='grayscale(1) contrast(1.15)'; }
   else if(/vintage|old|retro|sepia/.test(q)){ ctx.filter='sepia(0.75) contrast(1.05) brightness(0.98)'; }
   else if(/blur|soft|dream/.test(q)){ ctx.filter='blur(2px) saturate(1.2) brightness(1.08)'; }
@@ -5663,9 +5664,9 @@ function genImage(){
       igPhotoEffect(ctx,1024,1024,prompt);
       ctx.drawImage(pimg,(1024-w)/2,(1024-h)/2,w,h);
       ctx.filter='none';
-      if(/cartoon|anime|comic/.test(prompt.toLowerCase())){
+      if(/ghibli|cartoon|anime|comic/.test(prompt.toLowerCase())){
         var d=ctx.getImageData(0,0,1024,1024), px=d.data;
-        for(var i=0;i<px.length;i+=4){ for(var j=0;j<3;j++){ px[i+j]=Math.round(px[i+j]/64)*64; } }
+        for(var i=0;i<px.length;i+=4){ for(var j=0;j<3;j++){ var step=/ghibli/.test(prompt.toLowerCase())?42:64; px[i+j]=Math.min(255,Math.round(px[i+j]/step)*step+14); } }
         ctx.putImageData(d,0,0);
       }
       igWatermark(ctx,1024,1024);
