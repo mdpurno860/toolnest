@@ -5617,15 +5617,15 @@ async function igRedeem(){
   msg.textContent=amount+' credits added! Credits left: '+igCredits();
 }
 function igIsPremium(){ try{ return !!(window.invPremium && invPremium.validUntil && new Date(invPremium.validUntil) > new Date()); }catch(e){ return false; } }
+var igLogoImg=new Image(); igLogoImg.src='logo.png';
 function igWatermark(ctx,w,h){
+  // cover any third-party watermark bottom-right
+  ctx.save(); ctx.fillStyle='rgba(20,16,60,.55)';
+  var bw=Math.round(w*0.34), bh=Math.round(h*0.07);
+  ctx.beginPath(); ctx.roundRect(w-bw-10,h-bh-10,bw,bh,12); ctx.fill(); ctx.restore();
   if(igIsPremium()) return;
-  ctx.save();
-  ctx.font='800 '+Math.max(20,Math.round(w*0.035))+'px Arial';
-  ctx.textAlign='right'; ctx.textBaseline='bottom';
-  ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=6;
-  ctx.fillStyle='rgba(255,255,255,.92)';
-  ctx.fillText('ToolNest', w-18, h-14);
-  ctx.restore();
+  var s=Math.round(w*0.09);
+  if(igLogoImg.complete && igLogoImg.naturalWidth){ ctx.save(); ctx.globalAlpha=.95; ctx.drawImage(igLogoImg,w-s-18,h-s-18,s,s); ctx.restore(); }
 }
 function igShowCanvas(cv,name){
   var out=document.getElementById('ig-out');
