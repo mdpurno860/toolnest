@@ -5710,7 +5710,7 @@ function genImage(){
     pimg.src=URL.createObjectURL(photo);
     return;
   }
-  var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
+  var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false';
   var img=new Image(); img.crossOrigin='anonymous';
   img.onload=function(){
     var cv=document.createElement('canvas'); cv.width=1024; cv.height=1024;
@@ -5760,7 +5760,7 @@ function genVideo(){
     })();
   };
   img.onerror=function(){ out.innerHTML='<p>Video failed, try again. No credits were used.</p>'; };
-  img.src=photo ? URL.createObjectURL(photo) : 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
+  img.src=photo ? URL.createObjectURL(photo) : 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false';
 }
 </script>
 <script>
