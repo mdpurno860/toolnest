@@ -1532,6 +1532,20 @@ a.share-btn:hover{text-decoration:none}
     </div>
     <input type="file" id="ig-photo" accept="image/*" onchange="igPhotoPreview()" hidden>
     <div id="ig-photo-preview"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+      <label style="flex:1;min-width:140px">Video ratio
+        <select id="ig-ratio" style="width:100%;padding:12px;border-radius:12px">
+          <option value="720x1280">9:16 (Shorts/Reels)</option>
+          <option value="1280x720">16:9 (YouTube)</option>
+          <option value="1080x1080">1:1 (Square)</option>
+          <option value="1080x1350">4:5 (Post)</option>
+        </select></label>
+      <label style="flex:1;min-width:140px">Video sound
+        <select id="ig-sound" style="width:100%;padding:12px;border-radius:12px">
+          <option value="off">No sound</option>
+          <option value="on">Sound on 🎵</option>
+        </select></label>
+    </div>
     <button class="btn" onclick="genImage()">Generate Image (1 credit)</button>
     <button class="btn" onclick="genVideo()">Generate Video (10 credits)</button>
     <div id="ig-out" style="margin-top:16px;text-align:center"></div>
@@ -5743,9 +5757,10 @@ function genVideo(){
   var img=new Image(); if(!photo) img.crossOrigin='anonymous';
   img.onload=function(){
     igSpend(10);
-    var cv=document.createElement('canvas'); cv.width=720; cv.height=1280;
+    var rp=(document.getElementById('ig-ratio').value||'720x1280').split('x'); var VW=+rp[0],VH=+rp[1]; var cv=document.createElement('canvas'); cv.width=VW; cv.height=VH;
     var ctx=cv.getContext('2d');
     var stream=cv.captureStream(30);
+    if(document.getElementById('ig-sound').value==='on'){ try{ var AC=new (window.AudioContext||window.webkitAudioContext)(); var dest=AC.createMediaStreamDestination(); [261.6,329.6,392,523.3].forEach(function(fr,i){ var o=AC.createOscillator(),g=AC.createGain(); o.type='sine'; o.frequency.value=fr; g.gain.setValueAtTime(0,AC.currentTime+i*0.4); g.gain.linearRampToValueAtTime(0.12,AC.currentTime+i*0.4+0.3); g.gain.linearRampToValueAtTime(0,AC.currentTime+5); o.connect(g); g.connect(dest); o.start(AC.currentTime+i*0.4); o.stop(AC.currentTime+5); }); dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);}); }catch(e){} }
     var rec=new MediaRecorder(stream,{mimeType:'video/webm'});
     var chunks=[]; rec.ondataavailable=function(e){chunks.push(e.data);};
     rec.onstop=function(){
@@ -5758,10 +5773,10 @@ function genVideo(){
     (function frame(){
       var t=(Date.now()-start)/5000;
       if(t>=1){ rec.stop(); return; }
-      var scale=Math.max(720/img.width,1280/img.height)*(1+t*0.25);
+      var scale=Math.max(VW/img.width,VH/img.height)*(1+t*0.25);
       var w=img.width*scale,h=img.height*scale;
-      ctx.drawImage(img,(720-w)/2,(1280-h)/2,w,h);
-      igWatermark(ctx,720,1280);
+      ctx.drawImage(img,(VW-w)/2,(VH-h)/2,w,h);
+      igWatermark(ctx,VW,VH);
       requestAnimationFrame(frame);
     })();
   };
