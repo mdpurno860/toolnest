@@ -1509,6 +1509,9 @@ a.share-btn:hover{text-decoration:none}
     <p class="panel-desc">Paste your video link, write your video topic, and get SEO title, description and hashtags ready to copy.</p>
     <label for="seo-link">Your video link</label>
     <input type="url" id="seo-link" placeholder="https://youtube.com/watch?v=...">
+    <label for="seo-file">Or choose your video file</label>
+    <input type="file" id="seo-file" accept="video/*" onchange="seoVideoPreview()">
+    <div id="seo-video-preview"></div>
     <label for="seo-topic">Video topic / keywords</label>
     <input type="text" id="seo-topic" placeholder="e.g. amazing facts about space">
     <button class="btn" onclick="genSEO()">Generate SEO</button>
@@ -5525,6 +5528,15 @@ function genSEO(){
   c.addEventListener('touchend',end);
   c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); c.addEventListener('mouseup',end);
 })();
+</script>
+<script>
+function seoVideoPreview(){
+  var f=document.getElementById('seo-file').files[0]; if(!f) return;
+  var url=URL.createObjectURL(f);
+  document.getElementById('seo-video-preview').innerHTML='<video src="'+url+'" controls style="width:100%;max-width:360px;display:block;margin:12px auto;border-radius:14px"></video>';
+  var t=document.getElementById('seo-topic');
+  if(!t.value){ t.value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '); }
+}
 </script>
 </body>
 </html>
