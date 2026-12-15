@@ -489,7 +489,9 @@ function setCountry(val) {
   setPayMethod(currentCountry === 'bd' ? 'bkash' : 'crypto');
 }
 
+function shopLoggedIn(){ return !document.getElementById('shop-auth-logged').hidden; }
 function selectProduct(name, price) {
+  if(!shopLoggedIn()){ alert('Please sign up or log in first, then you can buy.'); document.getElementById('loginCard').scrollIntoView({behavior:'smooth'}); return; }
   var sel = document.getElementById('productSel');
   sel.value = name + '|' + price;
   updateAmountText();
@@ -575,6 +577,7 @@ function shopAuthLogout(){
 
 document.getElementById('buyForm').addEventListener('submit', function (e) {
   e.preventDefault();
+  if(!shopLoggedIn()){ alert('Please sign up or log in first, then you can buy.'); document.getElementById('loginCard').scrollIntoView({behavior:'smooth'}); return; }
   var parts = document.getElementById('productSel').value.split('|');
   var product = parts[0], price = parts[1];
   var name = document.getElementById('buyerName').value.trim();
