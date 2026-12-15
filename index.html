@@ -5620,9 +5620,9 @@ function igIsPremium(){ try{ return !!(window.invPremium && invPremium.validUnti
 var igLogoImg=new Image(); igLogoImg.src='logo.png';
 function igWatermark(ctx,w,h){
   // cover any third-party watermark bottom-right
-  ctx.save(); ctx.fillStyle='rgba(20,16,60,.55)';
+  ctx.save(); ctx.fillStyle='rgba(20,16,60,.85)';
   var bw=Math.round(w*0.34), bh=Math.round(h*0.07);
-  ctx.beginPath(); ctx.roundRect(w-bw-10,h-bh-10,bw,bh,12); ctx.fill(); ctx.restore();
+  ctx.fillRect(w-bw-10,h-bh-10,bw,bh); ctx.restore();
   if(igIsPremium()) return;
   var s=Math.round(w*0.09);
   if(igLogoImg.complete && igLogoImg.naturalWidth){ ctx.save(); ctx.globalAlpha=.95; ctx.drawImage(igLogoImg,w-s-18,h-s-18,s,s); ctx.restore(); }
@@ -5717,7 +5717,7 @@ function genImage(){
   img.onload=function(){
     var cv=document.createElement('canvas'); cv.width=1024; cv.height=1024;
     var ctx=cv.getContext('2d');
-    ctx.drawImage(img,0,0,1024,1024);
+    ctx.drawImage(img,0,0,img.width,img.height*0.92,0,0,1024,1024);
     igWatermark(ctx,1024,1024);
     igSpend(1);
     igShowCanvas(cv,'toolnest-image.png');
