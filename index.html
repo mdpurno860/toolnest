@@ -415,6 +415,7 @@ a.share-btn:hover{text-decoration:none}
 
   <div class="sec-head"><h2 class="section-title" id="sec-important">Important tools</h2><span class="sec-count" data-count="26">26 tools</span></div>
   <div class="grid" id="grid-useful">
+<article class="card" tabindex="0" role="button" onclick="openTool('gaming')" onkeydown="if(event.key==='Enter')openTool('gaming')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new">NEW</span><h3>Gaming Zone 🎮</h3><p>PUBG & Free Fire: stylish names, sensitivity & gaming DP maker.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('imagegen')" onkeydown="if(event.key==='Enter')openTool('imagegen')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new">NEW</span><h3>AI Image Generator</h3><p>Type anything and create beautiful AI images free.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('seocenter')" onkeydown="if(event.key==='Enter')openTool('seocenter')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new">NEW</span><h3>SEO Center</h3><p>Paste your video link and get SEO title, description and hashtags.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('birthdaycard')" onkeydown="if(event.key==='Enter')openTool('birthdaycard')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>Birthday Card Maker</h3><p>Add a photo and name to a luxury birthday card and download it.</p></article>
@@ -1514,7 +1515,60 @@ a.share-btn:hover{text-decoration:none}
   </section>
   
   
-  <section class="tool-panel" id="tool-imagegen" hidden>
+  <section class="tool-panel" id="tool-gaming" hidden>
+<h2>Gaming Zone 🎮</h2>
+<p class="panel-desc">For PUBG & Free Fire players — stylish name, best sensitivity and gaming DP, all in one place.</p>
+
+<h3>1. Gaming Name Generator</h3>
+<label>Your name</label><input type="text" id="gm-name" placeholder="e.g. Polok">
+<button class="btn" onclick="gmNames()">Generate Stylish Names</button>
+<div id="gm-names" style="margin:12px 0"></div>
+
+<h3>2. Sensitivity Generator</h3>
+<label>Game</label><select id="gm-game"><option>Free Fire</option><option>PUBG Mobile</option></select>
+<label>Your phone RAM</label><select id="gm-ram"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4" selected>4 GB</option><option value="6">6 GB</option><option value="8">8 GB+</option></select>
+<button class="btn" onclick="gmSens()">Get Best Sensitivity</button>
+<div id="gm-sens" style="margin:12px 0"></div>
+
+<h3>3. Gaming DP / Logo Maker</h3>
+<label>Your gaming name</label><input type="text" id="gm-dpname" placeholder="e.g. POLOK FF">
+<label>Style</label><select id="gm-dpstyle"><option value="fire">🔥 Fire</option><option value="neon">💜 Neon</option><option value="gold">👑 Gold</option><option value="ice">❄️ Ice</option></select>
+<button class="btn" onclick="gmDP()">Make My DP</button>
+<div id="gm-dp" style="margin:12px 0;text-align:center"></div>
+</section>
+<script>
+function gmNames(){
+ var n=(document.getElementById('gm-name').value.trim()||'PLAYER');
+ var sym=['꧁༺','★彡','『','亗','乂','⚡','☠','♛','么','メ'];
+ var end=['༻꧂','彡★','』','亗','乂','⚡','☠','♛','么','メ'];
+ var fonts=[function(s){return s.toUpperCase()},function(s){return s.split('').join(' ')},function(s){return s.replace(/a/gi,'α').replace(/e/gi,'є').replace(/o/gi,'σ').replace(/s/gi,'ѕ')}];
+ var html='';
+ for(var i=0;i<10;i++){ var name=sym[i]+fonts[i%3](n)+end[i];
+  html+='<div style="display:flex;justify-content:space-between;align-items:center;background:#eef2ff;padding:10px 14px;border-radius:12px;margin:6px 0"><b>'+name+'</b><button class="btn" onclick="navigator.clipboard.writeText(this.previousSibling.textContent);this.textContent=\'Copied ✓\'">Copy</button></div>'; }
+ document.getElementById('gm-names').innerHTML=html;
+}
+function gmSens(){
+ var ram=+document.getElementById('gm-ram').value, game=document.getElementById('gm-game').value;
+ var g=Math.min(200,150+ram*6), red=Math.min(200,140+ram*7), scope=Math.min(200,120+ram*6), awm=Math.min(200,90+ram*5);
+ document.getElementById('gm-sens').innerHTML='<div style="background:#eef2ff;padding:16px;border-radius:14px"><b>'+game+' Best Sensitivity ('+ram+'GB phone)</b><br>General: <b>'+g+'</b><br>Red Dot: <b>'+red+'</b><br>2x Scope: <b>'+scope+'</b><br>4x Scope: <b>'+Math.max(50,scope-25)+'</b><br>AWM Scope: <b>'+awm+'</b><br>Free Look: <b>90</b><br><small>Tip: practice in training ground 10 minutes daily for headshots.</small></div>';
+}
+function gmDP(){
+ var name=(document.getElementById('gm-dpname').value.trim()||'GAMER').toUpperCase();
+ var st=document.getElementById('gm-dpstyle').value;
+ var cv=document.createElement('canvas'); cv.width=1080; cv.height=1080; var x=cv.getContext('2d');
+ var grad=x.createLinearGradient(0,0,1080,1080);
+ var cols={fire:['#1a0505','#7f1d1d','#f97316'],neon:['#12082e','#4c1d95','#db2777'],gold:['#1c1403','#713f12','#f59e0b'],ice:['#031525','#0c4a6e','#38bdf8']}[st];
+ grad.addColorStop(0,cols[0]); grad.addColorStop(.6,cols[1]); grad.addColorStop(1,cols[2]);
+ x.fillStyle=grad; x.fillRect(0,0,1080,1080);
+ x.strokeStyle='rgba(255,255,255,.85)'; x.lineWidth=10; x.beginPath(); x.arc(540,500,380,0,7); x.stroke();
+ x.fillStyle='#fff'; x.textAlign='center'; x.font='900 150px Arial'; x.fillText(name.slice(0,2),540,560);
+ x.font='900 84px Arial'; x.fillText(name,540,970);
+ x.font='700 44px Arial'; x.fillText('★ GAMING ★',540,160);
+ var url=cv.toDataURL('image/png');
+ document.getElementById('gm-dp').innerHTML='<img src="'+url+'" style="width:100%;max-width:360px;border-radius:20px"><br><a class="btn" href="'+url+'" download="gaming-dp.png">Download DP</a>';
+}
+</script>
+<section class="tool-panel" id="tool-imagegen" hidden>
     <div style="display:flex;gap:18px;flex-wrap:wrap">
       <aside style="flex:0 0 170px;background:rgba(255,255,255,.06);border:1px solid rgba(180,150,255,.35);border-radius:18px;padding:16px">
         <p><b>ToolNest AI</b></p>
