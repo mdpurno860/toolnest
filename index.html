@@ -1518,13 +1518,13 @@ a.share-btn:hover{text-decoration:none}
     <div style="display:flex;gap:18px;flex-wrap:wrap">
       <aside style="flex:0 0 170px;background:rgba(255,255,255,.06);border:1px solid rgba(180,150,255,.35);border-radius:18px;padding:16px">
         <p><b>ToolNest AI</b></p>
-        <p>🏠 Home</p><p>🖼 Create Image</p><p>🎬 Create Video</p><p>✨ Styles</p><p>🪙 Credits</p><p>👑 Premium</p><p>⚙ Settings</p>
+        <p>🏠 Home</p><p>🖼 Create Image</p><p>🎬 Create Video</p><p>🪙 Credits</p><p>👑 Premium</p><p>⚙ Settings</p>
         <hr style="border-color:rgba(255,255,255,.15)">
-        <p style="font-size:13px;color:#cfc4ff">Capabilities<br>✓ Image Generation<br>✓ Video Generation<br>✓ 5 Styles<br>✓ HD Download</p>
+        <p style="font-size:13px;color:#cfc4ff">Capabilities<br>✓ Image Generation<br>✓ Video Generation<br>✓ Your photo + your prompt<br>✓ HD Download</p>
       </aside>
       <div style="flex:1;min-width:240px">
     <h2>AI Image Generator</h2>
-    <p class="panel-desc">Log in with your account (top of page) — all your creations stay saved here. Describe your image and create it free. <b>Credits left today: <span id="ig-credits">10</span></b></p>
+    <p class="panel-desc">Describe your image, or upload your own photo and write what to do with it. Your creations are saved on this device. <b>Credits left today: <span id="ig-credits">10</span></b></p>
     <label for="ig-photo">Upload your photo / file (optional)</label>
     <input type="file" id="ig-photo" accept="image/*" onchange="igPhotoPreview()">
     <div id="ig-photo-preview"></div>
@@ -1539,8 +1539,9 @@ a.share-btn:hover{text-decoration:none}
       <h3>Your credits are finished</h3><p>Buy credits to continue creating.</p>
       <p><b>50 credits = 50 BDT</b> &nbsp;|&nbsp; <b>150 credits = 120 BDT</b></p>
       <p>Bangladesh: bKash Send Money <b>01334738239</b><br>Other countries: Crypto USDT (BEP20) <b>0x7789AeC349ceDcCc227885Ea1eC17748E35850db</b></p>
-      <p>After payment, email your TrxID to <b>polok2412@gmail.com</b>. You will get a credit code by email — enter it below and credits are added instantly.</p><label for="ig-code">Have a credit code?</label><input type="text" id="ig-code" placeholder="TN50-XXXX-XXXX"><button class="btn" onclick="igRedeem()">Add Credits</button><p id="ig-code-msg"></p>
+      <p>After payment, email your TrxID to <b>polok2412@gmail.com</b>. You will get a credit code by email — enter it below and credits are added instantly.</p>
     </div>
+    <div style="margin-top:14px"><label for="ig-code">Have a credit code?</label><input type="text" id="ig-code" placeholder="TN50-XXXX-XXXX"><button class="btn" onclick="igRedeem()">Add Credits</button><p id="ig-code-msg"></p></div>
       </div>
     </div>
   </section>
@@ -5613,31 +5614,96 @@ async function igRedeem(){
   document.getElementById('ig-code').value='';
   msg.textContent=amount+' credits added! Credits left: '+igCredits();
 }
+function igIsPremium(){ try{ return !!(window.invPremium && invPremium.validUntil && new Date(invPremium.validUntil) > new Date()); }catch(e){ return false; } }
+function igWatermark(ctx,w,h){
+  if(igIsPremium()) return;
+  ctx.save();
+  ctx.font='800 '+Math.max(20,Math.round(w*0.035))+'px Arial';
+  ctx.textAlign='right'; ctx.textBaseline='bottom';
+  ctx.shadowColor='rgba(0,0,0,.7)'; ctx.shadowBlur=6;
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  ctx.fillText('ToolNest', w-18, h-14);
+  ctx.restore();
+}
+function igShowCanvas(cv,name){
+  var out=document.getElementById('ig-out');
+  cv.toBlob(function(blob){
+    var url=URL.createObjectURL(blob);
+    out.innerHTML='<img src="'+url+'" style="width:100%;max-width:480px;border-radius:16px"><br><a class="btn" href="'+url+'" download="'+name+'">Download Image</a>'+(igIsPremium()?'':'<p class="muted">Remove watermark: Premium 30 BDT/month</p>');
+    var thumb=document.createElement('canvas'); thumb.width=256; thumb.height=Math.round(256*cv.height/cv.width);
+    thumb.getContext('2d').drawImage(cv,0,0,thumb.width,thumb.height);
+    igSave(thumb.toDataURL('image/jpeg',0.7));
+  },'image/png');
+}
+function igPhotoEffect(ctx,w,h,prompt){
+  var q=prompt.toLowerCase();
+  if(/cartoon|anime|comic/.test(q)){ ctx.filter='saturate(1.9) contrast(1.25) brightness(1.05)'; }
+  else if(/black|white|b&w|bw|mono/.test(q)){ ctx.filter='grayscale(1) contrast(1.15)'; }
+  else if(/vintage|old|retro|sepia/.test(q)){ ctx.filter='sepia(0.75) contrast(1.05) brightness(0.98)'; }
+  else if(/blur|soft|dream/.test(q)){ ctx.filter='blur(2px) saturate(1.2) brightness(1.08)'; }
+  else if(/dark|night|moody/.test(q)){ ctx.filter='brightness(0.72) contrast(1.25) saturate(1.1)'; }
+  else if(/bright|sunny|glow/.test(q)){ ctx.filter='brightness(1.22) saturate(1.35) contrast(1.05)'; }
+  else { ctx.filter='saturate(1.25) contrast(1.1) brightness(1.04)'; }
+}
 function genImage(){
   var prompt=document.getElementById('ig-prompt').value.trim();
-  if(!prompt){ alert('Please describe your image'); return; }
+  var photo=document.getElementById('ig-photo').files[0];
+  if(!prompt && !photo){ alert('Please describe your image, or upload a photo'); return; }
   var c=igCredits();
   if(c<=0){ document.getElementById('ig-buy').hidden=false; document.getElementById('ig-buy').scrollIntoView({behavior:'smooth'}); return; }
-  igSpend(1);
-  var full=prompt;
-  var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true'; igSave(url);
-  document.getElementById('ig-out').innerHTML='<p>Creating your image... wait a little</p><div style="position:relative;display:inline-block"><img src="'+url+'" style="width:100%;max-width:480px;border-radius:16px" onload="this.parentNode.previousSibling.remove()"><span style="position:absolute;bottom:12px;right:14px;color:#fff;font-weight:800;text-shadow:0 1px 4px #000">ToolNest</span></div><br><a class="btn" href="'+url+'" download="toolnest-image.jpg" target="_blank">Download Image</a><p class="muted">Remove watermark: Premium 30 BDT/month</p>';
+  var out=document.getElementById('ig-out');
+  out.innerHTML='<p>Creating your image... wait a little</p>';
+  if(photo){
+    var pimg=new Image();
+    pimg.onload=function(){
+      var cv=document.createElement('canvas'); cv.width=1024; cv.height=1024;
+      var ctx=cv.getContext('2d');
+      var scale=Math.max(1024/pimg.width,1024/pimg.height);
+      var w=pimg.width*scale, h=pimg.height*scale;
+      igPhotoEffect(ctx,1024,1024,prompt);
+      ctx.drawImage(pimg,(1024-w)/2,(1024-h)/2,w,h);
+      ctx.filter='none';
+      if(/cartoon|anime|comic/.test(prompt.toLowerCase())){
+        var d=ctx.getImageData(0,0,1024,1024), px=d.data;
+        for(var i=0;i<px.length;i+=4){ for(var j=0;j<3;j++){ px[i+j]=Math.round(px[i+j]/64)*64; } }
+        ctx.putImageData(d,0,0);
+      }
+      igWatermark(ctx,1024,1024);
+      igSpend(1);
+      igShowCanvas(cv,'toolnest-image.png');
+      URL.revokeObjectURL(pimg.src);
+    };
+    pimg.onerror=function(){ out.innerHTML='<p>That photo could not be opened. Try another photo. No credit was used.</p>'; };
+    pimg.src=URL.createObjectURL(photo);
+    return;
+  }
+  var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
+  var img=new Image(); img.crossOrigin='anonymous';
+  img.onload=function(){
+    var cv=document.createElement('canvas'); cv.width=1024; cv.height=1024;
+    var ctx=cv.getContext('2d');
+    ctx.drawImage(img,0,0,1024,1024);
+    igWatermark(ctx,1024,1024);
+    igSpend(1);
+    igShowCanvas(cv,'toolnest-image.png');
+  };
+  img.onerror=function(){ out.innerHTML='<p>Image failed, please try again. No credit was used.</p>'; };
+  img.src=url;
 }
 document.addEventListener('DOMContentLoaded',function(){ var e=document.getElementById('ig-credits'); if(e) e.textContent=igCredits(); });
 </script>
 <script>
 function genVideo(){
   var prompt=document.getElementById('ig-prompt').value.trim();
-  if(!prompt){ alert('Please describe your video'); return; }
+  var photo=document.getElementById('ig-photo').files[0];
+  if(!prompt && !photo){ alert('Please describe your video, or upload a photo'); return; }
   var c=igCredits();
   if(c<10){ document.getElementById('ig-buy').hidden=false; document.getElementById('ig-buy').scrollIntoView({behavior:'smooth'}); return; }
-  igSpend(10);
-  var full=prompt;
-  var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
   var out=document.getElementById('ig-out');
   out.innerHTML='<p>Creating your video... wait a little</p>';
-  var img=new Image(); img.crossOrigin='anonymous';
+  var img=new Image(); if(!photo) img.crossOrigin='anonymous';
   img.onload=function(){
+    igSpend(10);
     var cv=document.createElement('canvas'); cv.width=720; cv.height=1280;
     var ctx=cv.getContext('2d');
     var stream=cv.captureStream(30);
@@ -5646,21 +5712,22 @@ function genVideo(){
     rec.onstop=function(){
       var blob=new Blob(chunks,{type:'video/webm'});
       var vurl=URL.createObjectURL(blob);
-      out.innerHTML='<div style="position:relative;display:inline-block"><span style="position:absolute;bottom:10px;right:12px;color:#fff;font-weight:800;text-shadow:0 1px 4px #000">ToolNest</span><video src="'+vurl+'" controls autoplay loop style="width:100%;max-width:360px;border-radius:16px"></video><br><a class="btn" href="'+vurl+'" download="toolnest-video.webm">Download Video</a>';
+      out.innerHTML='<video src="'+vurl+'" controls autoplay loop style="width:100%;max-width:360px;border-radius:16px"></video><br><a class="btn" href="'+vurl+'" download="toolnest-video.webm">Download Video</a>'+(igIsPremium()?'':'<p class="muted">Remove watermark: Premium 30 BDT/month</p>');
     };
     rec.start();
     var start=Date.now();
     (function frame(){
       var t=(Date.now()-start)/5000;
       if(t>=1){ rec.stop(); return; }
-      var scale=1+t*0.25;
-      var w=720*scale,h=1280*scale;
+      var scale=Math.max(720/img.width,1280/img.height)*(1+t*0.25);
+      var w=img.width*scale,h=img.height*scale;
       ctx.drawImage(img,(720-w)/2,(1280-h)/2,w,h);
+      igWatermark(ctx,720,1280);
       requestAnimationFrame(frame);
     })();
   };
-  img.onerror=function(){ out.innerHTML='<p>Video failed, try again.</p>'; };
-  img.src=url;
+  img.onerror=function(){ out.innerHTML='<p>Video failed, try again. No credits were used.</p>'; };
+  img.src=photo ? URL.createObjectURL(photo) : 'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
 }
 </script>
 <script>
