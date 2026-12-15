@@ -490,7 +490,7 @@ a.share-btn:hover{text-decoration:none}
   </div>
 
   <section class="stats-strip" aria-label="ToolNest numbers">
-    <div class="stat-item"><span class="stat-value">67</span><span class="stat-label" data-stat="statTools">Tools</span></div>
+    <div class="stat-item"><span class="stat-value">68</span><span class="stat-label" data-stat="statTools">Tools</span></div>
     <div class="stat-item"><span class="stat-value">100%</span><span class="stat-label" data-stat="statFree">Free</span></div>
     <div class="stat-item"><span class="stat-value">8</span><span class="stat-label" data-stat="statLang">Languages</span></div>
     <div class="stat-item"><span class="stat-value" data-stat="statNo">No</span><span class="stat-label" data-stat="statSignup">Sign-up</span><span class="stat-note" data-stat="statSignupNote">Sign-up is only for Premium</span></div>
@@ -1525,20 +1525,21 @@ a.share-btn:hover{text-decoration:none}
       <div style="flex:1;min-width:240px">
     <h2>AI Image Generator</h2>
     <p class="panel-desc">Log in with your account (top of page) — all your creations stay saved here. Describe your image and create it free. <b>Credits left today: <span id="ig-credits">10</span></b></p>
+    <label for="ig-photo">Upload your photo / file (optional)</label>
+    <input type="file" id="ig-photo" accept="image/*" onchange="igPhotoPreview()">
+    <div id="ig-photo-preview"></div>
     <label for="ig-prompt">Describe your image</label>
     <input type="text" id="ig-prompt" placeholder="e.g. a cute cat astronaut on the moon, realistic">
-    <label for="ig-style">Style</label>
-    <select id="ig-style"><option value="">Realistic</option><option value=", cartoon style">Cartoon</option><option value=", anime style">Anime</option><option value=", 3d render, pixar style">3D</option><option value=", digital painting">Painting</option></select>
     <button class="btn" onclick="genImage()">Generate Image (1 credit)</button>
     <button class="btn" onclick="genVideo()">Generate Video (10 credits)</button>
     <div id="ig-out" style="margin-top:16px;text-align:center"></div>
     <h3>My Creations</h3>
     <div id="ig-gallery" style="display:flex;gap:10px;flex-wrap:wrap"></div>
-    <div class="premium-box">
-      <h3>Buy More Credits</h3>
+    <div class="premium-box" id="ig-buy" hidden>
+      <h3>Your credits are finished</h3><p>Buy credits to continue creating.</p>
       <p><b>50 credits = 50 BDT</b> &nbsp;|&nbsp; <b>150 credits = 120 BDT</b></p>
       <p>Bangladesh: bKash Send Money <b>01334738239</b><br>Other countries: Crypto USDT (BEP20) <b>0x7789AeC349ceDcCc227885Ea1eC17748E35850db</b></p>
-      <p>After payment, email your TrxID to <b>polok2412@gmail.com</b> and credits will be added.</p>
+      <p>After payment, email your TrxID to <b>polok2412@gmail.com</b>. You will get a credit code by email — enter it below and credits are added instantly.</p><label for="ig-code">Have a credit code?</label><input type="text" id="ig-code" placeholder="TN50-XXXX-XXXX"><button class="btn" onclick="igRedeem()">Add Credits</button><p id="ig-code-msg"></p>
     </div>
       </div>
     </div>
@@ -5583,16 +5584,42 @@ function igCredits(){
   var k='ig-credits-'+today;
   var v=localStorage.getItem(k);
   if(v===null){ v=10; localStorage.setItem(k,v); }
-  return parseInt(v);
+  return parseInt(v)+parseInt(localStorage.getItem('ig-bonus')||'0');
+}
+function igSpend(n){
+  var today=new Date().toISOString().slice(0,10);
+  var k='ig-credits-'+today;
+  var daily=parseInt(localStorage.getItem(k)||'10');
+  var bonus=parseInt(localStorage.getItem('ig-bonus')||'0');
+  var fromDaily=Math.min(daily,n);
+  localStorage.setItem(k,daily-fromDaily);
+  localStorage.setItem('ig-bonus',bonus-(n-fromDaily));
+  document.getElementById('ig-credits').textContent=igCredits();
+}
+var IG_CODES={"73137b7e5b8ccb1db7cc80bca6fbc9fad004d3f7f75dffa8beb03742d824e753": 50, "394ca131a51528253c02f5d66b6f46c145890713652ae9e2e2bbb9458995374c": 50, "9102237890df927adabf328ec9774df6402e53c1ed3b874ee1fe261bac09bc8d": 50, "84861f5c4a8d5ab2e40b855fa36eea4610c09baa3317a705b460579a6cffb6b2": 50, "e2fbdbabf6c36ce2787b5629c9c043aa837395a441f83ec8867e9180dc874ada": 50, "5d1c630973fa2ae1962199a2acf4413e709d59c34474c798c8c453331d518f78": 50, "b8254e7faf7e99cb4bbadb6d64aacd9f5d9600e8c60ea4b2e6823cdabfef029c": 50, "50f93df559c492f9ac3f1f419fe3cd99efbd57f954c4f33615c890bea8dbbf40": 50, "5b36ee31c9ca15985d8917e203e2f5c72b7ff11ff3567c71e9e30aa5d7b8a03d": 50, "27cf9835cea8c21c214e59193f905cef48cc63d82cc1165e30becb1206d1445b": 50, "3ef87a9650308809e271135ea202d27296af33a116029baecfc3de843b142ccf": 50, "d1bd4820b68be1ffc99144c1e6fdcb5a9f95c6f20e74465e2eafe2209eb3e407": 50, "f4d04ea26d8a75602f7c3296944c57caefd88c39ff37dbac2bdbfc7486d705c7": 50, "9e2e582729114c2b833bc5ddba84507b684cd217bb4aa4a2ddb677e2b10e0624": 50, "8286a4c48eca80d4389d0ce998684b71c77e36cd40e0eccb41149d6cc946dd7a": 50, "b7a1e802eef72fb468fd04f7fd28c2b96bc199467b73ac0c6de69d8b23a5b1b6": 50, "b902a28f8794c3bc32fd7a1dffbb5c7acea51663cd3358fd3a7ca9feabbfe35e": 50, "4c3a8020c4dc69ff5b672486e2d71f9f86a8eeddfcfd41f70e61e79f5dbb91e2": 50, "2e9c121e5fbb4bb9f9f461e41abbbe6b78327a36a812e36fae7582d702cbe8ad": 50, "173c8df74366a2025e91ff48e5dd1819f05f38bb247d8dca646fd877c043f78b": 50, "f0aef28e86ef8ebab4e5794b288503a7123d4ada266a7fb794edbce2edcde418": 150, "cc631a1e30a162be3be0f6d790191b472ff7c1eaf4f3aff08435ae162434c268": 150, "916e0da912d4d752f8119f722b9ae0fa14c886d1ac7a7a1c87bb6970c356e42a": 150, "be9774745177c0b5267350da25959169e07245206b54396c8804c646c0c0024a": 150, "d6f8630f4d02cd0d2e13730d6d0b0a3fde22af5e8b79f84e19dd8053041075ca": 150, "c000d0c884e1944e54da47b38cefa96fbf10173fd35745e1a2c76ae0d03ae8ba": 150, "9c6c8ca774c123d599fb3b5dba765ae0f92a90bbf06c9059f1105444de81f7de": 150, "e4e5ff74118f56f6f28c54a7deca48c3648100807eef36f72c9b647bab8e9ef5": 150, "414eb9078f7b9629b14d04b901d53eba2c7679770546976ca637cfb6e7d4e2de": 150, "64735f8e0d644d0d24f7454a2e89cc7a53491e972b805ba7bb124ea1708fdb42": 150, "ef820d9b8cebba8a48b1c38d00858d55b8c978bee9cd85677e2091050df37179": 150, "e70e41e5c566ae26e073797f6cd38b66c0e48baf5aef167b1a4c05f4d141018a": 150, "61563ddea6be0531eda4fecde42980c054eaa5aacd7dbc41e4289757670be4ce": 150, "76b88b5c00bbf3aafd1183e215eb86ea14a77142c735053198dd0275eda9e685": 150, "28c45ac1bb5fb5496ba119865eba5bc7ea258d6d28193a253ac199bbc9e2a847": 150, "981a6836fd10f69e00562f2ea8a243db3c478ec55c015aff150c9b6e7090b39b": 150, "2485c099dee5ee9e27b2c5d9d0806d7f34984bd4d8a0a0cfdad7b52c86e9ccf4": 150, "dedb854ec359540527cd18e9f07f424304fee1767be7b959a69a9797379c05a4": 150, "8138eaf83153172b951d11a2f37a7eb4b4be73b9e170f7bbcc78c601367828f5": 150, "30eef1fa4d3449d11b91f6bce62a0fdf0949de89b3aa2dcdd34d57686e7a31c0": 150};
+async function igRedeem(){
+  var code=document.getElementById('ig-code').value.trim().toUpperCase();
+  var msg=document.getElementById('ig-code-msg');
+  if(!code){ msg.textContent='Please enter your code.'; return; }
+  var used=JSON.parse(localStorage.getItem('ig-used-codes')||'[]');
+  if(used.indexOf(code)>=0){ msg.textContent='This code was already used on this device.'; return; }
+  var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
+  var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+  var amount=IG_CODES[hex];
+  if(!amount){ msg.textContent='Wrong code. Please check and try again.'; return; }
+  used.push(code); localStorage.setItem('ig-used-codes',JSON.stringify(used));
+  localStorage.setItem('ig-bonus',parseInt(localStorage.getItem('ig-bonus')||'0')+amount);
+  document.getElementById('ig-credits').textContent=igCredits();
+  document.getElementById('ig-code').value='';
+  msg.textContent=amount+' credits added! Credits left: '+igCredits();
 }
 function genImage(){
   var prompt=document.getElementById('ig-prompt').value.trim();
   if(!prompt){ alert('Please describe your image'); return; }
   var c=igCredits();
-  if(c<=0){ alert('No credits left today. Come back tomorrow!'); return; }
-  localStorage.setItem('ig-credits-'+new Date().toISOString().slice(0,10), c-1);
-  document.getElementById('ig-credits').textContent=c-1;
-  var full=prompt+document.getElementById('ig-style').value;
+  if(c<=0){ document.getElementById('ig-buy').hidden=false; document.getElementById('ig-buy').scrollIntoView({behavior:'smooth'}); return; }
+  igSpend(1);
+  var full=prompt;
   var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true'; igSave(url);
   document.getElementById('ig-out').innerHTML='<p>Creating your image... wait a little</p><div style="position:relative;display:inline-block"><img src="'+url+'" style="width:100%;max-width:480px;border-radius:16px" onload="this.parentNode.previousSibling.remove()"><span style="position:absolute;bottom:12px;right:14px;color:#fff;font-weight:800;text-shadow:0 1px 4px #000">ToolNest</span></div><br><a class="btn" href="'+url+'" download="toolnest-image.jpg" target="_blank">Download Image</a><p class="muted">Remove watermark: Premium 30 BDT/month</p>';
 }
@@ -5603,10 +5630,9 @@ function genVideo(){
   var prompt=document.getElementById('ig-prompt').value.trim();
   if(!prompt){ alert('Please describe your video'); return; }
   var c=igCredits();
-  if(c<10){ alert('Video needs 10 credits. Buy more credits below.'); return; }
-  localStorage.setItem('ig-credits-'+new Date().toISOString().slice(0,10), c-10);
-  document.getElementById('ig-credits').textContent=c-10;
-  var full=prompt+document.getElementById('ig-style').value;
+  if(c<10){ document.getElementById('ig-buy').hidden=false; document.getElementById('ig-buy').scrollIntoView({behavior:'smooth'}); return; }
+  igSpend(10);
+  var full=prompt;
   var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(full)+'?width=720&height=1280&seed='+Math.floor(Math.random()*99999)+'&nologo=true';
   var out=document.getElementById('ig-out');
   out.innerHTML='<p>Creating your video... wait a little</p>';
@@ -5649,6 +5675,12 @@ function igGallery(){
   el.innerHTML=g.map(function(u){return '<img src="'+u+'" style="width:110px;height:110px;object-fit:cover;border-radius:12px">';}).join('')||'<p style="color:#cfc4ff">No creations yet</p>';
 }
 document.addEventListener('DOMContentLoaded',igGallery);
+</script>
+<script>
+function igPhotoPreview(){
+  var f=document.getElementById('ig-photo').files[0]; if(!f) return;
+  document.getElementById('ig-photo-preview').innerHTML='<img src="'+URL.createObjectURL(f)+'" style="width:140px;border-radius:14px;margin:10px 0">';
+}
 </script>
 </body>
 </html>
