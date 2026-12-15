@@ -1525,11 +1525,13 @@ a.share-btn:hover{text-decoration:none}
       <div style="flex:1;min-width:240px">
     <h2>AI Image Generator</h2>
     <p class="panel-desc">Describe your image, or upload your own photo and write what to do with it. Your creations are saved on this device. <b>Credits left today: <span id="ig-credits">10</span></b></p>
-    <label for="ig-photo">Upload your photo / file (optional)</label>
-    <input type="file" id="ig-photo" accept="image/*" onchange="igPhotoPreview()">
-    <div id="ig-photo-preview"></div>
     <label for="ig-prompt">Describe your image</label>
-    <input type="text" id="ig-prompt" placeholder="e.g. a cute cat astronaut on the moon, realistic">
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" onclick="document.getElementById('ig-photo').click()" title="Add photo / file" style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:2px solid #a78bfa;background:transparent;color:#fff;font-size:30px;line-height:1;cursor:pointer">+</button>
+      <input type="text" id="ig-prompt" placeholder="e.g. a cute cat astronaut on the moon, realistic" style="flex:1">
+    </div>
+    <input type="file" id="ig-photo" accept="image/*" onchange="igPhotoPreview()" hidden>
+    <div id="ig-photo-preview"></div>
     <button class="btn" onclick="genImage()">Generate Image (1 credit)</button>
     <button class="btn" onclick="genVideo()">Generate Video (10 credits)</button>
     <div id="ig-out" style="margin-top:16px;text-align:center"></div>
