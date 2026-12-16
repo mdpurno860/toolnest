@@ -1534,6 +1534,9 @@ a.share-btn:hover{text-decoration:none}
 <label>Your gaming name</label><input type="text" id="gm-dpname" placeholder="e.g. SHADOW FF">
 <label>Style</label><select id="gm-dpstyle"><option value="fire">🔥 Fire</option><option value="neon">💜 Neon</option><option value="gold">👑 Gold</option><option value="ice">❄️ Ice</option></select>
 <button class="btn" onclick="gmDP()">Make My DP</button>
+<label>Or describe your logo (AI)</label><input type="text" id="gm-dpprompt" placeholder="e.g. dragon, fire, neon wolf...">
+<button class="btn" onclick="gmDPAI()">✨ Make AI Logo (1 credit)</button>
+<p class="muted">Write your own idea — AI will make a beautiful gaming logo with your name.</p>
 <div id="gm-dp" style="margin:12px 0;text-align:center"></div>
 </section>
 <script>
@@ -1617,6 +1620,32 @@ function gmDP(){
  fit(name,86,700); x.fillStyle='#fff'; x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=12; x.fillText(name,540,962); x.shadowBlur=0;
  var url=cv.toDataURL('image/png');
  document.getElementById('gm-dp').innerHTML='<img src="'+url+'" style="width:100%;max-width:380px;border-radius:20px"><br><a class="btn" href="'+url+'" download="gaming-dp.png">Download DP</a>';
+}
+
+function gmDPAI(){
+ var name=(document.getElementById('gm-dpname').value.trim()||'GAMER').toUpperCase().slice(0,24);
+ var idea=document.getElementById('gm-dpprompt').value.trim();
+ var out=document.getElementById('gm-dp');
+ if(!idea){ out.innerHTML='<p>Please describe your logo first — e.g. dragon, fire, neon wolf.</p>'; return; }
+ if(typeof igCredits==='function' && igCredits()<=0){ out.innerHTML='<p>Your credits are finished. Open the AI Image Generator tool to buy credits, then come back.</p>'; return; }
+ out.innerHTML='<p>Creating your AI logo... wait a little</p>';
+ var build=function(enIdea){
+  var prompt='esports gaming logo, '+enIdea+', bold mascot emblem in a shield, glowing, professional gaming DP, dark background, centered, text "'+name+'" in bold gaming letters below the emblem, square';
+  var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false&model=turbo';
+  var img=new Image(); img.crossOrigin='anonymous'; var tries=0;
+  img.onload=function(){
+   if(img.naturalWidth<600 && tries<3){ tries++; out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your logo is being made automatically — do not close this page. ('+tries+'/3)</p>'; setTimeout(function(){ img.src=url.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
+   if(img.naturalWidth<600){ out.innerHTML='<p>Service is busy right now. Please try again in a minute. No credit was used.</p>'; return; }
+   var cv=document.createElement('canvas'); cv.width=1080; cv.height=1080; var ctx=cv.getContext('2d');
+   ctx.drawImage(img,0,0,img.width,img.height*0.92,0,0,1080,1080);
+   if(typeof igWatermark==='function'){ igWatermark(ctx,1080,1080); }
+   if(typeof igSpend==='function'){ igSpend(1); }
+   cv.toBlob(function(blob){ var u=URL.createObjectURL(blob); out.innerHTML='<img src="'+u+'" style="width:100%;max-width:380px;border-radius:20px"><br><a class="btn" href="'+u+'" download="gaming-logo.png">Download Logo</a>'; },'image/png');
+  };
+  img.onerror=function(){ out.innerHTML='<p>Logo failed, please try again. No credit was used.</p>'; };
+  img.src=url;
+ };
+ if(typeof igPromptEN==='function'){ igPromptEN(idea).then(build); } else { build(idea); }
 }
 </script>
 <section class="tool-panel" id="tool-imagegen" hidden>
