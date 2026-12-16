@@ -6821,7 +6821,7 @@ function igBuildPrompt(prompt){
   var personHolding=/\b(man|men|woman|women|boy|girl|person|people)\b/i.test(p) && holding;
   if(person && subjects.length<2){
     if(personHolding){
-      extra+=', full upper body of the person clearly visible in frame, face visible, person standing beside flag, wide shot, person not cropped out, natural correct anatomy, correct hands with five fingers';
+      extra+=', full upper body of the person clearly visible in frame, man standing on left side of frame, flag on right side, face fully visible and NOT covered by flag, flag does not cover person, clear space between face and flag, wide shot, person not cropped out, natural correct anatomy, correct hands with five fingers';
     } else {
       extra+=', the person clearly visible in the foreground, full body visible from head to toe, face clearly visible and looking at the camera, natural correct anatomy, correct hands with five fingers';
     }
@@ -6846,7 +6846,7 @@ function igBuildPrompt(prompt){
     extra+=', photorealistic photograph taken with a DSLR camera, natural daylight, realistic skin and fabric texture, sharp focus on the main subject, no blur';
   }
   if(p.split(/\s+/).length<12){
-    extra+=', main subject centered and large in the frame, clear detailed background that fits the scene, everything in the prompt clearly shown, nothing important cropped out';
+    extra+=(personHolding?', man on the left and flag on the right, both large in the frame':', main subject centered and large in the frame')+', clear detailed background that fits the scene, everything in the prompt clearly shown, nothing important cropped out';
   }
   return p+extra+', exactly as described in the prompt, highly detailed, sharp focus, correct anatomy, beautiful composition, professional quality';
 }
