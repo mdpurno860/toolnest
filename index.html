@@ -1726,7 +1726,10 @@ async function tnLoadAIImage(url,expW,expH,onWait,onProgress){
      (turbo = fast, flux = better prompt fidelity), backoff waits,
      per-attempt timeout, progress reporting. Only gives up after
      several minutes of trying. */
-  var models=['turbo','flux','turbo','flux','flux','turbo','flux','flux'];
+  var prefModel=(url.match(/[?&]model=([^&]+)/)||[])[1];
+  var models=(prefModel==='flux')
+    ? ['flux','flux','flux','turbo','flux','flux','flux','flux']
+    : ['turbo','flux','turbo','flux','flux','turbo','flux','flux'];
   var waits=[8,12,18,25,35,45,60];
   var lastSize=-1, lastDims='', started=Date.now();
   function progress(pct,msg){ if(onProgress){ try{ onProgress(Math.min(94,Math.round(pct)),msg); }catch(e){} } }
@@ -6648,31 +6651,102 @@ function igPromptSubjects(prompt){
   }
   return found;
 }
+var IG_FLAGS=[
+ [/bangladesh|bangladeshi/i,'the national flag of Bangladesh: a solid deep-green rectangular flag with one large solid red disc (circle) slightly left of center, no stripes, no cross, no other symbols, the big red circle clearly visible on the green flag'],
+ [/india|indian/i,'the national flag of India: three horizontal stripes saffron orange on top, white in the middle, green at the bottom, with a navy-blue Ashoka Chakra wheel in the center of the white stripe'],
+ [/pakistan|pakistani/i,'the national flag of Pakistan: dark green field with a white vertical stripe at the hoist side and a white crescent moon and star in the center'],
+ [/united states|america|american|usa/i,'the national flag of the United States: 13 horizontal red and white stripes with a blue canton in the top-left corner filled with small white stars'],
+ [/united kingdom|britain|british|\buk\b/i,'the Union Jack flag of the United Kingdom: blue background with red and white crosses'],
+ [/japan|japanese/i,'the national flag of Japan: plain white rectangular flag with one solid red disc (circle) exactly in the center'],
+ [/canada|canadian/i,'the national flag of Canada: red-white-red vertical bands with a red maple leaf in the center'],
+ [/brazil|brazilian/i,'the national flag of Brazil: green field with a large yellow diamond, a blue globe with white stars inside the diamond'],
+ [/germany|german/i,'the national flag of Germany: three horizontal stripes black on top, red in the middle, gold yellow at the bottom'],
+ [/france|french/i,'the national flag of France: three vertical stripes blue, white, red'],
+ [/italy|italian/i,'the national flag of Italy: three vertical stripes green, white, red'],
+ [/china|chinese/i,'the national flag of China: solid red flag with five yellow stars in the top-left corner'],
+ [/south korea|korea|korean/i,'the national flag of South Korea: white flag with a red and blue taegeuk circle in the center and black trigrams in the corners'],
+ [/australia|australian/i,'the national flag of Australia: blue flag with the Union Jack in the top-left corner and white stars'],
+ [/nepal|nepali/i,'the national flag of Nepal: unique non-rectangular double-pennant shape, crimson red with blue border, white sun and moon symbols'],
+ [/sri lanka|sri lankan/i,'the national flag of Sri Lanka: maroon field with a gold lion holding a sword, green and orange vertical stripes at the hoist'],
+ [/indonesia|indonesian/i,'the national flag of Indonesia: two horizontal stripes, red on top and white below'],
+ [/malaysia|malaysian/i,'the national flag of Malaysia: red and white horizontal stripes with a dark blue canton containing a yellow crescent and star'],
+ [/saudi/i,'the national flag of Saudi Arabia: solid green flag with white Arabic calligraphy and a white horizontal sword below it'],
+ [/turkey|turkish|türkiye/i,'the national flag of Turkey: solid red flag with a white crescent moon and star'],
+ [/russia|russian/i,'the national flag of Russia: three horizontal stripes white on top, blue in the middle, red at the bottom'],
+ [/spain|spanish/i,'the national flag of Spain: horizontal red, yellow, red stripes with the yellow stripe twice as wide'],
+ [/ukraine|ukrainian/i,'the national flag of Ukraine: two horizontal stripes, blue on top and yellow below'],
+ [/palestine|palestinian/i,'the national flag of Palestine: horizontal black, white and green stripes with a red triangle at the hoist side'],
+ [/vietnam|vietnamese/i,'the national flag of Vietnam: solid red flag with one large yellow five-pointed star in the center'],
+ [/thailand|thai/i,'the national flag of Thailand: horizontal red, white, dark blue, white, red stripes'],
+ [/myanmar|burma|burmese/i,'the national flag of Myanmar: horizontal yellow, green and red stripes with a large white star in the center'],
+ [/bhutan|bhutanese/i,'the national flag of Bhutan: diagonal orange and yellow halves with a white dragon in the center'],
+ [/argentina|argentinian/i,'the national flag of Argentina: horizontal light blue, white, light blue stripes with a golden sun in the center'],
+ [/mexico|mexican/i,'the national flag of Mexico: vertical green, white and red stripes with the coat of arms in the center'],
+ [/south africa|south african/i,'the national flag of South Africa: green Y shape with black, gold, red, white and blue sections'],
+ [/nigeria|nigerian/i,'the national flag of Nigeria: three vertical stripes green, white, green'],
+ [/egypt|egyptian/i,'the national flag of Egypt: horizontal red, white and black stripes with an eagle emblem in the center'],
+ [/iran|iranian/i,'the national flag of Iran: horizontal green, white and red stripes with a red emblem in the center'],
+ [/philippines|filipino/i,'the national flag of the Philippines: horizontal blue and red stripes with a white triangle, golden sun and stars at the hoist']
+];
+function igFlagDesc(prompt){
+  if(!/\bflag\b/i.test(prompt)) return '';
+  for(var i=0;i<IG_FLAGS.length;i++){ if(IG_FLAGS[i][0].test(prompt)) return IG_FLAGS[i][1]; }
+  return 'the flag exactly as described, with its correct official colors and design, fully unfurled and clearly readable';
+}
 function igBuildPrompt(prompt){
   var p=(prompt||'').trim();
   var subjects=igPromptSubjects(p);
   var countMatch=p.match(/\b(two|three|four|five|six|2|3|4|5|6)\s+([a-zA-Z]+s)\b/i);
   var extra='';
+  /* Exact-prompt rule: user words first and unchanged, then precise
+     detail so the model makes exactly what was said. */
+  var flag=igFlagDesc(p);
+  if(flag){
+    extra+=', '+flag+', the flag large, fully unfurled, waving in the wind, correct flag design, do not change the flag colors or symbols';
+  }
+  var person=/\b(man|woman|boy|girl|person|people|child|kid|guy|lady|gentleman|player|student|farmer|soldier|teacher|doctor)\b/i.test(p);
+  var holding=/\b(holding|carrying|waving|gripping|raising|lifting)\b/i.test(p);
+  if(person && subjects.length<2){
+    extra+=', the person clearly visible in the foreground, full body visible from head to toe, face clearly visible and looking at the camera, natural correct anatomy, correct hands with five fingers';
+    if(holding){
+      extra+=', one hand clearly gripping and holding the '+(flag?'flag pole':'object')+', the held '+(flag?'flag':'object')+' fully visible beside the person, not covering the face or body';
+    }
+  } else if(holding){
+    extra+=', the held object clearly visible, held naturally with a correct hand grip, correct fingers';
+  }
   if(subjects.length>=2){
-    extra=', both characters together in the same scene, exactly '+subjects.length+' characters: '+
+    extra+=', both characters together in the same scene, exactly '+subjects.length+' characters: '+
       subjects.map(function(n,i){ return n+' '+(i===0?'on the left':(i===1?'on the right':'in the center')); }).join(', ')+
       ', facing each other, each character clearly different from the other, do not duplicate any character, do not omit any character, all characters fully visible';
     if(/\b(fight|fighting|battle|vs|versus|attack|war|clash)\b/i.test(p)){
       extra+=', in the middle of an epic fight with each other, dynamic action poses, energy and motion effects between them';
     }
   } else if(countMatch){
-    extra=', exactly '+countMatch[1]+' '+countMatch[2]+' together in the scene, every one clearly visible and different, correct count, no extra, no missing';
+    extra+=', exactly '+countMatch[1]+' '+countMatch[2]+' together in the scene, every one clearly visible and different, correct count, no extra, no missing';
   }
-  return p+extra+', highly detailed, sharp focus, beautiful composition, professional quality';
+  var cartoon=/\b(cartoon|anime|comic|illustration|drawing|painting|3d render|pixar|ghibli)\b/i.test(p);
+  if(!cartoon && /\b(photo|photograph|photorealistic|realistic|real life|dslr|camera)\b/i.test(p)){
+    extra+=', photorealistic photograph taken with a DSLR camera, natural daylight, realistic skin and fabric texture, sharp focus on the main subject, no blur';
+  }
+  if(p.split(/\s+/).length<12){
+    extra+=', main subject centered and large in the frame, clear detailed background that fits the scene, everything in the prompt clearly shown, nothing important cropped out';
+  }
+  return p+extra+', exactly as described in the prompt, highly detailed, sharp focus, correct anatomy, beautiful composition, professional quality';
 }
 function igModelFor(prompt){
-  return igPromptSubjects(prompt).length>=2 ? 'flux' : 'turbo';
+  /* flux follows detailed prompts (photo, flag, person, multi-subject)
+     much more faithfully than turbo. */
+  if(igPromptSubjects(prompt).length>=2) return 'flux';
+  if(/\b(flag|photo|photograph|photorealistic|realistic)\b/i.test(prompt)) return 'flux';
+  if(/\b(man|woman|boy|girl|person|people|child|holding|carrying|waving)\b/i.test(prompt)) return 'flux';
+  if(/\b(two|three|four|five|six|2|3|4|5|6)\s+[a-zA-Z]+s\b/i.test(prompt)) return 'flux';
+  return 'turbo';
 }
 function igAIUrl(prompt,w,h){
   return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(igBuildPrompt(prompt))+
     '?width='+w+'&height='+h+'&seed='+Math.floor(Math.random()*999999)+
     '&nologo=true&enhance=false&model='+igModelFor(prompt)+
-    '&negative='+encodeURIComponent('duplicate character, extra characters, missing character, wrong number of characters, blurry, low quality, deformed, watermark, text');
+    '&negative='+encodeURIComponent('blurry, out of focus, wrong flag, incorrect flag design, wrong flag colors, missing person, missing flag, missing character, duplicate character, extra characters, wrong number of characters, cropped head, cropped body, extra fingers, deformed hands, distorted face, bad anatomy, low quality, deformed, watermark, text');
 }
 function igCredits(){
   /* First time: 20 free credits. After that: 10 free credits every day. */
