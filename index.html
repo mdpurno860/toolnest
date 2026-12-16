@@ -1785,6 +1785,34 @@ async function tnHFImage(prompt,expW,expH,onProgress){
   throw new Error('hf unavailable');
 }
 
+/* Primary: ToolNest's own Cloudflare Worker (Workers AI FLUX.1-schnell).
+   POST {prompt} -> {image: base64}. Origin-restricted to toolnest.cc.cd,
+   so no API key is exposed. Free daily quota; on quota/error/timeout we
+   fall through to HF Spaces, then Pollinations. */
+async function tnWorkerImage(prompt,onProgress){
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ try{ctrl.abort();}catch(e){} },60000):null;
+  try{
+    if(onProgress) onProgress(12,'Creating your image...');
+    var r=await fetch('https://toolnest-ai.mpurno860-26c.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt}),signal:ctrl?ctrl.signal:undefined});
+    if(!r.ok) throw new Error('worker '+r.status);
+    var j=await r.json();
+    if(!j || !j.image) throw new Error('worker no image');
+    var b64=String(j.image).replace(/^data:[^,]+,/,'').replace(/\s/g,'');
+    var bin=atob(b64);
+    if(bin.length<12000) throw new Error('worker tiny');
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var type=(bytes[0]===0x89&&bytes[1]===0x50)?'image/png':'image/jpeg';
+    var blob=new Blob([bytes],{type:type});
+    var objUrl=URL.createObjectURL(blob);
+    var img=new Image();
+    await new Promise(function(resolve,reject){ img.onload=resolve; img.onerror=reject; img.src=objUrl; });
+    if(img.naturalWidth<400 || img.naturalHeight<300) throw new Error('worker small');
+    return img;
+  } finally { if(timer) clearTimeout(timer); }
+}
+
 async function tnLoadAIImage(url,expW,expH,onWait,onProgress){
   /* Reliable generation: up to 8 attempts, alternating models
      (turbo = fast, flux = better prompt fidelity), backoff waits,
@@ -1794,17 +1822,23 @@ async function tnLoadAIImage(url,expW,expH,onWait,onProgress){
   var models=(prefModel==='flux')
     ? ['flux','flux','flux','turbo','flux','flux','flux','flux']
     : ['turbo','flux','turbo','flux','flux','turbo','flux','flux'];
-  /* Primary: Hugging Face Z-Image / FLUX spaces (far better prompt
-     fidelity than Pollinations legacy). Fallback: loop below. */
-  try{
-    var pm=url.match(/\/prompt\/([^?]+)/);
-    var promptText=pm?decodeURIComponent(pm[1]):'';
-    if(promptText){
+  /* Primary: Cloudflare Worker FLUX. Then Hugging Face Z-Image / FLUX
+     spaces. Fallback: Pollinations loop below. Credits are spent by
+     callers only after this resolves with a verified image. */
+  var pm=url.match(/\/prompt\/([^?]+)/);
+  var promptText=pm?decodeURIComponent(pm[1]):'';
+  if(promptText){
+    try{
+      var wImg=await tnWorkerImage(promptText,function(pct,msg){ if(onProgress){ try{ onProgress(pct,msg); }catch(e){} } });
+      if(onProgress){ try{ onProgress(96,'Almost done...'); }catch(e){} }
+      return wImg;
+    }catch(e){ /* quota / busy / timeout: try HF next */ }
+    try{
       var hfImg=await tnHFImage(promptText,expW,expH,function(pct,msg){ if(onProgress){ try{ onProgress(pct,msg); }catch(e){} } });
       if(onProgress){ try{ onProgress(96,'Almost done...'); }catch(e){} }
       return hfImg;
-    }
-  }catch(e){ /* fall through to Pollinations */ }
+    }catch(e){ /* fall through to Pollinations */ }
+  }
   var waits=[8,12,18,25,35,45,60];
   var lastSize=-1, lastDims='', started=Date.now();
   function progress(pct,msg){ if(onProgress){ try{ onProgress(Math.min(94,Math.round(pct)),msg); }catch(e){} } }
