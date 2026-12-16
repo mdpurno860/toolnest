@@ -2134,6 +2134,14 @@ function gmDPAI(){
           <option value="off">No sound</option>
           <option value="on">Sound on 🎵</option>
         </select></label>
+      <label style="flex:1;min-width:140px">Video duration
+        <select id="ig-duration" style="width:100%;padding:12px;border-radius:12px">
+          <option value="3">3 seconds</option>
+          <option value="4">4 seconds</option>
+          <option value="5" selected>5 seconds</option>
+          <option value="6">6 seconds</option>
+          <option value="7">7 seconds</option>
+        </select></label>
     </div>
     <button class="btn" onclick="genImage()">Generate Image (1 credit)</button>
     <button class="btn" onclick="genVideo()">Generate Video (10 credits)</button>
@@ -7112,6 +7120,9 @@ function genVideo(){
   var rp=(document.getElementById('ig-ratio').value||'720x1280').split('x'); var VW=+rp[0],VH=+rp[1];
   var prog=igProgress(out,'Creating your video...',VW+' / '+VH); prog.set(3);
   var wantSound=document.getElementById('ig-sound').value==='on';
+  var durSec=parseInt((document.getElementById('ig-duration')||{}).value,10);
+  if(!(durSec>=3&&durSec<=7)) durSec=5;
+  var durMs=durSec*1000;
   function startWith(src,isPhoto){
     if(!isPhoto){
       /* Same Worker-first chain as image generation (tnLoadAIImage). */
@@ -7155,15 +7166,16 @@ function genVideo(){
         }
         /* warm chord pad: C - Am - F - G, slow swell, very quiet */
         var chords=[[130.81,196,261.63,329.63],[110,164.81,220,261.63],[87.31,130.81,174.61,220],[98,146.83,196,246.94]];
+        var chordStep=durSec/chords.length;
         chords.forEach(function(chord,ci){
-          chord.forEach(function(fr){ note(fr,t0+ci*1.25,1.9,0.045,0.45); });
+          chord.forEach(function(fr){ note(fr,t0+ci*chordStep,chordStep+0.65,0.045,0.45); });
         });
         /* gentle melody on top, human timing */
         var mel=[[523.25,0.1],[659.25,0.75],[783.99,1.4],[659.25,2.05],[587.33,2.7],[523.25,3.35],[440,4.0],[523.25,4.55]];
-        mel.forEach(function(m){ note(m[0],t0+m[1]+(Math.random()*0.03-0.015),1.15,0.09,0.03); });
+        mel.forEach(function(m){ note(m[0],t0+m[1]*(durSec/5)+(Math.random()*0.03-0.015),1.15*(durSec/5),0.09,0.03); });
         /* soft fade out at the end */
-        master.gain.setValueAtTime(0.55,t0+4.3);
-        master.gain.linearRampToValueAtTime(0.001,t0+5.05);
+        master.gain.setValueAtTime(0.55,t0+Math.max(0.1,durSec-0.7));
+        master.gain.linearRampToValueAtTime(0.001,t0+durSec+0.05);
         dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
       }catch(e){} }
       var mime=''; var types=['video/webm;codecs=vp9,opus','video/webm','video/mp4'];
@@ -7182,7 +7194,7 @@ function genVideo(){
       igSpend(10);
       var start=Date.now();
       (function frame(){
-        var t=(Date.now()-start)/5000;
+        var t=(Date.now()-start)/durMs;
         prog.set(72+Math.min(27,t*27),'Making your video...');
         if(t>=1){ prog.set(100,'Done!'); if(rec.state!=='inactive') rec.stop(); return; }
         var scale=Math.max(VW/img.naturalWidth,VH/img.naturalHeight)*(1+t*0.25);
