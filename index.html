@@ -6815,8 +6815,16 @@ function igBuildPrompt(prompt){
   }
   var person=/\b(man|woman|boy|girl|person|people|child|kid|guy|lady|gentleman|player|student|farmer|soldier|teacher|doctor)\b/i.test(p);
   var holding=/\b(holding|carrying|waving|gripping|raising|lifting)\b/i.test(p);
+  /* Person-holding rule: models tend to crop the person out and show
+     only a close-up of the held flag/object, so force a wide shot
+     with the person clearly in frame beside what they hold. */
+  var personHolding=/\b(man|men|woman|women|boy|girl|person|people)\b/i.test(p) && holding;
   if(person && subjects.length<2){
-    extra+=', the person clearly visible in the foreground, full body visible from head to toe, face clearly visible and looking at the camera, natural correct anatomy, correct hands with five fingers';
+    if(personHolding){
+      extra+=', full upper body of the person clearly visible in frame, face visible, person standing beside flag, wide shot, person not cropped out, natural correct anatomy, correct hands with five fingers';
+    } else {
+      extra+=', the person clearly visible in the foreground, full body visible from head to toe, face clearly visible and looking at the camera, natural correct anatomy, correct hands with five fingers';
+    }
     if(holding){
       extra+=', one hand clearly gripping and holding the '+(flag?'flag pole':'object')+', the held '+(flag?'flag':'object')+' fully visible beside the person, not covering the face or body';
     }
@@ -6855,7 +6863,7 @@ function igAIUrl(prompt,w,h){
   return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(igBuildPrompt(prompt))+
     '?width='+w+'&height='+h+'&seed='+Math.floor(Math.random()*999999)+
     '&nologo=true&enhance=false&model='+igModelFor(prompt)+
-    '&negative='+encodeURIComponent('blurry, out of focus, wrong flag, incorrect flag design, wrong flag colors, missing person, missing flag, missing character, duplicate character, extra characters, wrong number of characters, cropped head, cropped body, extra fingers, deformed hands, distorted face, bad anatomy, low quality, deformed, watermark, text');
+    '&negative='+encodeURIComponent('blurry, out of focus, wrong flag, incorrect flag design, wrong flag colors, missing person, person cropped out, person out of frame, flag only, close-up of flag only, missing flag, missing character, duplicate character, extra characters, wrong number of characters, cropped head, cropped body, extra fingers, deformed hands, distorted face, bad anatomy, low quality, deformed, watermark, text');
 }
 function igCredits(){
   /* First time: 20 free credits. After that: 10 free credits every day. */
