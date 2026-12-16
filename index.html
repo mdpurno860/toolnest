@@ -1622,6 +1622,36 @@ function gmDP(){
  document.getElementById('gm-dp').innerHTML='<img src="'+url+'" style="width:100%;max-width:380px;border-radius:20px"><br><a class="btn" href="'+url+'" download="gaming-dp.png">Download DP</a>';
 }
 
+
+function gmDPNameBanner(ctx,name,st){
+ // AI image text is unreliable, so the gaming name is always drawn on top.
+ var cols={fire:['#7f1d1d','#f97316','#fbbf24'],neon:['#4c1d95','#db2777','#22d3ee'],gold:['#713f12','#f59e0b','#fde68a'],ice:['#0c4a6e','#38bdf8','#a5f3fc']}[st]||['#4c1d95','#db2777','#22d3ee'];
+ ctx.save();
+ // dark ribbon across the bottom, angled like an esports banner
+ var bg=ctx.createLinearGradient(0,872,0,1032);
+ bg.addColorStop(0,'rgba(8,6,24,.88)'); bg.addColorStop(.5,'rgba(8,6,24,.96)'); bg.addColorStop(1,'rgba(8,6,24,.90)');
+ ctx.beginPath(); ctx.moveTo(70,888); ctx.lineTo(1010,888); ctx.lineTo(962,1018); ctx.lineTo(118,1018); ctx.closePath();
+ ctx.fillStyle=bg; ctx.shadowColor=cols[1]; ctx.shadowBlur=34; ctx.fill(); ctx.shadowBlur=0;
+ ctx.lineWidth=6; ctx.strokeStyle=cols[2]; ctx.stroke();
+ ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,.45)';
+ ctx.beginPath(); ctx.moveTo(92,904); ctx.lineTo(988,904); ctx.lineTo(950,1002); ctx.lineTo(130,1002); ctx.closePath(); ctx.stroke();
+ // auto-shrink long names so the full name always fits and stays readable
+ var size=96; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+ function setFont(){ ctx.font='italic 900 '+size+'px "Arial Black",Arial,sans-serif'; }
+ setFont();
+ while(ctx.measureText(name).width>800 && size>34){ size-=4; setFont(); }
+ var tg=ctx.createLinearGradient(0,953-size/2,0,953+size/2);
+ tg.addColorStop(0,'#ffffff'); tg.addColorStop(.55,'#ffffff'); tg.addColorStop(1,cols[2]);
+ ctx.shadowColor=cols[1]; ctx.shadowBlur=26;
+ ctx.strokeStyle='rgba(0,0,0,.92)'; ctx.lineWidth=Math.max(8,Math.round(size/7));
+ ctx.strokeText(name,540,956);
+ ctx.fillStyle=tg; ctx.fillText(name,540,956);
+ ctx.shadowBlur=0;
+ // small stars either side when there is room
+ var tw=ctx.measureText(name).width;
+ if(tw<640){ ctx.fillStyle=cols[2]; ctx.font='44px Arial'; ctx.fillText('★',540-tw/2-58,956); ctx.fillText('★',540+tw/2+58,956); }
+ ctx.restore();
+}
 function gmDPAI(){
  var name=(document.getElementById('gm-dpname').value.trim()||'GAMER').toUpperCase().slice(0,24);
  var idea=document.getElementById('gm-dpprompt').value.trim();
@@ -1638,6 +1668,7 @@ function gmDPAI(){
    if(img.naturalWidth<600){ out.innerHTML='<p>Service is busy right now. Please try again in a minute. No credit was used.</p>'; return; }
    var cv=document.createElement('canvas'); cv.width=1080; cv.height=1080; var ctx=cv.getContext('2d');
    ctx.drawImage(img,0,0,img.width,img.height*0.92,0,0,1080,1080);
+   gmDPNameBanner(ctx,name,document.getElementById('gm-dpstyle').value);
    if(typeof igWatermark==='function'){ igWatermark(ctx,1080,1080); }
    if(typeof igSpend==='function'){ igSpend(1); }
    cv.toBlob(function(blob){ var u=URL.createObjectURL(blob); out.innerHTML='<img src="'+u+'" style="width:100%;max-width:380px;border-radius:20px"><br><a class="btn" href="'+u+'" download="gaming-logo.png">Download Logo</a>'; },'image/png');
