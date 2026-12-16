@@ -305,6 +305,98 @@ a.share-btn:hover{text-decoration:none}
   #tool-imagegen{max-width:1280px}
 }
 
+/* ---- Premium golden interface (only when Premium is active) ---- */
+#premium-gold-badge{display:none}
+body.premium-gold{
+  --accent:#d97706; --accent-dark:#92400e; --accent-light:#3a2a08;
+  --bg:#0d0a05; --card:#1c1508; --text:#fff6dd; --muted:#d8c493;
+  --border:#6b5216; --grad:linear-gradient(100deg,#451a03 0%,#92400e 32%,#d97706 62%,#fbbf24 100%);
+  --grad-btn:linear-gradient(90deg,#b45309,#f59e0b 55%,#fde68a);
+  --shadow-soft:0 12px 34px rgba(245,158,11,.22);
+  background:radial-gradient(1100px 520px at 50% -120px,rgba(245,158,11,.28),rgba(13,10,5,0) 62%),linear-gradient(180deg,#171006 0%,#0d0a05 340px,#0d0a05 100%);
+  color:var(--text);
+}
+body.premium-gold a{color:#fbbf24}
+body.premium-gold header.site{background:rgba(20,14,4,.94);border-bottom:1px solid #92660f;box-shadow:0 6px 28px rgba(245,158,11,.28)}
+body.premium-gold .logo{color:#fde68a;text-shadow:0 2px 16px rgba(245,158,11,.45)}
+body.premium-gold .logo-mark{box-shadow:0 0 0 2px #f59e0b,0 0 22px rgba(245,158,11,.65);border-radius:10px}
+body.premium-gold #premium-gold-badge{display:inline-flex;align-items:center;gap:4px;flex:none;background:linear-gradient(135deg,#92400e,#d97706 30%,#fde68a 52%,#d97706 74%,#92400e);color:#2a1802;font-size:11px;font-weight:900;letter-spacing:1.2px;padding:5px 11px;border-radius:999px;border:1px solid #fde68a;box-shadow:0 0 18px rgba(245,158,11,.55)}
+body.premium-gold nav.main a{color:#e7cf8f}
+body.premium-gold nav.main a:hover{color:#fde68a}
+body.premium-gold .btn-header,body.premium-gold .search-btn,body.premium-gold .btn{background:var(--grad-btn);color:#2a1802;font-weight:800;box-shadow:0 6px 20px rgba(245,158,11,.42)}
+body.premium-gold .btn-secondary{background:#241a08;color:#fde68a;border:1px solid #92660f;box-shadow:none}
+body.premium-gold .btn-secondary:hover{background:#33230a}
+body.premium-gold .btn-auth{background:#241a08;border:1px solid #b45309;color:#fde68a}
+body.premium-gold .country-picker{color:#d8c493}
+body.premium-gold .country-picker select{background:#241a08;color:#fff6dd;border-color:#92660f}
+body.premium-gold .hero{background:linear-gradient(115deg,#1a0f02 0%,#451a03 34%,#92400e 66%,#d97706 100%);border:1px solid #f59e0b;box-shadow:0 22px 54px rgba(245,158,11,.34)}
+body.premium-gold .hero h1{background:linear-gradient(92deg,#fff7d6,#fde68a 42%,#f59e0b 72%,#fff1b8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+body.premium-gold .hero p{color:#ffedb8}
+body.premium-gold .search{background:#1c1508;border:1px solid #b45309;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 24px rgba(245,158,11,.28)}
+body.premium-gold .search input{background:#1c1508;color:#fff6dd}
+body.premium-gold .search input::placeholder{color:#b99c5e}
+body.premium-gold .section-title{color:#fde68a;text-shadow:0 2px 18px rgba(245,158,11,.35)}
+body.premium-gold .sec-count{color:#2a1802;background:linear-gradient(90deg,#f59e0b,#fde68a)}
+body.premium-gold .card{background:linear-gradient(180deg,#221806,#171106);border:1px solid #8a6414;color:#fff6dd;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+body.premium-gold .card:hover{border-color:#fbbf24;box-shadow:0 16px 36px rgba(245,158,11,.30)}
+body.premium-gold .card::before{background:linear-gradient(90deg,#92400e,#fbbf24,#fde68a) !important}
+body.premium-gold .card-icon{background:linear-gradient(135deg,#92400e,#f59e0b 60%,#fde68a) !important;color:#2a1802;box-shadow:0 6px 18px rgba(245,158,11,.45)}
+body.premium-gold .card h3{color:#fff3cf}
+body.premium-gold .card p{color:#d8c493}
+body.premium-gold .badge-new,body.premium-gold .badge-popular{background:#3a2a08;color:#fde68a;border:1px solid #b45309}
+body.premium-gold .tool-panel,body.premium-gold .auth-panel{background:linear-gradient(180deg,#1f1708,#150f05);border:1px solid #8a6414;color:#fff6dd;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 28px rgba(245,158,11,.16)}
+body.premium-gold .panel-desc,body.premium-gold .muted{color:#d8c493}
+body.premium-gold label{color:#ffedb8}
+body.premium-gold input[type=text],body.premium-gold input[type=number],body.premium-gold input[type=date],body.premium-gold input[type=email],body.premium-gold input[type=password],body.premium-gold select,body.premium-gold textarea{background:#120d04;color:#fff6dd;border-color:#8a6414}
+body.premium-gold input::placeholder,body.premium-gold textarea::placeholder{color:#a98c52}
+body.premium-gold input:focus,body.premium-gold select:focus,body.premium-gold textarea:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(245,158,11,.28)}
+body.premium-gold .result{background:#2c1e06;border:1px solid #b45309;color:#fff3cf}
+body.premium-gold .back-link{color:#fbbf24}
+body.premium-gold .stats-strip{background:linear-gradient(180deg,#221806,#171106);border-color:#8a6414;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+body.premium-gold .stat-item+.stat-item{border-left-color:#5c4510}
+body.premium-gold .stat-value{background:linear-gradient(90deg,#f59e0b,#fde68a);-webkit-background-clip:text;background-clip:text}
+body.premium-gold .stat-label,body.premium-gold .stat-note{color:#d8c493}
+body.premium-gold .pick-card,body.premium-gold .cta-banner{background:linear-gradient(120deg,#1a0f02,#92400e 58%,#d97706);border:1px solid #f59e0b;box-shadow:0 18px 46px rgba(245,158,11,.30)}
+body.premium-gold .pick-card p,body.premium-gold .cta-banner p{color:#ffedb8}
+body.premium-gold .btn-cta{background:linear-gradient(90deg,#f59e0b,#fde68a);color:#2a1802}
+body.premium-gold .suggest{border-top-color:#5c4510}
+body.premium-gold .suggest-btn,body.premium-gold .share-btn{background:#2c1e06;color:#fde68a;border-color:#92660f}
+body.premium-gold .suggest-btn:hover,body.premium-gold .share-btn:hover{background:#3a2a08}
+body.premium-gold .share-label{color:#d8c493}
+body.premium-gold .side-menu{background:#171106;color:#fff6dd;box-shadow:4px 0 28px rgba(245,158,11,.30)}
+body.premium-gold .side-menu input{background:#120d04;color:#fff6dd;border-color:#8a6414}
+body.premium-gold .side-menu a{color:#ffedb8;border-bottom-color:#3a2a08}
+body.premium-gold .side-menu a:hover{background:#2c1e06}
+body.premium-gold footer.site{background:#120d04;border-top:1px solid #8a6414}
+body.premium-gold footer nav a{color:#e7cf8f}
+body.premium-gold .copy{color:#b99c5e}
+body.premium-gold .debt-card{background:#1c1508;border-color:#8a6414}
+body.premium-gold .debt-pay{border-bottom-color:#5c4510}
+body.premium-gold .debt-bar{background:#3a2a08}
+body.premium-gold .debt-bar>i{background:linear-gradient(90deg,#b45309,#fbbf24)}
+body.premium-gold .debt-del{background:#241a08;color:#fde68a;border-color:#92660f}
+body.premium-gold .keypad button{background:#241a08;color:#fff6dd;border-color:#8a6414}
+body.premium-gold .keypad button:hover{background:#33230a}
+body.premium-gold .keypad button.op{background:#3a2a08;color:#fde68a}
+body.premium-gold .keypad button.eq{background:linear-gradient(90deg,#b45309,#fbbf24);color:#2a1802}
+body.premium-gold .die{background:#241a08;border-color:#8a6414}
+body.premium-gold .pip.on{background:#fbbf24}
+body.premium-gold .laps li{border-bottom-color:#5c4510}
+body.premium-gold .premium-box,body.premium-gold .inv-crypto,body.premium-gold .inv-wait{background:linear-gradient(180deg,#2c1e06,#1f1504);border-color:#f59e0b;color:#ffedb8}
+body.premium-gold .inv-benefits li{color:#ffedb8}
+body.premium-gold .inv-benefits-lead,body.premium-gold #tool-imagegen .ig-pay-price{color:#fbbf24}
+body.premium-gold #tool-imagegen{background:linear-gradient(160deg,#140c02,#2c1a03 55%,#451a03);border:1px solid #f59e0b;box-shadow:0 22px 60px rgba(245,158,11,.38)}
+body.premium-gold #tool-imagegen .panel-desc,body.premium-gold #tool-imagegen label{color:#ffedb8}
+body.premium-gold #tool-imagegen input,body.premium-gold #tool-imagegen select{background:rgba(0,0,0,.35);border-color:rgba(251,191,36,.55);color:#fff6dd}
+body.premium-gold #tool-imagegen .btn{background:linear-gradient(90deg,#b45309,#f59e0b 55%,#fde68a);color:#2a1802}
+body.premium-gold .ig-bar>div{background:linear-gradient(90deg,#92400e,#f59e0b,#fde68a)}
+body.premium-gold .ig-pay-card{border-color:rgba(251,191,36,.5)}
+/* Invoice document itself stays white/readable for print & PDF */
+body.premium-gold .invoice-preview{background:#fff;color:#1e1b4b;border-color:#f59e0b}
+body.premium-gold .invoice-preview label,body.premium-gold .invoice-preview .muted{color:#64748b}
+body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;border-color:#b45309}
+@media(max-width:640px){body.premium-gold #premium-gold-badge{font-size:9px;letter-spacing:.6px;padding:4px 7px}}
+
 </style>
 </head>
 <body>
@@ -380,6 +472,7 @@ a.share-btn:hover{text-decoration:none}
   <div class="container header-inner">
     <button type="button" class="menu-btn" aria-label="Menu" onclick="toggleSideMenu()">&#9776;</button>
     <a class="logo" href="#" onclick="goBackToList();return false;"><img class="logo-mark" src="logo.png" alt="ToolNest logo">ToolNest</a>
+    <span id="premium-gold-badge" aria-label="Premium active">👑 PREMIUM</span>
     <nav class="main">
       <a href="shop.html">Shop</a>
       <a href="about.html">About</a>
@@ -1840,7 +1933,7 @@ function gmDPAI(){
       <div style="flex:1;min-width:240px">
     <div id="ig-main-view">
     <h2>AI Image Generator</h2>
-    <p class="panel-desc">Describe your image, or upload your own photo and write what to do with it. Your creations are saved on this device. <span style="display:inline-block;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:900;font-size:19px;padding:8px 18px;border-radius:999px;margin-top:8px">🪙 Credits: <span id="ig-credits">10</span></span></p>
+    <p class="panel-desc">Describe your image, or upload your own photo and write what to do with it. Your creations are saved on this device. <span style="display:inline-block;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff;font-weight:900;font-size:19px;padding:8px 18px;border-radius:999px;margin-top:8px">🪙 Credits: <span id="ig-credits">20</span></span></p>
     <label for="ig-prompt">Describe your image</label>
     <div style="display:flex;gap:8px;align-items:center">
       <button type="button" onclick="if(confirm('Allow ToolNest to access your photos / files?')) document.getElementById('ig-photo').click()" title="Add photo / file" style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:2px solid #a78bfa;background:transparent;color:#fff;font-size:30px;line-height:1;cursor:pointer">+</button>
@@ -4987,6 +5080,19 @@ function invCopyCrypto(){
     copyTextFallback(addr); done();
   }
 }
+
+/* Premium golden interface: whole site turns gold while Premium is active.
+   Detection reuses the existing premium state (invPremium, set by
+   invSetPremium() after TrxID approval or Supabase account check). */
+function tnPremiumActive(){
+  try{ return !!(invPremium && invPremium.validUntil && new Date(invPremium.validUntil).getTime() > Date.now()); }
+  catch(e){ return false; }
+}
+function tnApplyPremiumGold(){
+  var on = tnPremiumActive();
+  if(document.body){ document.body.classList.toggle('premium-gold', on); }
+  return on;
+}
 function invSetPremium(trx, validUntil){
   invShowWait(false);
   invPremium = {trxid: trx, validUntil: validUntil};
@@ -5009,6 +5115,7 @@ function invSetPremium(trx, validUntil){
     try{ pl.textContent = 'Premium active — valid until ' + new Date(validUntil).toLocaleDateString(loc()) + '.'; }catch(e){}
   }
   invPollStop();
+  tnApplyPremiumGold();
 }
 function invPremiumCta(){
   var i = $('inv-trxid');
@@ -5215,6 +5322,7 @@ function invAuthSetUser(user){
     var be = $('inv-buyer-email'); if(be && !be.value){ be.value = invUser.email; }
     invAuthCheckAccountPremium();
   }
+  tnApplyPremiumGold();
 }
 function invAuthBtn(){
   var b = $('auth-btn');
@@ -5240,6 +5348,7 @@ function invAuthLogout(){
     document.body.classList.remove('inv-premium');
     invPremiumStatus('');
   }
+  tnApplyPremiumGold();
   invAuthSetUser(null);
   var p = $('auth-panel'); if(p){ p.hidden = true; }
 }
@@ -6360,6 +6469,8 @@ addMoneyCurrencySelectors();
 initCountryPicker();
 buildConverterOptions();
 invAuthInit();
+tnApplyPremiumGold();
+setInterval(tnApplyPremiumGold, 60000);
 tnCollect(document.body);
 tnObserveDynamic();
 (function(){
@@ -6564,15 +6675,28 @@ function igAIUrl(prompt,w,h){
     '&negative='+encodeURIComponent('duplicate character, extra characters, missing character, wrong number of characters, blurry, low quality, deformed, watermark, text');
 }
 function igCredits(){
+  /* First time: 20 free credits. After that: 10 free credits every day. */
   var today=new Date().toISOString().slice(0,10);
   var k='ig-credits-'+today;
   var v=localStorage.getItem(k);
-  if(v===null){ v=10; localStorage.setItem(k,v); }
+  if(v===null){
+    var isNew=!localStorage.getItem('ig-starter20');
+    if(isNew){
+      for(var i=0;i<localStorage.length;i++){
+        var key=localStorage.key(i)||'';
+        if(key.indexOf('ig-credits-')===0 || key==='ig-bonus' || key==='ig-used-codes'){ isNew=false; break; }
+      }
+    }
+    v=isNew?20:10;
+    if(isNew){ localStorage.setItem('ig-starter20','1'); }
+    localStorage.setItem(k,v);
+  }
   return parseInt(v)+parseInt(localStorage.getItem('ig-bonus')||'0');
 }
 function igSpend(n){
   var today=new Date().toISOString().slice(0,10);
   var k='ig-credits-'+today;
+  igCredits();
   var daily=parseInt(localStorage.getItem(k)||'10');
   var bonus=parseInt(localStorage.getItem('ig-bonus')||'0');
   var fromDaily=Math.min(daily,n);
