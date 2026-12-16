@@ -7130,7 +7130,42 @@ function genVideo(){
       var cv=document.createElement('canvas'); cv.width=VW; cv.height=VH;
       var ctx=cv.getContext('2d');
       var stream=cv.captureStream(30);
-      if(wantSound){ try{ var AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.resume) AC.resume(); var dest=AC.createMediaStreamDestination(); [261.6,329.6,392,523.3].forEach(function(fr,i){ var o=AC.createOscillator(),g=AC.createGain(); o.type='sine'; o.frequency.value=fr; g.gain.setValueAtTime(0,AC.currentTime+i*0.4); g.gain.linearRampToValueAtTime(0.12,AC.currentTime+i*0.4+0.3); g.gain.linearRampToValueAtTime(0,AC.currentTime+5); o.connect(g); g.connect(dest); o.start(AC.currentTime+i*0.4); o.stop(AC.currentTime+5); }); dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);}); }catch(e){} }
+      if(wantSound){ try{
+        var AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.resume) AC.resume();
+        var dest=AC.createMediaStreamDestination();
+        var master=AC.createGain(); master.gain.value=0.55;
+        var lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2200; lp.Q.value=0.4;
+        /* gentle reverb from a generated decaying-noise impulse */
+        var conv=AC.createConvolver(); var irLen=Math.floor(AC.sampleRate*1.8); var ir=AC.createBuffer(2,irLen,AC.sampleRate);
+        for(var ch=0;ch<2;ch++){ var d=ir.getChannelData(ch); for(var i=0;i<irLen;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/irLen,2.6); } }
+        conv.buffer=ir; var wet=AC.createGain(); wet.gain.value=0.35; var dry=AC.createGain(); dry.gain.value=0.75;
+        lp.connect(dry); dry.connect(master); lp.connect(conv); conv.connect(wet); wet.connect(master); master.connect(dest);
+        var t0=AC.currentTime+0.05;
+        function note(fr,at,dur,vol,attack){
+          /* soft piano-like tone: sine fundamental + quiet harmonics, natural decay */
+          [[1,1],[2,0.28],[3,0.08]].forEach(function(h){
+            var o=AC.createOscillator(),g=AC.createGain(); o.type='sine'; o.frequency.value=fr*h[0];
+            o.detune.value=(Math.random()*4-2);
+            g.gain.setValueAtTime(0,at);
+            g.gain.linearRampToValueAtTime(vol*h[1],at+attack);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0001,vol*h[1]*0.25),at+dur*0.55);
+            g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+            o.connect(g); g.connect(lp); o.start(at); o.stop(at+dur+0.1);
+          });
+        }
+        /* warm chord pad: C - Am - F - G, slow swell, very quiet */
+        var chords=[[130.81,196,261.63,329.63],[110,164.81,220,261.63],[87.31,130.81,174.61,220],[98,146.83,196,246.94]];
+        chords.forEach(function(chord,ci){
+          chord.forEach(function(fr){ note(fr,t0+ci*1.25,1.9,0.045,0.45); });
+        });
+        /* gentle melody on top, human timing */
+        var mel=[[523.25,0.1],[659.25,0.75],[783.99,1.4],[659.25,2.05],[587.33,2.7],[523.25,3.35],[440,4.0],[523.25,4.55]];
+        mel.forEach(function(m){ note(m[0],t0+m[1]+(Math.random()*0.03-0.015),1.15,0.09,0.03); });
+        /* soft fade out at the end */
+        master.gain.setValueAtTime(0.55,t0+4.3);
+        master.gain.linearRampToValueAtTime(0.001,t0+5.05);
+        dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
+      }catch(e){} }
       var mime=''; var types=['video/webm;codecs=vp9,opus','video/webm','video/mp4'];
       if(window.MediaRecorder && MediaRecorder.isTypeSupported){ for(var i=0;i<types.length;i++){ if(MediaRecorder.isTypeSupported(types[i])){ mime=types[i]; break; } } }
       var rec;
