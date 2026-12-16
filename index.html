@@ -1540,6 +1540,78 @@ a.share-btn:hover{text-decoration:none}
 <div id="gm-dp" style="margin:12px 0;text-align:center"></div>
 </section>
 <script>
+/* Pollinations busy-placeholder detection.
+   The free service sometimes returns a large "Busy right now" placeholder
+   picture instead of the requested image, so naturalWidth alone is not
+   enough. We fetch the bytes and combine several signals: HTTP status /
+   content type (busy can be a 503 JSON), blob size, dimensions/aspect,
+   and pixel sampling (placeholder = flat cartoon, few colours, mostly
+   pale background). Credits are only spent after this check passes. */
+function tnBusyScore(st){
+  if(st.width<600 || st.height<400) return 99;
+  if(st.size<12000) return 99;
+  var score=0;
+  if(st.size<35000) score+=2; else if(st.size<70000) score+=1;
+  if(st.unique<120) score+=2; else if(st.unique<300) score+=1;
+  if(st.white>0.5) score+=2; else if(st.white>0.35) score+=1;
+  if(st.aspectDiff>0.35) score+=2;
+  if(!st.isJpeg) score+=1;
+  return score;
+}
+function tnSampleImage(img){
+  try{
+    var cv=document.createElement('canvas'); cv.width=96; cv.height=96;
+    var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,96,96);
+    var d=ctx.getImageData(0,0,96,96).data, seen={}, white=0, total=0;
+    for(var i=0;i<d.length;i+=16){
+      var r=d[i],g=d[i+1],b=d[i+2]; total++;
+      seen[(r>>4)+','+(g>>4)+','+(b>>4)]=1;
+      if(r>235 && g>230 && b>215) white++;
+    }
+    return {unique:Object.keys(seen).length, white:total?white/total:0};
+  }catch(e){ return {unique:9999, white:0}; }
+}
+function tnSleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+async function tnLoadAIImage(url,expW,expH,onWait){
+  var lastSize=-1, lastDims='';
+  for(var attempt=0; attempt<4; attempt++){
+    var busy=false;
+    try{
+      var u=url.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999));
+      var res=await fetch(u,{cache:'no-store'});
+      var ct=(res.headers.get('content-type')||'').toLowerCase();
+      if(!res.ok || ct.indexOf('image/')!==0){ busy=true; }
+      else{
+        var blob=await res.blob();
+        var objUrl=URL.createObjectURL(blob);
+        var img=new Image();
+        await new Promise(function(resolve,reject){ img.onload=resolve; img.onerror=reject; img.src=objUrl; });
+        var sample=tnSampleImage(img);
+        var expAspect=(expW&&expH)?expW/expH:1;
+        var aspect=img.naturalWidth/Math.max(1,img.naturalHeight);
+        var st={size:blob.size,width:img.naturalWidth,height:img.naturalHeight,
+          unique:sample.unique,white:sample.white,
+          aspectDiff:Math.abs(aspect-expAspect)/expAspect,
+          isJpeg:(ct.indexOf('jpeg')>-1||ct.indexOf('jpg')>-1)};
+        var score=tnBusyScore(st);
+        var dims=img.naturalWidth+'x'+img.naturalHeight;
+        /* Same exact byte size + dimensions for a different seed = same placeholder again */
+        if(attempt>0 && blob.size===lastSize && dims===lastDims) score+=3;
+        lastSize=blob.size; lastDims=dims;
+        if(score<4) return img;
+        busy=true;
+        URL.revokeObjectURL(objUrl);
+      }
+    }catch(e){ busy=true; }
+    if(busy && attempt<3){
+      if(onWait) onWait(attempt+1);
+      await tnSleep(20000);
+    }
+  }
+  throw new Error('busy');
+}
+</script>
+<script>
 function gmEsc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function gmCopyText(txt,btn){
  function done(ok){ if(btn){ btn.textContent=ok?'Copied ✓':'Copy failed — long-press to copy'; setTimeout(function(){btn.textContent='Copy';},2000);} }
@@ -1662,19 +1734,18 @@ function gmDPAI(){
  var build=function(enIdea){
   var prompt='esports gaming logo, '+enIdea+', bold mascot emblem in a shield, glowing, professional gaming DP, dark background, centered, text "'+name+'" in bold gaming letters below the emblem, square';
   var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false&model=turbo';
-  var img=new Image(); img.crossOrigin='anonymous'; var tries=0;
-  img.onload=function(){
-   if(img.naturalWidth<600 && tries<3){ tries++; out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your logo is being made automatically — do not close this page. ('+tries+'/3)</p>'; setTimeout(function(){ img.src=url.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
-   if(img.naturalWidth<600){ out.innerHTML='<p>Service is busy right now. Please try again in a minute. No credit was used.</p>'; return; }
+  tnLoadAIImage(url,1024,1024,function(tries){
+   out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your logo is being made automatically — do not close this page. ('+tries+'/3)</p>';
+  }).then(function(img){
    var cv=document.createElement('canvas'); cv.width=1080; cv.height=1080; var ctx=cv.getContext('2d');
-   ctx.drawImage(img,0,0,img.width,img.height*0.92,0,0,1080,1080);
+   ctx.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*0.92,0,0,1080,1080);
    gmDPNameBanner(ctx,name,document.getElementById('gm-dpstyle').value);
    if(typeof igWatermark==='function'){ igWatermark(ctx,1080,1080); }
    if(typeof igSpend==='function'){ igSpend(1); }
    cv.toBlob(function(blob){ var u=URL.createObjectURL(blob); out.innerHTML='<img src="'+u+'" style="width:100%;max-width:380px;border-radius:20px"><br><a class="btn" href="'+u+'" download="gaming-logo.png">Download Logo</a>'; },'image/png');
-  };
-  img.onerror=function(){ out.innerHTML='<p>Logo failed, please try again. No credit was used.</p>'; };
-  img.src=url;
+  }).catch(function(){
+   out.innerHTML='<p>Service is busy right now. Please try again in a minute. No credit was used.</p>';
+  });
  };
  if(typeof igPromptEN==='function'){ igPromptEN(idea).then(build); } else { build(idea); }
 }
@@ -6414,19 +6485,18 @@ function genImage(){
     return;
   }
   igPromptEN(prompt).then(function(enPrompt){ var url='https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt)+'?width=1024&height=1024&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false&model=turbo';
-  var img=new Image(); img.crossOrigin='anonymous';
-  var tries=0;
-  img.onload=function(){
-    if(img.naturalWidth<600 && tries<3){ tries++; out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your image/video is being made automatically — do not close this page. ('+tries+'/3)</p>'; setTimeout(function(){ img.src=url.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
+  tnLoadAIImage(url,1024,1024,function(tries){
+    out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your image/video is being made automatically — do not close this page. ('+tries+'/3)</p>';
+  }).then(function(img){
     var cv=document.createElement('canvas'); cv.width=1024; cv.height=1024;
     var ctx=cv.getContext('2d');
-    ctx.drawImage(img,0,0,img.width,img.height*0.92,0,0,1024,1024);
+    ctx.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*0.92,0,0,1024,1024);
     igWatermark(ctx,1024,1024);
     igSpend(1);
     igShowCanvas(cv,'toolnest-image.png');
-  };
-  img.onerror=function(){ out.innerHTML='<p>Image failed, please try again. No credit was used.</p>'; };
-  img.src=url; });
+  }).catch(function(){
+    out.innerHTML='<p>Service is busy right now. Please try again in a minute. No credit was used.</p>';
+  }); });
 }
 document.addEventListener('DOMContentLoaded',function(){ var e=document.getElementById('ig-credits'); if(e) e.textContent=igCredits(); });
 </script>
@@ -6442,10 +6512,20 @@ function genVideo(){
   var rp=(document.getElementById('ig-ratio').value||'720x1280').split('x'); var VW=+rp[0],VH=+rp[1];
   var wantSound=document.getElementById('ig-sound').value==='on';
   function startWith(src,isPhoto){
-    var img=new Image(); if(!isPhoto) img.crossOrigin='anonymous';
-    var vtries=0;
-    img.onload=function(){
-      if(!isPhoto && img.naturalWidth<600 && vtries<3){ vtries++; out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your image/video is being made automatically — do not close this page. ('+vtries+'/3)</p>'; setTimeout(function(){ img.src=src.replace(/seed=\d+/,'seed='+Math.floor(Math.random()*99999)); },20000); return; }
+    if(!isPhoto){
+      tnLoadAIImage(src,VW,VH,function(vtries){
+        out.innerHTML='<p>Please wait a little. Many people are making images now, so it is taking some time. Your image/video is being made automatically — do not close this page. ('+vtries+'/3)</p>';
+      }).then(function(img){ makeVideo(img); }).catch(function(){
+        out.innerHTML='<p>Service is busy right now. Please try again in a minute. No credits were used.</p>';
+      });
+      return;
+    }
+    var img=new Image();
+    img.onload=function(){ makeVideo(img); };
+    img.onerror=function(){ out.innerHTML='<p>Video failed, try again. No credits were used.</p>'; };
+    img.src=src;
+  }
+  function makeVideo(img){
       var cv=document.createElement('canvas'); cv.width=VW; cv.height=VH;
       var ctx=cv.getContext('2d');
       var stream=cv.captureStream(30);
@@ -6468,15 +6548,12 @@ function genVideo(){
       (function frame(){
         var t=(Date.now()-start)/5000;
         if(t>=1){ if(rec.state!=='inactive') rec.stop(); return; }
-        var scale=Math.max(VW/img.width,VH/img.height)*(1+t*0.25);
-        var w=img.width*scale,h=img.height*scale;
+        var scale=Math.max(VW/img.naturalWidth,VH/img.naturalHeight)*(1+t*0.25);
+        var w=img.naturalWidth*scale,h=img.naturalHeight*scale;
         ctx.drawImage(img,(VW-w)/2,(VH-h)/2,w,h);
         igWatermark(ctx,VW,VH);
         requestAnimationFrame(frame);
       })();
-    };
-    img.onerror=function(){ out.innerHTML='<p>Video failed, try again. No credits were used.</p>'; };
-    img.src=src;
   }
   if(photo){ startWith(URL.createObjectURL(photo),true); }
   else{ igPromptEN(prompt).then(function(enPrompt){ startWith('https://image.pollinations.ai/prompt/'+encodeURIComponent(enPrompt)+'?width='+VW+'&height='+VH+'&seed='+Math.floor(Math.random()*99999)+'&nologo=true&enhance=false&model=turbo',false); }); }
