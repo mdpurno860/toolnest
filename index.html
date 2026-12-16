@@ -1802,6 +1802,19 @@ function tnShortPrompt(userPrompt,fullPrompt){
       .split(/, (?:the national flag|the flag exactly|full upper body|the person clearly|both characters|exactly as described|photorealistic photograph|main subject centered|man on the left|the held object|exactly (?:two|three|four|five|six|\d+))/i)[0].trim();
   }
   var hay=(src+' '+(fullPrompt||'')).toLowerCase();
+  /* Person + flag: FLUX fills a square frame with the flag and hides the
+     person behind it when the prompt is a request ("Make a photo that a
+     man holding...") plus appended clauses. A concrete scene description
+     with the person named first and placed left, flag right, gives the
+     model a composition it can actually follow. */
+  var personMatch=hay.match(/\b(man|woman|boy|girl|person)\b/);
+  if(personMatch && /\bflag\b/.test(hay) && /\b(holding|carrying|waving|gripping|raising|lifting)\b/.test(hay)){
+    var who=personMatch[1];
+    var flagDesc=/bangladesh/.test(hay)
+      ? 'a large Bangladesh flag flying from the pole: solid deep-green with one large red disc slightly left of center, no stripes, no symbols'
+      : 'a large flag flying from the pole'+((typeof igFlagDesc==='function' && igFlagDesc(src)) ? ': '+igFlagDesc(src).slice(0,120) : '');
+    return ('Wide photograph: a '+who+' standing on the left, smiling face and full upper body clearly visible, holding a tall flagpole in one hand. On the right, '+flagDesc+'. The flag does not cover the '+who+'. Photorealistic, natural light, sharp focus.').slice(0,400);
+  }
   var extra='';
   if(/bangladesh/.test(hay) && /flag/.test(hay)){
     extra+=' Bangladesh flag: solid deep-green flag with one large red disc slightly left of center, no stripes, no symbols.';
