@@ -1610,9 +1610,13 @@ body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;b
           <button class="btn btn-secondary" onclick="invSave()">Save Invoice</button>
           <button class="btn btn-secondary" onclick="invLoadClick()">Load Invoice</button>
         </div>
-        <label for="inv-logo">Add Your Logo (Premium)</label>
-        <input type="file" id="inv-logo" accept="image/*" onchange="invLogoChange(this)">
         <input type="file" id="inv-load-file" accept=".json,application/json" hidden onchange="invLoadFile(this)">
+      </div>
+      <div class="inv-logo-row" style="margin-top:14px">
+        <label for="inv-logo" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Add Your Logo
+          <span id="inv-logo-badge" style="background:linear-gradient(135deg,#f6d365,#d4af37,#b8860b);color:#3a2a00;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(212,175,55,.45);letter-spacing:.3px">👑 Only for Premium</span>
+        </label>
+        <input type="file" id="inv-logo" accept="image/*" onclick="return invLogoClick(event)" onchange="invLogoChange(this)">
       </div>
       <p class="muted" id="inv-premium-status"></p>
       <div class="inv-wait" id="inv-premium-wait" hidden><span class="inv-wait-spin" aria-hidden="true"></span><span id="inv-premium-wait-text"></span></div>
@@ -5400,6 +5404,7 @@ function tnPremiumActive(){
 function tnApplyPremiumGold(){
   var on = tnPremiumActive();
   if(document.body){ document.body.classList.toggle('premium-gold', on); }
+  var lb=$('inv-logo-badge'); if(lb){ lb.textContent = on ? '👑 Premium' : '👑 Only for Premium'; }
   return on;
 }
 function invSetPremium(trx, validUntil){
@@ -5960,7 +5965,16 @@ function invLoadFile(input){
   };
   reader.readAsText(file);
 }
+function invLogoPremiumMsg(){
+  invPremiumStatus('Adding a logo is a Premium feature. Get Premium to add your logo to invoices.');
+  var b=$('inv-premium-btn'); if(b){ b.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+function invLogoClick(e){
+  if(!tnPremiumActive()){ if(e){ e.preventDefault(); } invLogoPremiumMsg(); return false; }
+  return true;
+}
 function invLogoChange(input){
+  if(!tnPremiumActive()){ if(input){ input.value=''; } invLogoPremiumMsg(); return; }
   var file = input && input.files && input.files[0];
   if(!file){ return; }
   var reader = new FileReader();
