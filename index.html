@@ -305,6 +305,8 @@ a.share-btn:hover{text-decoration:none}
   #tool-imagegen{max-width:1280px}
 }
 
+.tn-result-box{background:#eef2ff;color:#1e1b4b;border:1px solid #c7d2fe}
+.tn-result-box small,.tn-result-box .muted{color:#475569}
 /* ---- Premium golden interface (only when Premium is active) ---- */
 #premium-gold-badge{display:none}
 body.premium-gold{
@@ -350,7 +352,12 @@ body.premium-gold label{color:#ffedb8}
 body.premium-gold input[type=text],body.premium-gold input[type=number],body.premium-gold input[type=date],body.premium-gold input[type=email],body.premium-gold input[type=password],body.premium-gold select,body.premium-gold textarea{background:#120d04;color:#fff6dd;border-color:#8a6414}
 body.premium-gold input::placeholder,body.premium-gold textarea::placeholder{color:#a98c52}
 body.premium-gold input:focus,body.premium-gold select:focus,body.premium-gold textarea:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(245,158,11,.28)}
-body.premium-gold .result{background:#2c1e06;border:1px solid #b45309;color:#fff3cf}
+body.premium-gold .result,body.premium-gold .tn-result-box{background:#2c1e06;border:1px solid #b45309;color:#fff3cf}
+body.premium-gold .result small,body.premium-gold .result .muted,body.premium-gold .tn-result-box small,body.premium-gold .tn-result-box .muted{color:#e7cf8f}
+body.premium-gold .result b,body.premium-gold .result strong,body.premium-gold .tn-result-box b,body.premium-gold .tn-result-box strong{color:#fff3cf}
+body.premium-gold .inv-line .inv-del{background:#241a08;color:#fde68a;border-color:#92660f}
+body.premium-gold #inv-crypto-copy{background:#241a08;color:#fde68a}
+body.premium-gold .btn-premium{color:#2a1802}
 body.premium-gold .back-link{color:#fbbf24}
 body.premium-gold .stats-strip{background:linear-gradient(180deg,#221806,#171106);border-color:#8a6414;box-shadow:0 12px 34px rgba(0,0,0,.45)}
 body.premium-gold .stat-item+.stat-item{border-left-color:#5c4510}
@@ -572,8 +579,10 @@ body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;b
     <p class="pick-cta">Try it now &rarr;</p>
   </article>
 
-  <div class="sec-head"><h2 class="section-title" id="sec-important">Important tools</h2><span class="sec-count" data-count="27">27 tools</span></div>
+  <div class="sec-head"><h2 class="section-title" id="sec-important">Important tools</h2><span class="sec-count" data-count="29">29 tools</span></div>
   <div class="grid" id="grid-useful">
+<article class="card" tabindex="0" role="button" onclick="openTool('voice')" onkeydown="if(event.key==='Enter')openTool('voice')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-text"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>AI Voice Generator</h3><p>Turn text into natural speech with voice, speed and pitch control.</p></article>
+<article class="card" tabindex="0" role="button" onclick="openTool('enhancer')" onkeydown="if(event.key==='Enter')openTool('enhancer')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-palette"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>AI Photo Enhancer</h3><p>Make blurry photos sharper and brighter, upscale 2x and download PNG.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('gaming')" onkeydown="if(event.key==='Enter')openTool('gaming')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new">NEW</span><h3>Gaming Zone 🎮</h3><p>PUBG & Free Fire: stylish names, sensitivity & gaming DP maker.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('imagegen')" onkeydown="if(event.key==='Enter')openTool('imagegen')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new">NEW</span><h3>AI Image Generator</h3><p>Type anything and create beautiful AI images free.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('seocenter')" onkeydown="if(event.key==='Enter')openTool('seocenter')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new">NEW</span><h3>SEO Center</h3><p>Paste your video link and get SEO title, description and hashtags.</p></article>
@@ -603,10 +612,8 @@ body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;b
     <article class="card" tabindex="0" role="button" onclick="openTool('debt')" onkeydown="if(event.key==='Enter')openTool('debt')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-bank"/></svg></div><h3>Debt Tracker</h3><p>Track borrowed and lent money, payments, and payoff date.</p></article>
   </div>
 
-  <div class="sec-head"><h2 class="section-title">Extra tools</h2><span class="sec-count" data-count="45">45 tools</span></div>
+  <div class="sec-head"><h2 class="section-title">Extra tools</h2><span class="sec-count" data-count="43">43 tools</span></div>
   <div class="grid" id="grid-extra">
-    <article class="card" tabindex="0" role="button" onclick="openTool('voice')" onkeydown="if(event.key==='Enter')openTool('voice')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-text"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>AI Voice Generator</h3><p>Turn text into natural speech with voice, speed and pitch control.</p></article>
-    <article class="card" tabindex="0" role="button" onclick="openTool('enhancer')" onkeydown="if(event.key==='Enter')openTool('enhancer')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-palette"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>AI Photo Enhancer</h3><p>Make blurry photos sharper and brighter, upscale 2x and download PNG.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('thumbnail')" onkeydown="if(event.key==='Enter')openTool('thumbnail')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>YouTube Thumbnail Maker</h3><p>Make a bold 1280x720 YouTube thumbnail with your photo and title.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('love')" onkeydown="if(event.key==='Enter')openTool('love')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-love"/></svg></div><h3>Love Calculator</h3><p>Check the fun match score between two names.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('coin')" onkeydown="if(event.key==='Enter')openTool('coin')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-coin"/></svg></div><h3>Coin Flip</h3><p>Flip a virtual coin — heads or tails?</p></article>
@@ -2003,7 +2010,7 @@ function gmNames(){
  ];
  var html='';
  for(var i=0;i<12;i++){ var name=sym[i]+fonts[i%4](n)+end[i];
-  html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eef2ff;padding:10px 14px;border-radius:12px;margin:6px 0"><b style="overflow-wrap:anywhere">'+gmEsc(name)+'</b><button class="btn" style="flex:0 0 auto" onclick="gmCopy(this)">Copy</button></div>'; }
+  html+='<div class="tn-result-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;margin:6px 0"><b style="overflow-wrap:anywhere">'+gmEsc(name)+'</b><button class="btn" style="flex:0 0 auto" onclick="gmCopy(this)">Copy</button></div>'; }
  document.getElementById('gm-names').innerHTML=html;
 }
 function gmSens(){
@@ -2017,7 +2024,7 @@ function gmSens(){
    rows=[['General',g],['Red Dot',red],['2x Scope',scope],['4x Scope',Math.max(50,scope-25)],['Sniper Scope',awm],['Free Look',90]];
  }
  var lines=rows.map(function(r){return r[0]+': '+r[1];});
- document.getElementById('gm-sens').innerHTML='<div style="background:#eef2ff;padding:16px;border-radius:14px"><b>'+gmEsc(title)+'</b><br>'+
+ document.getElementById('gm-sens').innerHTML='<div class="tn-result-box" style="padding:16px;border-radius:14px;line-height:1.7"><b>'+gmEsc(title)+'</b><br>'+
   rows.map(function(r){return gmEsc(r[0])+': <b>'+r[1]+'</b>';}).join('<br>')+
   '<br><small>Tip: practice in training ground 10 minutes daily, then adjust +5 / -5 until your aim feels right.</small><br>'+
   '<button class="btn" style="margin-top:10px" onclick="gmCopyText(document.getElementById(\'gm-sens-text\').textContent,this)">Copy</button>'+
@@ -6848,7 +6855,7 @@ function genSEO(){
   var vid=(link.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/)||[])[1];
   var html=vid?('<div style="max-width:360px;margin:0 auto 16px"><iframe width="100%" height="640" src="https://www.youtube.com/embed/'+vid+'" frameborder="0" allowfullscreen style="border-radius:14px"></iframe></div>'):'';
   html+='<h3>SEO Titles (copy one)</h3>';
-  titles.forEach(function(t){html+='<p style="background:#f6f7ff;padding:10px;border-radius:10px">'+t+'</p>';});
+  titles.forEach(function(t){html+='<p class="tn-result-box" style="padding:10px;border-radius:10px">'+t+'</p>';});
   html+='<h3>SEO Description</h3><textarea rows="8" style="width:100%">'+desc+'</textarea>';
   html+='<h3>Hashtags</h3><textarea rows="3" style="width:100%">'+tags+' #viral #trending #fyp #video #youtube</textarea>';
   document.getElementById('seo-out').innerHTML=html;
