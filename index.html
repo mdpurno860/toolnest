@@ -422,6 +422,29 @@ body.premium-gold .cat-chip:hover{border-color:#fbbf24}
 body.premium-gold .cat-chip.active{background:linear-gradient(90deg,#f59e0b,#fde68a);color:#2a1802;border-color:#fde68a;box-shadow:0 9px 24px rgba(245,158,11,.38)}
 @media(max-width:640px){.cat-wrap{padding:15px 13px 10px;border-radius:18px}.cat-chip{padding:9px 13px;font-size:13.5px}.cat-sub{font-size:13.5px}}
 
+
+/* Voice studio + enhancer compare (2026-12-18) */
+.vc-studio{background:linear-gradient(160deg,#17122e,#241547);color:#fff;border-radius:18px;padding:18px;margin:14px 0}
+.vc-studio label{color:#e9e4ff}
+.vc-studio textarea,.vc-studio select{background:#fff;color:#17122e}
+.vc-count{text-align:right;font-size:.85em;opacity:.85;margin:4px 0 10px}
+.vc-artists{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:10px 0}
+.vc-artist{border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer}
+.vc-artist b{display:block;font-size:1.05em;text-transform:capitalize}
+.vc-artist small{opacity:.8}
+.vc-artist.active{border-color:#fbbf24;background:rgba(251,191,36,.18);box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+.vc-player{width:100%;margin:12px 0}
+.en-presets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.en-preset{border:2px solid #c7d2fe;background:#eef2ff;color:#1e1b4b;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.en-preset.active{background:linear-gradient(90deg,#6366f1,#ec4899);color:#fff;border-color:transparent}
+body.premium-gold .en-preset{background:#2c1e06;color:#fff3cf;border-color:#b45309}
+body.premium-gold .en-preset.active{background:linear-gradient(90deg,#b45309,#f59e0b);color:#2a1802}
+.en-compare{position:relative;width:100%;margin:16px auto;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(30,27,75,.25);background:#111827;line-height:0}
+.en-compare canvas{width:100%;display:block}
+.en-compare #en-before{position:absolute;inset:0;height:100%}
+.en-compare .en-tag{position:absolute;top:10px;background:rgba(0,0,0,.65);color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;line-height:1.4;z-index:3}
+.en-tag.before{left:10px}.en-tag.after{right:10px}
+.en-compare input[type=range]{position:absolute;left:0;right:0;bottom:8px;width:100%;z-index:4}
 </style>
 </head>
 <body>
@@ -2329,24 +2352,39 @@ function gmDPAI(){
 
   <section class="tool-panel" id="tool-voice" hidden>
     <h2>AI Voice Generator</h2>
-    <p class="panel-desc">Type or paste text and listen to it spoken aloud. Choose your country to get its own voice artist and language, adjust speed and pitch, then press Play. Voices come from your device, so available voices differ by phone and browser.</p>
+    <p class="panel-desc">Studio-quality AI voices for English and Spanish with MP3 download. All 196 countries are supported too — other languages play with your device voice.</p>
     <p class="muted" id="vc-credits" style="font-weight:700"></p>
+    <div class="vc-studio">
     <label for="vc-text">Your text</label>
-    <textarea id="vc-text" rows="5" maxlength="2000" placeholder="Type something to hear it spoken...">Welcome to ToolNest! This is the AI Voice Generator.</textarea>
-    <label for="vc-country">Country / voice artist (all 196 countries)</label>
+    <textarea id="vc-text" rows="5" maxlength="2000" placeholder="Type something to hear it spoken..." oninput="vcCount()">Welcome to ToolNest! This is the AI Voice Generator.</textarea>
+    <div class="vc-count"><span id="vc-count">0</span> / 2000 characters &bull; 100 credits</div>
+    <label for="vc-country">Country / language (all 196 countries)</label>
     <select id="vc-country" onchange="vcFillVoices()"></select>
-    <p class="muted" id="vc-voice-note"></p>
-    <label for="vc-voice">Voice</label>
-    <select id="vc-voice"></select>
+    <p class="muted" id="vc-voice-note" style="color:#d8d0ff"></p>
+    <div id="vc-artist-wrap">
+      <label>Voice artist</label>
+      <div class="vc-artists" id="vc-artists"></div>
+    </div>
+    <div id="vc-device-wrap" hidden>
+      <label for="vc-voice">Device voice</label>
+      <select id="vc-voice"></select>
+    </div>
+    <label for="vc-stability">Stability <span id="vc-stability-val">50%</span></label>
+    <input type="range" id="vc-stability" min="0" max="100" value="50" oninput="document.getElementById('vc-stability-val').textContent=this.value+'%'">
+    <label for="vc-clarity">Clarity <span id="vc-clarity-val">75%</span></label>
+    <input type="range" id="vc-clarity" min="0" max="100" value="75" oninput="document.getElementById('vc-clarity-val').textContent=this.value+'%'">
     <label for="vc-rate">Speed <span id="vc-rate-val">1.0x</span></label>
-    <input type="range" id="vc-rate" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('vc-rate-val').textContent=Number(this.value).toFixed(1)+'x'">
+    <input type="range" id="vc-rate" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('vc-rate-val').textContent=Number(this.value).toFixed(1)+'x';vcApplySpeed()">
     <label for="vc-pitch">Pitch <span id="vc-pitch-val">1.0</span></label>
     <input type="range" id="vc-pitch" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('vc-pitch-val').textContent=Number(this.value).toFixed(1)">
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" class="btn" onclick="vcPlay()">&#9654; Play Voice (100 credits)</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="btn" id="vc-generate" onclick="vcGenerate()">&#9654; Generate Voice (100 credits)</button>
       <button type="button" class="btn btn-secondary" onclick="vcStop()">Stop</button>
+      <button type="button" class="btn" id="vc-download" onclick="vcDownload()" hidden>&#11015; Download MP3</button>
     </div>
-    <p class="muted">Note: browsers do not allow recording this built-in voice, so an audio download is not possible here — this tool plays the voice aloud on your device.</p>
+    <audio class="vc-player" id="vc-audio" controls hidden></audio>
+    <p class="muted" id="vc-download-note" style="color:#d8d0ff"></p>
+    </div>
     <div class="result" id="vc-result" hidden></div>
   </section>
 
@@ -2355,6 +2393,13 @@ function gmDPAI(){
     <p class="panel-desc">Upload a blurry or dull photo to make it sharper, brighter and more colourful, upscale it 2x and download a PNG. Honest note: this is smart in-browser enhancement, not true AI upscaling, so very blurry photos will improve but not become perfect. Your photo never leaves your device.</p>
     <label for="en-photo">Your photo</label>
     <input type="file" id="en-photo" accept="image/*" onchange="enPhotoChanged()">
+    <label>Preset</label>
+    <div class="en-presets" id="en-presets">
+      <button type="button" class="en-preset active" data-preset="auto" onclick="enPreset('auto',this)">&#10024; Auto</button>
+      <button type="button" class="en-preset" data-preset="portrait" onclick="enPreset('portrait',this)">&#128100; Portrait</button>
+      <button type="button" class="en-preset" data-preset="vivid" onclick="enPreset('vivid',this)">&#127752; Vivid</button>
+      <button type="button" class="en-preset" data-preset="clear" onclick="enPreset('clear',this)">&#128269; Clear</button>
+    </div>
     <label for="en-sharp">Sharpness <span id="en-sharp-val">60</span></label>
     <input type="range" id="en-sharp" min="0" max="100" value="60" oninput="document.getElementById('en-sharp-val').textContent=this.value;enEnhance()">
     <label for="en-contrast">Contrast <span id="en-contrast-val">15</span></label>
@@ -2368,7 +2413,13 @@ function gmDPAI(){
       <option value="1">Original size</option>
       <option value="2" selected>2x bigger</option>
     </select>
-    <canvas id="en-canvas" width="640" height="400" style="width:100%;display:block;margin:16px auto;border-radius:12px;box-shadow:0 10px 30px rgba(30,27,75,.25);background:#111827"></canvas>
+    <div class="en-compare" id="en-compare">
+      <canvas id="en-canvas" width="640" height="400"></canvas>
+      <canvas id="en-before" width="640" height="400"></canvas>
+      <span class="en-tag before">Before</span><span class="en-tag after">After</span>
+      <input type="range" id="en-compare-range" min="0" max="100" value="50" aria-label="Before after compare" oninput="enCompare(this.value)">
+    </div>
+    <p class="muted">Drag the slider to compare before / after.</p>
     <button type="button" class="btn" onclick="enDownload()">Download Enhanced Photo (PNG)</button>
     <div class="result" id="en-result" hidden></div>
   </section>
@@ -7722,8 +7773,8 @@ function vcFillVoices(){
   var t = vcTarget();
   if(!('speechSynthesis' in window)){
     sel.innerHTML = '<option value="">Voice not supported in this browser</option>';
-    if(note){ note.textContent = 'This browser has no built-in voice. Try Chrome.'; }
-    return;
+    if(note){ note.textContent = 'Studio voices still work below.'; }
+    vcRenderArtists(); vcCount(); return;
   }
   vcVoices = window.speechSynthesis.getVoices() || [];
   function norm(x){ return (x || '').toLowerCase().replace('_','-'); }
@@ -7764,6 +7815,7 @@ function vcFillVoices(){
       note.textContent = 'Loading voices from your device...';
     }
   }
+  vcRenderArtists(); vcCount();
 }
 if('speechSynthesis' in window){
   window.speechSynthesis.onvoiceschanged = vcFillVoices;
@@ -7806,6 +7858,10 @@ function vcPlay(){
   vcVoices.forEach(function(v){ if(v.name === voiceName){ voice = v; } });
   var rate = parseFloat(document.getElementById('vc-rate').value) || 1;
   var pitch = parseFloat(document.getElementById('vc-pitch').value) || 1;
+  var stabEl=document.getElementById('vc-stability'), clarEl=document.getElementById('vc-clarity');
+  if(stabEl){ pitch *= 1 + ((50-parseInt(stabEl.value,10))/100)*0.2; }
+  if(clarEl){ pitch *= 1 + ((parseInt(clarEl.value,10)-75)/100)*0.1; }
+  pitch=Math.max(0.5,Math.min(2,pitch));
   var t = vcTarget();
   chunks.forEach(function(c, i){
     var u = new SpeechSynthesisUtterance(c.trim());
@@ -7819,8 +7875,70 @@ function vcPlay(){
   });
   msg('<strong>Playing...</strong> ' + vcCountryName(t.code) + ' voice (' + t.locale + '). 100 credits used, '+vcCredits()+' left. Press Stop any time.');
 }
+
+var VC_ARTISTS={
+ en:[['luna','Warm & natural'],['asteria','Bright & clear'],['orion','Deep & calm'],['zeus','Powerful'],['athena','Confident'],['apollo','Energetic'],['hera','Elegant'],['hermes','Friendly'],['iris','Soft'],['juno','Bold'],['mars','Strong'],['aurora','Gentle']],
+ es:[['aquila','Natural'],['sirio','Deep'],['nestor','Calm'],['carina','Bright'],['celeste','Soft'],['alvaro','Warm'],['diana','Clear'],['selena','Elegant'],['estrella','Energetic'],['javier','Friendly']]
+};
+var vcSpeaker='luna', vcAudioUrl=null, vcAudioBlob=null;
+function vcCount(){ var t=document.getElementById('vc-text'),c=document.getElementById('vc-count'); if(t&&c){c.textContent=t.value.length;} }
+function vcIsStudio(){ var l=vcTarget().lang; return l==='en'||l==='es'; }
+function vcRenderArtists(){
+  var wrap=document.getElementById('vc-artist-wrap'), dev=document.getElementById('vc-device-wrap'), box=document.getElementById('vc-artists'), note=document.getElementById('vc-download-note');
+  if(!box){return;}
+  var lang=vcTarget().lang, studio=vcIsStudio();
+  if(wrap){wrap.hidden=!studio;} if(dev){dev.hidden=studio;}
+  if(note){ note.textContent=studio?'Studio voice: generate, play and download as MP3.':'Honest note: MP3 download is available for English and Spanish studio voices. For this country the voice plays aloud on your device — browsers do not allow recording the built-in voice.'; }
+  if(!studio){return;}
+  var list=VC_ARTISTS[lang]||VC_ARTISTS.en;
+  if(!list.some(function(a){return a[0]===vcSpeaker;})){ vcSpeaker=list[0][0]; }
+  box.innerHTML='';
+  list.forEach(function(a){
+    var b=document.createElement('button'); b.type='button';
+    b.className='vc-artist'+(a[0]===vcSpeaker?' active':'');
+    b.innerHTML='<b>'+a[0]+'</b><small>'+a[1]+'</small>';
+    b.onclick=function(){ vcSpeaker=a[0]; vcRenderArtists(); };
+    box.appendChild(b);
+  });
+}
+function vcApplySpeed(){ var a=document.getElementById('vc-audio'),r=document.getElementById('vc-rate'); if(a&&r){a.playbackRate=parseFloat(r.value)||1;} }
+function vcMsg(t){ var r=document.getElementById('vc-result'); if(r){r.hidden=false;r.innerHTML=t;} }
+async function vcGenerate(){
+  if(!vcIsStudio()){ vcPlay(); return; }
+  var text=document.getElementById('vc-text').value.trim();
+  if(!text){ vcMsg('Please type some text first.'); return; }
+  var bal=vcCredits();
+  if(bal<VC_CREDIT_COST){ vcMsg('<strong>Not enough voice credits.</strong> You have '+bal+' credits, but one voice costs 100 credits.'); return; }
+  var btn=document.getElementById('vc-generate'); if(btn){btn.disabled=true;btn.textContent='Generating...';}
+  vcMsg('<strong>Generating studio voice...</strong> Please wait a few seconds.');
+  try{
+    var res=await fetch('https://toolnest-ai.mpurno860-26c.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'tts',text:text.slice(0,2000),speaker:vcSpeaker,lang:vcTarget().lang})});
+    var data=await res.json().catch(function(){return {};});
+    if(!res.ok||!data.audio){ throw new Error(data.error||('HTTP '+res.status)); }
+    var bin=atob(data.audio), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++){bytes[i]=bin.charCodeAt(i);}
+    vcAudioBlob=new Blob([bytes],{type:'audio/mpeg'});
+    if(vcAudioUrl){URL.revokeObjectURL(vcAudioUrl);}
+    vcAudioUrl=URL.createObjectURL(vcAudioBlob);
+    var audio=document.getElementById('vc-audio');
+    audio.src=vcAudioUrl; audio.hidden=false; vcApplySpeed(); audio.play().catch(function(){});
+    var dl=document.getElementById('vc-download'); if(dl){dl.hidden=false;}
+    vcSetCredits(vcCredits()-VC_CREDIT_COST);
+    vcMsg('<strong>Done!</strong> '+vcSpeaker+' voice ready. 100 credits used, '+vcCredits()+' left. Press Download MP3 to save it.');
+  }catch(e){
+    vcMsg('<strong>Studio voice is busy right now.</strong> No credits were used. Please try again in a few minutes.');
+  }finally{
+    if(btn){btn.disabled=false;btn.innerHTML='&#9654; Generate Voice (100 credits)';}
+  }
+}
+function vcDownload(){
+  if(!vcAudioUrl){ vcMsg('Generate a studio voice first, then download the MP3.'); return; }
+  var a=document.createElement('a'); a.href=vcAudioUrl; a.download='toolnest-voice-'+vcSpeaker+'.mp3';
+  document.body.appendChild(a); a.click(); a.remove();
+}
 function vcStop(){
   if('speechSynthesis' in window){ window.speechSynthesis.cancel(); }
+  var a=document.getElementById('vc-audio'); if(a){a.pause();}
   var r = document.getElementById('vc-result');
   if(r){ r.hidden = false; r.innerHTML = 'Stopped.'; }
 }
@@ -7852,6 +7970,8 @@ function enEnhance(){
   ctx.filter = 'brightness(' + bright + '%) contrast(' + contrast + '%) saturate(' + sat + '%)';
   ctx.drawImage(enImg, 0, 0, w, h);
   ctx.filter = 'none';
+  var bc=document.getElementById('en-before');
+  if(bc){ bc.width=w; bc.height=h; bc.getContext('2d').drawImage(enImg,0,0,w,h); var cr=document.getElementById('en-compare-range'); enCompare(cr?cr.value:50); }
   /* Sharpen (unsharp convolution), skipped for very large images for speed */
   var sharp = (parseInt(document.getElementById('en-sharp').value, 10) || 0) / 100;
   if(sharp > 0 && w * h <= 4000000){
@@ -7884,6 +8004,19 @@ function enEnhance(){
     r.innerHTML = '<strong>Enhanced!</strong> ' + enImg.naturalWidth + 'x' + enImg.naturalHeight +
       ' &rarr; ' + w + 'x' + h + '. Adjust sliders or download the PNG.';
   }
+}
+
+var EN_PRESETS={auto:[60,15,20,5],portrait:[35,8,12,8],vivid:[55,25,55,2],clear:[90,20,10,5]};
+function enPreset(name,btn){
+  var v=EN_PRESETS[name]; if(!v){return;}
+  var ids=['en-sharp','en-contrast','en-sat','en-bright'];
+  ids.forEach(function(id,i){ var el=document.getElementById(id); if(el){el.value=v[i]; var lab=document.getElementById(id+'-val'); if(lab){lab.textContent=v[i];}} });
+  document.querySelectorAll('.en-preset').forEach(function(b){b.classList.toggle('active',b===btn);});
+  enEnhance();
+}
+function enCompare(val){
+  var before=document.getElementById('en-before');
+  if(before){ before.style.clipPath='inset(0 '+(100-val)+'% 0 0)'; }
 }
 function enDownload(){
   var r = document.getElementById('en-result');
