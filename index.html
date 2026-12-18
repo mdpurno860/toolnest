@@ -404,6 +404,24 @@ body.premium-gold .invoice-preview label,body.premium-gold .invoice-preview .mut
 body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;border-color:#b45309}
 @media(max-width:640px){body.premium-gold #premium-gold-badge{font-size:9px;letter-spacing:.6px;padding:4px 7px}}
 
+/* Category selector */
+.cat-wrap{margin:26px 0 4px;background:linear-gradient(120deg,#eef2ff,#fdf2f8 55%,#fff7ed);border:1px solid #e9d5ff;border-radius:22px;padding:18px 18px 14px;box-shadow:0 10px 30px rgba(109,40,217,.10)}
+.cat-title{margin:0;font-size:clamp(20px,3.4vw,27px);line-height:1.25}
+.cat-sub{margin:5px 0 13px;color:var(--muted);font-size:14.5px}
+.cat-chips{display:flex;gap:9px;overflow-x:auto;padding:3px 2px 9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cat-chips::-webkit-scrollbar{display:none}
+.cat-chip{flex:0 0 auto;border:1.5px solid #ddd6fe;background:#fff;color:var(--text);border-radius:999px;padding:10px 16px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(109,40,217,.08);transition:transform .15s,box-shadow .15s,background .15s,color .15s;white-space:nowrap}
+.cat-chip:hover{transform:translateY(-1px);border-color:#c084fc;box-shadow:0 7px 18px rgba(109,40,217,.16)}
+.cat-chip:focus-visible{outline:3px solid #c084fc;outline-offset:2px}
+.cat-chip.active{background:var(--grad-btn);color:#fff;border-color:transparent;box-shadow:0 9px 22px rgba(219,39,119,.34)}
+body.premium-gold .cat-wrap{background:linear-gradient(120deg,#1a0f02,#2c1e06 55%,#451a03);border-color:#b45309;box-shadow:0 12px 34px rgba(245,158,11,.20)}
+body.premium-gold .cat-title{color:#fde68a}
+body.premium-gold .cat-sub{color:#d8c493}
+body.premium-gold .cat-chip{background:#241a08;color:#fff3cf;border-color:#92660f;box-shadow:none}
+body.premium-gold .cat-chip:hover{border-color:#fbbf24}
+body.premium-gold .cat-chip.active{background:linear-gradient(90deg,#f59e0b,#fde68a);color:#2a1802;border-color:#fde68a;box-shadow:0 9px 24px rgba(245,158,11,.38)}
+@media(max-width:640px){.cat-wrap{padding:15px 13px 10px;border-radius:18px}.cat-chip{padding:9px 13px;font-size:13.5px}.cat-sub{font-size:13.5px}}
+
 </style>
 </head>
 <body>
@@ -579,7 +597,23 @@ body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;b
     <p class="pick-cta">Try it now &rarr;</p>
   </article>
 
-  <div class="sec-head"><h2 class="section-title" id="sec-important">Important tools</h2><span class="sec-count" data-count="29">29 tools</span></div>
+
+  <section class="cat-wrap" aria-label="Choose your category">
+    <h2 class="cat-title">What are you looking for?</h2>
+    <p class="cat-sub">Choose your category — your tools will come to the top. All other tools stay below.</p>
+    <div class="cat-chips" id="cat-chips" role="group" aria-label="Tool categories">
+      <button type="button" class="cat-chip active" data-cat="all" aria-pressed="true" onclick="tnSetCategory('all',true)">✨ All Tools</button>
+      <button type="button" class="cat-chip" data-cat="ai" aria-pressed="false" onclick="tnSetCategory('ai',true)">🤖 AI Tools</button>
+      <button type="button" class="cat-chip" data-cat="gaming" aria-pressed="false" onclick="tnSetCategory('gaming',true)">🎮 Gaming</button>
+      <button type="button" class="cat-chip" data-cat="creator" aria-pressed="false" onclick="tnSetCategory('creator',true)">🎬 YouTube / Creator</button>
+      <button type="button" class="cat-chip" data-cat="student" aria-pressed="false" onclick="tnSetCategory('student',true)">🎓 Student</button>
+      <button type="button" class="cat-chip" data-cat="money" aria-pressed="false" onclick="tnSetCategory('money',true)">💰 Money / Business</button>
+      <button type="button" class="cat-chip" data-cat="health" aria-pressed="false" onclick="tnSetCategory('health',true)">❤️ Health</button>
+      <button type="button" class="cat-chip" data-cat="daily" aria-pressed="false" onclick="tnSetCategory('daily',true)">🏠 Daily Life</button>
+    </div>
+  </section>
+
+  <div class="sec-head"><h2 class="section-title" id="sec-important">Important tools</h2><span class="sec-count" id="sec-important-count" data-count="29">29 tools</span></div>
   <div class="grid" id="grid-useful">
 <article class="card" tabindex="0" role="button" onclick="openTool('voice')" onkeydown="if(event.key==='Enter')openTool('voice')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-text"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>AI Voice Generator</h3><p>Turn text into natural speech with voice, speed and pitch control.</p></article>
 <article class="card" tabindex="0" role="button" onclick="openTool('enhancer')" onkeydown="if(event.key==='Enter')openTool('enhancer')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-palette"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>AI Photo Enhancer</h3><p>Make blurry photos sharper and brighter, upscale 2x and download PNG.</p></article>
@@ -612,7 +646,7 @@ body.premium-gold .qr-box img,body.premium-gold .qr-box canvas{background:#fff;b
     <article class="card" tabindex="0" role="button" onclick="openTool('debt')" onkeydown="if(event.key==='Enter')openTool('debt')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-bank"/></svg></div><h3>Debt Tracker</h3><p>Track borrowed and lent money, payments, and payoff date.</p></article>
   </div>
 
-  <div class="sec-head"><h2 class="section-title">Extra tools</h2><span class="sec-count" data-count="43">43 tools</span></div>
+  <div class="sec-head"><h2 class="section-title" id="sec-extra">Extra tools</h2><span class="sec-count" id="sec-extra-count" data-count="43">43 tools</span></div>
   <div class="grid" id="grid-extra">
     <article class="card" tabindex="0" role="button" onclick="openTool('thumbnail')" onkeydown="if(event.key==='Enter')openTool('thumbnail')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-hash"/></svg></div><span class="card-badge badge-new" data-badge="badgeNew">NEW</span><h3>YouTube Thumbnail Maker</h3><p>Make a bold 1280x720 YouTube thumbnail with your photo and title.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('love')" onkeydown="if(event.key==='Enter')openTool('love')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-love"/></svg></div><h3>Love Calculator</h3><p>Check the fun match score between two names.</p></article>
@@ -7867,6 +7901,99 @@ function enDownload(){
     if(r){ r.hidden = false; r.innerHTML = '<strong>Downloaded!</strong> Your enhanced photo is saved as PNG.'; }
   }, 'image/png');
 }
+
+
+/* ---- Category selector: chosen category tools to the top, rest below ---- */
+var TN_TOOL_CATS = {
+  voice:['ai','creator'], enhancer:['ai','creator'], gaming:['gaming'],
+  imagegen:['ai','creator'], seocenter:['creator','ai'], birthdaycard:['creator','daily'],
+  invoice:['money'], age:['daily','health'], bmi:['health'], percent:['student','money'],
+  mortgage:['money'], loan:['money'], calorie:['health'], currency:['money','daily'],
+  date:['daily','student'], gpa:['student'], tip:['money','daily'], negnum:['student'],
+  negmark:['student'], scicalc:['student'], compound:['money','student'],
+  discount:['money','daily'], salary:['money'], unit:['student','daily'],
+  word:['student','creator'], password:['daily'], qr:['creator','daily'],
+  stopwatch:['daily','student'], debt:['money'], thumbnail:['creator','ai'],
+  love:['daily'], coin:['gaming','daily'], dice:['gaming','daily'],
+  name:['gaming','creator','daily'], rps:['gaming','daily'], joke:['daily','creator'],
+  facts:['daily','creator','student'], morse:['student','daily'],
+  countdown:['daily','student','creator'], random:['gaming','daily','student'],
+  'case':['student','creator','daily'], palette:['creator'], pomodoro:['student','daily'],
+  speed:['student'], lorem:['creator','student'], sleep:['health','daily'],
+  roman:['student'], bodyfat:['health'], timezone:['daily','creator'],
+  fuel:['money','daily'], water:['health','daily'], simpleinterest:['money','student'],
+  invest:['money'], retire:['money'], savingsgoal:['money'], inflation:['money'],
+  vat:['money'], splitbill:['money','daily'], idealweight:['health'],
+  duedate:['health'], ovulation:['health'], heartrate:['health'],
+  fraction:['student'], timecalc:['student','daily'], numwords:['student','money'],
+  grade:['student'], cgpa:['student'], area:['student'], base64:['student','creator'],
+  electricity:['money','daily'], textpdf:['student','creator','daily'], hashtag:['creator','ai']
+};
+var TN_CAT_LABELS = {
+  ai:'🤖 AI Tools for you', gaming:'🎮 Gaming tools for you',
+  creator:'🎬 YouTube / Creator tools for you', student:'🎓 Student tools for you',
+  money:'💰 Money / Business tools for you', health:'❤️ Health tools for you',
+  daily:'🏠 Daily Life tools for you'
+};
+var tnCatOriginal = null;
+function tnCardToolId(card){
+  var m = /openTool\('([^']+)'\)/.exec(card.getAttribute('onclick') || '');
+  return m ? m[1] : '';
+}
+function tnCaptureCatOrder(){
+  if(tnCatOriginal) return;
+  var useful = document.getElementById('grid-useful');
+  var extra = document.getElementById('grid-extra');
+  if(!useful || !extra) return;
+  tnCatOriginal = {
+    useful: Array.prototype.slice.call(useful.querySelectorAll('.card')),
+    extra: Array.prototype.slice.call(extra.querySelectorAll('.card'))
+  };
+}
+function tnSetCategory(cat, scroll){
+  tnCaptureCatOrder();
+  if(!tnCatOriginal) return;
+  if(cat !== 'all' && !TN_CAT_LABELS[cat]) cat = 'all';
+  var useful = document.getElementById('grid-useful');
+  var extra = document.getElementById('grid-extra');
+  var allCards = tnCatOriginal.useful.concat(tnCatOriginal.extra);
+  var top, below;
+  if(cat === 'all'){
+    top = tnCatOriginal.useful;
+    below = tnCatOriginal.extra;
+  } else {
+    top = allCards.filter(function(card){
+      var cats = TN_TOOL_CATS[tnCardToolId(card)] || [];
+      return cats.indexOf(cat) !== -1;
+    });
+    below = allCards.filter(function(card){ return top.indexOf(card) === -1; });
+  }
+  top.forEach(function(card){ useful.appendChild(card); });
+  below.forEach(function(card){ extra.appendChild(card); });
+  var h1 = document.getElementById('sec-important');
+  var h2 = document.getElementById('sec-extra');
+  var c1 = document.getElementById('sec-important-count');
+  var c2 = document.getElementById('sec-extra-count');
+  if(h1) h1.textContent = (cat === 'all') ? 'Important tools' : TN_CAT_LABELS[cat];
+  if(h2) h2.textContent = (cat === 'all') ? 'Extra tools' : 'More tools';
+  if(c1){ c1.textContent = top.length + ' tools'; c1.setAttribute('data-count', top.length); }
+  if(c2){ c2.textContent = below.length + ' tools'; c2.setAttribute('data-count', below.length); }
+  document.querySelectorAll('.cat-chip').forEach(function(chip){
+    var on = chip.getAttribute('data-cat') === cat;
+    chip.classList.toggle('active', on);
+    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  try{ localStorage.setItem('toolnest_category_v1', cat); }catch(e){}
+  if(scroll && h1 && h1.scrollIntoView){
+    h1.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+(function tnInitCategory(){
+  var saved = 'all';
+  try{ saved = localStorage.getItem('toolnest_category_v1') || 'all'; }catch(e){}
+  tnSetCategory(saved, false);
+})();
+
 
 </script>
 </body>
