@@ -674,7 +674,7 @@ body.premium-gold .en-preset.active{background:linear-gradient(90deg,#b45309,#f5
     <article class="card" tabindex="0" role="button" onclick="openTool('unit')" onkeydown="if(event.key==='Enter')openTool('unit')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-ruler"/></svg></div><h3>Unit Converter</h3><p>Convert length, weight and temperature units.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('word')" onkeydown="if(event.key==='Enter')openTool('word')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-text"/></svg></div><h3>Word Counter</h3><p>Count words, characters, sentences and reading time.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('password')" onkeydown="if(event.key==='Enter')openTool('password')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-key"/></svg></div><span class="card-badge badge-popular" data-badge="badgePopular">POPULAR</span><h3>Password Generator</h3><p>Create strong, random passwords instantly.</p></article>
-    <article class="card" tabindex="0" role="button" onclick="openTool('qr')" onkeydown="if(event.key==='Enter')openTool('qr')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-qr"/></svg></div><span class="card-badge badge-popular" data-badge="badgePopular">POPULAR</span><h3>QR Code Generator</h3><p>QR codes with the website's logo in the middle.</p></article>
+    <article class="card" tabindex="0" role="button" onclick="openTool('qr')" onkeydown="if(event.key==='Enter')openTool('qr')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-qr"/></svg></div><span class="card-badge badge-popular" data-badge="badgePopular">POPULAR</span><h3>QR Code Generator</h3><p>QR codes with a logo in the middle — ToolNest logo by default, or upload your own.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('stopwatch')" onkeydown="if(event.key==='Enter')openTool('stopwatch')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-timer"/></svg></div><h3>Stopwatch</h3><p>Time anything with laps and pause.</p></article>
     <article class="card" tabindex="0" role="button" onclick="openTool('debt')" onkeydown="if(event.key==='Enter')openTool('debt')"><div class="card-icon"><svg width="26" height="26"><use href="#icon-bank"/></svg></div><h3>Debt Tracker</h3><p>Track borrowed and lent money, payments, and payoff date.</p></article>
   </div>
@@ -906,9 +906,18 @@ body.premium-gold .en-preset.active{background:linear-gradient(90deg,#b45309,#f5
 
   <section class="tool-panel" id="tool-qr" hidden>
     <h2>QR Code Generator</h2>
-    <p class="panel-desc">Enter a website link and the QR code will include that site's logo in the middle. Plain text works too.</p>
+    <p class="panel-desc">Enter a text or website link. The QR code includes a logo in the middle — the ToolNest logo by default, or upload your own logo.</p>
     <label for="qr-text">Text or URL</label>
     <input type="text" id="qr-text" placeholder="e.g. https://example.com">
+    <label for="qr-logo-mode">Logo in the middle</label>
+    <select id="qr-logo-mode" onchange="qrApplyLogo()">
+      <option value="toolnest" selected>ToolNest logo (default)</option>
+      <option value="upload">My own uploaded logo</option>
+      <option value="website">Website logo (auto, for links)</option>
+      <option value="none">No logo</option>
+    </select>
+    <label for="qr-logo-file">Upload your logo (optional)</label>
+    <input type="file" id="qr-logo-file" accept="image/*" onchange="qrLogoFileChanged(this)">
     <button class="btn" onclick="genQR()">Generate QR code</button>
     <div class="qr-box" id="qr-box"></div>
     <button class="btn" id="qr-download" hidden onclick="downloadQR()">Download QR code</button>
@@ -3357,6 +3366,9 @@ function copyPassword(){
 /* ---- 9. QR Code Generator ---- */
 var qrCanvas = null;      /* canvas currently shown (with logo if one was added) */
 var qrPlainCanvas = null; /* plain QR canvas, kept as a download fallback */
+var qrUploadedLogo = null; /* user's own logo image, if uploaded */
+var qrToolnestLogo = null; /* cached ToolNest logo image */
+var qrLogoToken = 0;       /* guards against stale async logo loads */
 
 function qrDomainFrom(text){
   var url = text;
@@ -3428,8 +3440,79 @@ function qrWithLogo(base, logo){
   ctx.arcTo(x, y, x + bgSize, y, r);
   ctx.closePath();
   ctx.fill();
-  ctx.drawImage(logo, x + pad, y + pad, logoSize, logoSize);
+  var lw = logo.naturalWidth || logo.width, lh = logo.naturalHeight || logo.height;
+  var scale = Math.min(logoSize / lw, logoSize / lh);
+  var dw = lw * scale, dh = lh * scale;
+  ctx.drawImage(logo, x + pad + (logoSize - dw) / 2, y + pad + (logoSize - dh) / 2, dw, dh);
   return out;
+}
+
+
+function qrShowWithLogo(logo){
+  if(!qrPlainCanvas) return;
+  var box = $('qr-box');
+  if(!logo){
+    box.innerHTML = '';
+    box.appendChild(qrPlainCanvas);
+    qrCanvas = qrPlainCanvas;
+    return;
+  }
+  var withLogo = qrWithLogo(qrPlainCanvas, logo);
+  box.innerHTML = '';
+  box.appendChild(withLogo);
+  qrCanvas = withLogo;
+}
+
+function qrLoadToolnestLogo(done){
+  if(qrToolnestLogo){ done(qrToolnestLogo); return; }
+  var sources = ['logo.png', 'https://toolnest.cc.cd/logo.png'];
+  var i = 0;
+  function tryNext(){
+    if(i >= sources.length){ done(null); return; }
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function(){ qrToolnestLogo = img; done(img); };
+    img.onerror = function(){ i++; tryNext(); };
+    img.src = sources[i];
+  }
+  tryNext();
+}
+
+function qrApplyLogo(){
+  if(!qrPlainCanvas) return;
+  var token = ++qrLogoToken;
+  var mode = $('qr-logo-mode') ? $('qr-logo-mode').value : 'toolnest';
+  if(mode === 'none'){ qrShowWithLogo(null); return; }
+  if(mode === 'upload' && qrUploadedLogo){ qrShowWithLogo(qrUploadedLogo); return; }
+  if(mode === 'website'){
+    var domain = qrDomainFrom($('qr-text').value.trim());
+    if(!domain){ qrShowWithLogo(null); return; }
+    if(domain === 'toolnest.cc.cd' || domain === 'www.toolnest.cc.cd'){
+      qrLoadToolnestLogo(function(logo){ if(token === qrLogoToken) qrShowWithLogo(logo); });
+      return;
+    }
+    qrLoadFavicon(domain, function(logo){ if(token === qrLogoToken) qrShowWithLogo(logo); });
+    return;
+  }
+  /* Default: ToolNest logo (also the fallback when 'upload' is chosen
+     but no logo has been uploaded yet). */
+  qrLoadToolnestLogo(function(logo){ if(token === qrLogoToken) qrShowWithLogo(logo); });
+}
+
+function qrLogoFileChanged(input){
+  var file = input.files && input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      qrUploadedLogo = img;
+      $('qr-logo-mode').value = 'upload';
+      qrApplyLogo();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 function genQR(){
@@ -3461,15 +3544,7 @@ function genQR(){
   qrPlainCanvas = shown;
   $('qr-note').hidden = false;
   $('qr-download').hidden = false;
-  var domain = qrDomainFrom(text);
-  if(!domain) return; /* Plain text: no logo to add. */
-  qrLoadFavicon(domain, function(logo){
-    if(!logo) return; /* No logo found — keep the plain QR code. */
-    var withLogo = qrWithLogo(qrPlainCanvas, logo);
-    box.innerHTML = '';
-    box.appendChild(withLogo);
-    qrCanvas = withLogo;
-  });
+  qrApplyLogo();
 }
 
 function downloadQR(){
