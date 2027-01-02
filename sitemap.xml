@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://toolnest.cc.cd/</loc><lastmod>2026-11-21</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://toolnest.cc.cd/about.html</loc><lastmod>2026-11-21</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://toolnest.cc.cd/privacy-policy.html</loc><lastmod>2026-11-21</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://toolnest.cc.cd/terms.html</loc><lastmod>2026-11-21</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://toolnest.cc.cd/contact.html</loc><lastmod>2026-11-21</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://toolnest.cc.cd/</loc><lastmod>2027-01-02</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://toolnest.cc.cd/about.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://toolnest.cc.cd/shop.html</loc><lastmod>2027-01-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://toolnest.cc.cd/privacy-policy.html</loc><lastmod>2027-01-02</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://toolnest.cc.cd/terms.html</loc><lastmod>2027-01-02</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://toolnest.cc.cd/contact.html</loc><lastmod>2027-01-02</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/ai-image-generator.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/qr-code-generator.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/ai-background-remover.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/image-to-text-ocr.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/resume-builder.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/invoice-generator.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/gaming-zone.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/youtube-thumbnail-maker.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/age-calculator.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toolnest.cc.cd/guides/bmi-calculator.html</loc><lastmod>2027-01-02</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
